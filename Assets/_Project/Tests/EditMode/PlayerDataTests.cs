@@ -1,0 +1,205 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using ARLaserTag.Player;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace ARLaserTag.Tests.EditMode
+{
+    /// <summary>Lưu hồ sơ trên máy: ghi rồi đọc lại, file hỏng, file bị khóa, tên và bảng điểm.</summary>
+    [TestFixture]
+    public class PlayerDataTests
+    {
+        private string _folder;
+        private string SavePath => Path.Combine(_folder, SaveStore.FileName);
+
+        [SetUp]
+        public void SetUp() => _folder = Path.Combine(Path.GetTempPath(), "arlt_save_" + Guid.NewGuid().ToString("N"));
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
+        }
+
+        private PlayerDataService Open() => new PlayerDataService(new SaveStore(_folder));
+
+        private static MatchRecord Record(int score, string mode = "timed_60", long ticks = 1) =>
+            new MatchRecord { mode = mode, score = score, shots = 10, hits = 5, kills = 2, utcTicks = ticks };
+
+        private void WriteSave(string content)
+        {
+            Directory.CreateDirectory(_folder);
+            File.WriteAllText(SavePath, content);
+        }
+
+        [Test]
+        public void FirstRun_HasDefaults_AndWritesNothing()
+        {
+            PlayerDataService player = Open();
+            Assert.AreEqual(LoadStatus.New, player.LoadStatus);
+            Assert.AreEqual("Người chơi", player.Name);
+            Assert.AreNotEqual(player.PrimaryWeapon, player.SecondaryWeapon);
+            Assert.IsFalse(File.Exists(SavePath));
+        }
+
+        [Test]
+        public void EverythingSaved_IsThereNextTime()
+        {
+            PlayerDataService player = Open();
+            player.SetName("Bắn Tỉa");
+            player.SetAvatar(5);
+            player.SetLastMode("timed_180");
+            player.Equip("plasma_gun", true);
+            player.EditOptions(o => { o.musicVolume = 0.25f; o.haptics = false; o.leftHanded = true; });
+            player.RecordMatch(Record(700), 60f);
+
+            PlayerDataService again = Open();
+            Assert.AreEqual(LoadStatus.Loaded, again.LoadStatus);
+            Assert.AreEqual("Bắn Tỉa", again.Name);
+            Assert.AreEqual(5, again.Avatar);
+            Assert.AreEqual("timed_180", again.LastMode);
+            Assert.AreEqual("plasma_gun", again.PrimaryWeapon);
+            Assert.AreEqual(0.25f, again.Options.musicVolume);
+            Assert.IsFalse(again.Options.haptics);
+            Assert.IsTrue(again.Options.leftHanded);
+            Assert.AreEqual(700, again.BestScore("timed_60"));
+            Assert.AreEqual(1, again.Stats.matches);
+            Assert.AreEqual(60f, again.Stats.playSeconds);
+            Assert.IsFalse(File.Exists(SavePath + ".tmp"));
+        }
+
+        [Test]
+        public void Options_AreWrittenOnlyOnFlush()
+        {
+            PlayerDataService player = Open();
+            int changes = 0;
+            player.Changed += () => changes++;
+            player.EditOptions(o => o.soundVolume = 5f);
+            Assert.AreEqual(1f, player.Options.soundVolume, "Âm lượng phải nằm trong 0–1.");
+            Assert.AreEqual(1, changes);
+            Assert.IsFalse(File.Exists(SavePath));
+            player.Flush();
+            Assert.AreEqual(1f, Open().Options.soundVolume);
+        }
+
+        [TestCase("không phải json")]
+        [TestCase("{\"name\":\"A\"")]
+        [TestCase("")]
+        public void CorruptFile_IsKeptAside_AndGameStartsFresh(string content)
+        {
+            WriteSave(content);
+            LogAssert.Expect(LogType.Warning, new Regex("File lưu bị hỏng"));
+            PlayerDataService player = Open();
+            Assert.AreEqual(LoadStatus.Recovered, player.LoadStatus);
+            Assert.AreEqual("Người chơi", player.Name);
+            Assert.AreEqual(content, File.ReadAllText(new SaveStore(_folder).CorruptCopyPath));
+            player.SetName("Mới");
+            Assert.AreEqual("Mới", Open().Name);
+        }
+
+        [Test]
+        public void LockedFile_IsNeverOverwritten()
+        {
+            Open().SetName("Cũ");
+            PlayerDataService player;
+            int failures = 0;
+            LogAssert.Expect(LogType.Warning, new Regex("Không đọc được file lưu"));
+            using (new FileStream(SavePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                player = Open();
+            }
+            Assert.AreEqual(LoadStatus.Unreadable, player.LoadStatus);
+            player.SaveFailed += () => failures++;
+            player.SetName("Khác");
+            Assert.AreEqual(1, failures);
+            Assert.AreEqual("Cũ", Open().Name);
+        }
+
+        [Test]
+        public void SaveFailure_IsReported_ThenRecovers()
+        {
+            PlayerDataService player = Open();
+            player.SetName("Một");
+            int failures = 0;
+            player.SaveFailed += () => failures++;
+            LogAssert.Expect(LogType.Warning, new Regex("Không ghi được file lưu"));
+            using (new FileStream(SavePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                player.SetName("Hai");
+            Assert.AreEqual(1, failures);
+            Assert.AreEqual("Hai", player.Name);
+            player.SetName("Ba");
+            Assert.AreEqual(1, failures);
+            Assert.AreEqual("Ba", Open().Name);
+        }
+
+        [Test]
+        public void HandEditedFile_IsRepaired()
+        {
+            WriteSave("{\"name\":\"<b>x</b>\",\"avatar\":-4,\"options\":{\"musicVolume\":9}," +
+                      "\"records\":[{\"mode\":\"timed_60\",\"score\":-5},{\"mode\":\"timed_60\",\"score\":5,\"utcTicks\":-1}," +
+                      "{\"mode\":\"timed_60\",\"score\":50,\"utcTicks\":1}]}");
+            PlayerDataService player = Open();
+            Assert.AreEqual(LoadStatus.Loaded, player.LoadStatus);
+            Assert.AreEqual("bxb", player.Name);
+            Assert.AreEqual(0, player.Avatar);
+            Assert.AreEqual(1f, player.Options.musicVolume);
+            Assert.AreEqual(1, player.Records("timed_60").Count);
+        }
+
+        [TestCase("  Nguyễn   Văn  A ", "Nguyễn Văn A")]
+        [TestCase("", "Người chơi")]
+        [TestCase(null, "Người chơi")]
+        [TestCase("😀★<>", "Người chơi")]
+        [TestCase("ABCDEFGHIJKLMNOPQRSTUV", "ABCDEFGHIJKLMNOP")]
+        [TestCase("Ti\u00ea\u0301ng", "Tiếng")]
+        public void CleanName_KeepsOnlyDrawableText(string input, string expected) =>
+            Assert.AreEqual(expected, PlayerDataService.CleanName(input));
+
+        [Test]
+        public void Equip_SameWeaponInOtherSlot_Swaps()
+        {
+            PlayerDataService player = Open();
+            string primary = player.PrimaryWeapon, secondary = player.SecondaryWeapon;
+            player.Equip(secondary, true);
+            Assert.AreEqual(secondary, player.PrimaryWeapon);
+            Assert.AreEqual(primary, player.SecondaryWeapon);
+            player.Equip("laser_sniper", false);
+            Assert.AreEqual(secondary, player.PrimaryWeapon);
+            Assert.AreEqual("laser_sniper", player.SecondaryWeapon);
+        }
+
+        [Test]
+        public void RecordMatch_RanksPerMode_KeepsTenBest_OlderWinsTie()
+        {
+            PlayerDataService player = Open();
+            for (int i = 1; i <= 10; i++) Assert.AreEqual(1, player.RecordMatch(Record(i * 100, ticks: i), 60f));
+            Assert.AreEqual(1, player.RecordMatch(Record(50, "timed_120"), 60f), "Mỗi chế độ có bảng riêng.");
+            Assert.AreEqual(0, player.RecordMatch(Record(100, ticks: 20), 60f), "Bằng điểm hạng chót thì không vào bảng.");
+            Assert.AreEqual(0, player.RecordMatch(Record(0, ticks: 21), 60f), "Ván không điểm không vào bảng.");
+            Assert.AreEqual(4, player.RecordMatch(Record(800, ticks: 22), 60f), "Bằng điểm thì đứng sau ván cũ.");
+
+            Assert.AreEqual(new[] { 1000, 900, 800, 800, 700, 600, 500, 400, 300, 200 },
+                player.Records("timed_60").Select(r => r.score).ToArray());
+            Assert.AreEqual(8, player.Records("timed_60")[2].utcTicks);
+            Assert.AreEqual(1000, player.BestScore("timed_60"));
+            Assert.AreEqual(14, player.Stats.matches);
+        }
+
+        [Test]
+        public void ResetAll_ForgetsEverything_OnDiskToo()
+        {
+            PlayerDataService player = Open();
+            player.SetName("Ai đó");
+            player.RecordMatch(Record(10), 60f);
+            player.ResetAll();
+            PlayerDataService again = Open();
+            Assert.AreEqual("Người chơi", again.Name);
+            Assert.AreEqual(0, again.Stats.matches);
+            Assert.AreEqual(0, again.BestScore("timed_60"));
+        }
+    }
+}

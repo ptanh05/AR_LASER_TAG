@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28232f1e810060f45b049404b3f532f0, type: 3}
+  m_Name: AvatarSet
+  m_EditorClassIdentifier: ARLaserTag.UI::ARLaserTag.UI.AvatarSet
+  _sprites:
+  - {fileID: 21300000, guid: 6900fe36e8cfbb8478576011b0c35cf2, type: 3}
+  - {fileID: 21300000, guid: 62cece8548b319e44911c798e3108332, type: 3}
+  - {fileID: 21300000, guid: 5b2f74ebc1205154aa9a2d6d5cbac950, type: 3}
+  - {fileID: 21300000, guid: 5ae071e6ed69f50488935635a901861a, type: 3}
+  - {fileID: 21300000, guid: bb9504371b6f8cd4cb3f0cc12f389a8c, type: 3}
+  - {fileID: 21300000, guid: 7b02750737630fe47b84680fe359197b, type: 3}
+  - {fileID: 21300000, guid: 1f5e8e07c1eaa294fa894d38425dbeeb, type: 3}
+  - {fileID: 21300000, guid: 31784cb48b9de11478ed73ded343609a, type: 3}

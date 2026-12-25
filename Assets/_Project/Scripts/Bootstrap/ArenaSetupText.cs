@@ -1,5 +1,6 @@
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
+using ARLaserTag.UI;
 
 namespace ARLaserTag.Bootstrap
 {
@@ -9,7 +10,7 @@ namespace ARLaserTag.Bootstrap
         public static string Width(float meters) => "Rộng: " + Meters(meters);
         public static string Length(float meters) => "Dài: " + Meters(meters);
 
-        static string Meters(float v) => v.ToString("0.0", UiNumberFormat.Vietnamese) + " m";
+        static string Meters(float v) => v.ToString("0.0", TextCatalog.Numbers) + " m";
 
         public static string Instruction(
             ArenaSetupStep step, CalibrationPhase phase, CalibrationFailureReason reason, bool verificationSuggested)

@@ -9,8 +9,8 @@ Cột cuối lấy từ danh sách asset trong log build ngày 26/12/2026. Packa
 
 | Asset | Loại | Nguồn | Giấy phép | Dùng ở đâu | Có trong APK |
 |---|---|---|---|---|---|
-| `Assets/_Project/Art/Fonts/ARLaserTag_Vi.asset` | Font TextMeshPro có đủ chữ tiếng Việt | Tạo từ LiberationSans bằng `SmokeTestSceneBuilder` | SIL OFL 1.1 | Toàn bộ chữ trong giao diện | Có |
-| `Assets/TextMesh Pro/Fonts/LiberationSans.ttf` | Font gốc | TMP Essential Resources trong package `com.unity.ugui` 2.0.0 | SIL OFL 1.1, bản giấy phép ở `LiberationSans - OFL.txt` cùng thư mục | Nguồn tạo font tiếng Việt | Có (khoảng 345 KB), do font dự phòng của TextMeshPro tham chiếu |
+| `Assets/_Project/Art/Fonts/ARLaserTag_Vi.asset` | Font TextMeshPro có đủ chữ tiếng Việt | Tạo từ Be Vietnam Pro Medium bằng `UiKit` | SIL OFL 1.1 | Mọi chữ trừ tiêu đề | Có |
+| `Assets/TextMesh Pro/Fonts/LiberationSans.ttf` | Font gốc | TMP Essential Resources trong package `com.unity.ugui` 2.0.0 | SIL OFL 1.1, bản giấy phép ở `LiberationSans - OFL.txt` cùng thư mục | Phông dự phòng của TextMeshPro | Có (khoảng 345 KB), do font dự phòng của TextMeshPro tham chiếu |
 | `Assets/TextMesh Pro/Resources/`, `Assets/TextMesh Pro/Shaders/` | Cài đặt, material và shader của TextMeshPro | TMP Essential Resources | Unity Companion | Hiển thị chữ | Có |
 | `Assets/_Project/Art/Markers/ArenaMarker_A.png`, `ArenaMarker_B.png` | Hai ảnh marker để máy nhận ra | Tự tạo bằng `Tools/generate_markers.py`, không dùng ảnh bên thứ ba | Của project | Căn chỉnh sân (A), kiểm tra sai số (B) | Không, APK chỉ chứa dữ liệu nhận dạng trong thư viện marker |
 | `Assets/_Project/Art/Markers/ArenaMarkerLibrary.asset` | Thư viện marker cho ARCore | Tạo bằng menu **Tạo thư viện marker** từ hai ảnh trên | Của project | `ARTrackedImageManager` trong scene thử AR | Có (14,8 KB, gồm dữ liệu nhận dạng ARCore tạo lúc build) |
@@ -43,7 +43,7 @@ Không có.
 | `Assets/_Project/Models/Targets/SM_Target_Drone.fbx`, `SM_Target_Boss.fbx` | Mô hình drone (5.680) và boss (11.822 tam giác) | Như trên | `Prefabs/Targets/`, chờ luật chơi ở M7 | Không |
 | `Assets/_Project/Art/Shaders/` | Shader mô hình và shader phát sáng | Viết tay | Mọi mô hình, mọi hiệu ứng | Có |
 | `Assets/_Project/Art/Effects/T_FX_Beam.png` | Hình dải sáng của tia laser | Tạo bằng code | Tia laser | Có |
-| `Assets/_Project/Art/WeaponIcons/` (6 ảnh) | Biểu tượng súng | Kết xuất từ mô hình bằng `build_models.py` | Chờ giao diện ở M6 | Không |
+| `Assets/_Project/Art/WeaponIcons/` (6 ảnh) | Biểu tượng súng | Kết xuất từ mô hình bằng `build_models.py` | Đã dùng ở Kho vũ khí, Chọn vũ khí và giao diện bắn | Có |
 
 Giấy phép của các asset trên: của project. Mỗi mô hình có một vật liệu dùng chung và không có texture.
 
@@ -85,4 +85,29 @@ Phòng thử `MarkerRoom.prefab` chỉ gồm khối dựng sẵn của Unity, d�
 
 ---
 
-*Cập nhật lần cuối: M5 phần A (26/12/2026).*
+## Giao diện và nhạc nền (M6)
+
+### Tự tạo
+
+| Asset | Tạo bằng | Dùng ở đâu | Có trong APK |
+|---|---|---|---|
+| `Assets/_Project/Art/UI/UI_*.png` | `Tools/make_ui_art.py` | Khung, nút, nền menu | Có |
+| `Assets/_Project/Art/UI/Avatars/` (8 ảnh) | `Tools/make_ui_art.py` | Ảnh đại diện | Có |
+| `Assets/_Project/Localization/vi.txt` | Viết tay | Chữ trên màn hình | Có |
+
+### Tải từ ngoài (26/12/2026)
+
+Bản giấy phép nằm cạnh file.
+
+| Asset trong project | File gốc | Tác giả, nguồn | Giấy phép |
+|---|---|---|---|
+| `Art/Fonts/BeVietnamPro-Medium.ttf` → `ARLaserTag_Vi.asset` | cùng tên | The Be Vietnam Pro Project Authors, https://github.com/google/fonts/tree/main/ofl/bevietnampro | SIL OFL 1.1 |
+| `Art/Fonts/ChakraPetch-Bold.ttf` → `ARLaserTag_Title.asset` | cùng tên | The Chakra Petch Project Authors, https://github.com/google/fonts/tree/main/ofl/chakrapetch | SIL OFL 1.1 |
+| `Art/UI/Icons/` | bộ Game Icons, bản trắng 2x | Kenney, https://opengameart.org/content/game-icons | CC0 1.0 |
+| `Audio/UI/` | bộ Interface Sounds, xem `Tools/prepare_ui_audio.py` | Kenney, https://opengameart.org/content/interface-sounds | CC0 1.0 |
+| `Audio/Music/MUS_Menu.ogg` | Loading screen loop | HaelDB, https://opengameart.org/content/loading-screen-loop | CC0 1.0 |
+| `Audio/Music/MUS_Battle.ogg` | Cyber Runner Music, nối đầu cuối để lặp | ansimuz, https://opengameart.org/content/cyber-runner-music | CC0 1.0 |
+
+---
+
+*Cập nhật lần cuối: M6 (26/12/2026).*

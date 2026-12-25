@@ -1,0 +1,137 @@
+# Chữ trên giao diện, tiếng Việt. Mỗi dòng: khóa = chữ. \n là xuống dòng.
+# {0}, {1} là chỗ điền số hoặc tên; giữ nguyên khi dịch.
+
+app.title = AR LASER TAG
+app.subtitle = Bắn laser trong căn phòng của bạn
+splash.hint = Chạm để tiếp tục
+
+common.back = Quay lại
+common.cancel = Hủy
+
+home.play = CHƠI NGAY
+home.practice = Luyện tập
+home.armory = Kho vũ khí
+home.leaderboard = Bảng xếp hạng
+home.summary = {0:N0} ván đã chơi  ·  Điểm cao {1:N0}
+
+profile.title = HỒ SƠ NGƯỜI CHƠI
+profile.name = Tên hiển thị
+profile.name_hint = Chạm vào tên để đổi, tối đa 16 ký tự
+profile.avatar = Ảnh đại diện
+profile.stats = Thống kê
+profile.matches = Số ván
+profile.kills = Mục tiêu đã hạ
+profile.accuracy = Độ chính xác
+profile.time = Thời gian chơi
+
+mode.title = CHỌN CHẾ ĐỘ
+mode.best = Điểm cao: {0:N0}
+mode.no_best = Chưa có điểm
+mode.unranked = Không ghi điểm
+mode.timed_60.name = Đấu 1 phút
+mode.timed_60.desc = Ván ngắn. Hạ mục tiêu liên tiếp để nhân điểm.
+mode.timed_120.name = Đấu 2 phút
+mode.timed_120.desc = Ván chuẩn, đủ thời gian đổi súng và nạp năng lượng.
+mode.timed_180.name = Đấu 3 phút
+mode.timed_180.desc = Ván dài, thử sức bền và độ chính xác.
+mode.free.name = Tập tự do
+mode.free.desc = Không giới hạn thời gian, dùng được cả sáu khẩu súng.
+
+loadout.title = CHỌN VŨ KHÍ
+loadout.hint = Chọn ô súng chính hoặc súng phụ, rồi chọn khẩu muốn mang.
+loadout.start = VÀO TRẬN
+
+weapon.primary = Súng chính
+weapon.secondary = Súng phụ
+weapon.laser_pistol.desc = Nhẹ, nạp nhanh. Bắn từng phát chính xác, dễ làm quen.
+weapon.laser_rifle.desc = Bắn liên tục, ổn định ở mọi khoảng cách.
+weapon.plasma_gun.desc = Bắn quả cầu plasma bay chậm hơn tia laser. Cần bắn đón mục tiêu đang di chuyển.
+weapon.energy_cannon.desc = Đạn nổ lan, trúng được nhiều mục tiêu gần nhau. Nạp lâu.
+weapon.laser_sniper.desc = Sát thương rất cao mỗi phát, tầm bắn xa nhất. Bắn chậm.
+weapon.dual_lasers.desc = Hai khẩu bắn luân phiên với tốc độ cao, mỗi phát sát thương thấp.
+
+armory.title = KHO VŨ KHÍ
+armory.damage = Sát thương
+armory.rate = Tốc độ bắn
+armory.range = Tầm bắn
+armory.magazine = Băng năng lượng
+armory.reload = Nạp năng lượng
+armory.equip_primary = Trang bị súng chính
+armory.equip_secondary = Trang bị súng phụ
+armory.is_primary = Đang là súng chính
+armory.is_secondary = Đang là súng phụ
+
+leaderboard.title = BẢNG XẾP HẠNG
+leaderboard.rank = Hạng
+leaderboard.score = Điểm số
+leaderboard.kills = Hạ
+leaderboard.accuracy = Chính xác
+leaderboard.date = Ngày
+leaderboard.empty = Chưa có điểm nào ở chế độ này.\nChơi một ván để ghi tên lên bảng.
+leaderboard.note = Điểm được lưu trên máy này
+
+settings.title = CÀI ĐẶT
+settings.music = Nhạc nền
+settings.sound = Âm thanh
+settings.haptics = Rung khi hạ mục tiêu
+settings.left_handed = Bố cục tay trái
+settings.diagnostics = Hiện thông số kỹ thuật
+settings.licenses = Giấy phép
+settings.reset = Xóa dữ liệu
+settings.version = Phiên bản {0}
+
+licenses.title = GIẤY PHÉP
+
+safety.title = CẢNH BÁO AN TOÀN
+safety.body = • Nhìn xung quanh và dọn dẹp không gian trước khi chơi.\n• Giữ khoảng cách ít nhất <b>1 mét</b> với những người xung quanh.\n• <b>Không chạy</b> trong khi đang chơi.\n• Tránh cầu thang, lòng đường và vỉa hè đông người.\n• Trẻ em phải có <b>người lớn đi kèm và giám sát</b>.\n• Dừng ngay và ngồi xuống nếu bạn cảm thấy <b>chóng mặt</b> hoặc buồn nôn.
+safety.accept = Đã hiểu, bắt đầu
+
+pause.title = TẠM DỪNG
+pause.detail = {0}  ·  Còn {1}  ·  {2:N0} điểm
+pause.detail_free = {0}  ·  {1:N0} điểm
+pause.resume = Tiếp tục
+pause.restart = Chơi lại
+pause.arena = Chỉnh sân
+pause.settings = Cài đặt
+pause.home = Trang chủ
+
+result.title = HẾT GIỜ
+result.score = ĐIỂM SỐ
+result.record = Kỷ lục mới! Kỷ lục cũ: {0:N0}
+result.first_record = Kỷ lục đầu tiên của bạn!
+result.rank = Hạng {0} trong bảng  ·  Kỷ lục: {1:N0}
+result.no_rank = Chưa vào bảng xếp hạng  ·  Kỷ lục: {0:N0}
+result.kills = Mục tiêu hạ
+result.accuracy = Độ chính xác
+result.hits = Phát trúng
+result.shots = {0:N0} / {1:N0}
+result.again = Chơi lại
+result.leaderboard = Bảng xếp hạng
+result.home = Trang chủ
+
+dialog.quit.title = Thoát game?
+dialog.quit.body = Hồ sơ và điểm cao đã được lưu.
+dialog.quit.ok = Thoát
+dialog.leave.title = Bỏ ván đang chơi?
+dialog.leave.body = Điểm của ván này sẽ không được ghi.
+dialog.leave.ok = Bỏ ván
+dialog.reset.title = Xóa toàn bộ dữ liệu?
+dialog.reset.body = Hồ sơ, thống kê, điểm cao và cài đặt sẽ bị xóa khỏi máy này. Không thể khôi phục.
+dialog.reset.ok = Xóa hết
+dialog.recovered.title = Dữ liệu lưu bị hỏng
+dialog.recovered.body = Game không đọc được hồ sơ cũ nên đã tạo hồ sơ mới. File hỏng vẫn được giữ lại trên máy.
+dialog.recovered.ok = Đã hiểu
+dialog.unreadable.title = Không mở được dữ liệu lưu
+dialog.unreadable.body = Lần chơi này sẽ không được lưu. Hãy khởi động lại game để thử lại.
+dialog.unreadable.ok = Đã hiểu
+dialog.save_failed.title = Không lưu được dữ liệu
+dialog.save_failed.body = Hãy kiểm tra dung lượng trống của điện thoại. Điểm và cài đặt mới có thể bị mất khi thoát game.
+dialog.save_failed.ok = Đã hiểu
+
+format.number = {0:0.#}
+format.percent = {0:0}%
+format.minutes = {0:N0} phút
+format.seconds = {0:0.0#} giây
+format.meters = {0:0.#} m
+format.rate = {0:0.#} phát/giây
+format.rounds = {0:0} phát

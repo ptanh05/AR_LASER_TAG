@@ -1,0 +1,43 @@
+using ARLaserTag.Gameplay;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ARLaserTag.UI
+{
+    public sealed class HomeScreen : MenuScreen
+    {
+        [SerializeField] private Image _avatar;
+        [SerializeField] private AvatarSet _avatars;
+        [SerializeField] private TMP_Text _nameText;
+        [SerializeField] private TMP_Text _summaryText;
+        [SerializeField] private TMP_Text _playDetailText;
+
+        [SerializeField] private Button _playButton;
+        [SerializeField] private Button _practiceButton;
+        [SerializeField] private Button _armoryButton;
+        [SerializeField] private Button _leaderboardButton;
+        [SerializeField] private Button _profileButton;
+        [SerializeField] private Button _settingsButton;
+
+        public Button PlayButton => _playButton;
+        public Button PracticeButton => _practiceButton;
+        public Button ArmoryButton => _armoryButton;
+        public Button LeaderboardButton => _leaderboardButton;
+        public Button ProfileButton => _profileButton;
+        public Button SettingsButton => _settingsButton;
+
+        protected override void Refresh()
+        {
+            _avatar.sprite = _avatars.Get(Context.Player.Avatar);
+            _nameText.text = Context.Player.Name;
+
+            MatchMode mode = Context.Matches.FindMode(Context.Player.LastMode);
+            int best = Context.Player.BestScore(mode.Id);
+            _summaryText.text = Texts.Format("home.summary", Context.Player.Stats.matches, best);
+            _playDetailText.text = mode.IsTimed
+                ? $"{Context.ModeName(mode)}  ·  {Context.Primary.DisplayName}, {Context.Secondary.DisplayName}"
+                : Context.ModeName(mode);
+        }
+    }
+}

@@ -1,3 +1,4 @@
+using System;
 using ARLaserTag.Core;
 using ARLaserTag.Utilities;
 using TMPro;
@@ -8,13 +9,16 @@ namespace ARLaserTag.Bootstrap
 {
     /// <summary>
     /// Hiển thị trạng thái phiên AR, tracking, chẩn đoán kỹ thuật và các nút hành động.
+    /// Phần chẩn đoán bật tắt riêng, vì xem được cả khi đang bắn.
     /// </summary>
     public sealed class SessionStatusPanel : MonoBehaviour
     {
+        [SerializeField] GameObject _content;
         [SerializeField] TMP_Text _statusText;
         [SerializeField] TMP_Text _diagnosticsText;
         [SerializeField] Button _retryButton;
         [SerializeField] Button _openSettingsButton;
+        [SerializeField] Button _homeButton;
 
         // arCamera được truyền vào lúc Setup để tránh tham chiếu tuần hoàn trong scene.
         Transform _arCamera;
@@ -25,6 +29,9 @@ namespace ARLaserTag.Bootstrap
         // Làm mới chẩn đoán tối đa 4 lần/giây.
         const float k_DiagInterval = 0.25f;
         float _diagTimer;
+
+        /// <summary>Người chơi muốn rời phần đặt sân và về trang chủ.</summary>
+        public event Action HomeRequested;
 
         /// <summary>
         /// Gọi một lần sau khi người dùng chấp nhận cảnh báo an toàn.
@@ -42,13 +49,15 @@ namespace ARLaserTag.Bootstrap
 
             _retryButton.onClick.AddListener(OnRetry);
             _openSettingsButton.onClick.AddListener(OnOpenSettings);
+            _homeButton.onClick.AddListener(() => HomeRequested?.Invoke());
 
             RefreshStatus();
-            RefreshDiagnostics();
             gameObject.SetActive(true);
         }
 
-        public void Hide() => gameObject.SetActive(false);
+        public void SetOpen(bool open) => _content.SetActive(open);
+
+        public void ShowDiagnostics(bool visible) => _diagnosticsText.gameObject.SetActive(visible);
 
         void OnDestroy()
         {
@@ -107,7 +116,7 @@ namespace ARLaserTag.Bootstrap
 
         void RefreshDiagnostics()
         {
-            if (_diagnosticsText == null) return;
+            if (!_diagnosticsText.gameObject.activeInHierarchy) return;
 
             var pos = _arCamera != null ? _arCamera.position : Vector3.zero;
             float fps = _fpsCounter != null ? _fpsCounter.FramesPerSecond : 0f;

@@ -1,0 +1,869 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using ARLaserTag.Bootstrap;
+using ARLaserTag.Gameplay;
+using ARLaserTag.UI;
+using ARLaserTag.Weapons;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using static ARLaserTag.Editor.UiKit;
+
+namespace ARLaserTag.Editor
+{
+    /// <summary>
+    /// Dựng các màn hình menu. Bố cục tính theo Canvas nhỏ nhất khoảng 1660 × 940 đơn vị
+    /// (điện thoại dài thì hẹp chiều cao, máy tính bảng thì hẹp chiều ngang).
+    /// </summary>
+    internal static class MenuUiBuilder
+    {
+        private const string k_AvatarSetPath = "Assets/_Project/ScriptableObjects/AvatarSet.asset";
+        private const string k_LicensePath   = "Assets/_Project/Localization/licenses.txt";
+        private const string k_AudioDir      = "Assets/_Project/Audio";
+
+        private const float k_Margin = 24f;
+        private const float k_Gap    = 20f;
+
+        /// <summary>Phần đầu màn hình gồm nút quay lại và tiêu đề.</summary>
+        private const float k_HeaderHeight = k_Margin + MinTouch + k_Margin;
+
+        internal static MenuFlow Build(Transform canvas, MatchSettings matches)
+        {
+            WeaponSettings weapons = WeaponAssetBuilder.GetOrCreateSettings();
+            foreach (WeaponDefinition weapon in weapons.Weapons) Wire(weapon, ("_icon", WeaponIcon(weapon.name)));
+            AvatarSet avatars = GetOrCreateAvatars();
+
+            Transform root = BuildRect("Menu", canvas);
+            UiScreen background = BuildBackground(root);
+
+            RectTransform area = BuildRect("Screens", root);
+            area.gameObject.AddComponent<SafeAreaFitter>();
+
+            var flow = root.gameObject.AddComponent<MenuFlow>();
+            Wire(flow,
+                ("_background", background),
+                ("_splash", BuildSplash(area)),
+                ("_home", BuildHome(area, avatars)),
+                ("_profile", BuildProfile(area, avatars)),
+                ("_modeSelect", BuildModeSelect(area, matches)),
+                ("_loadout", BuildLoadout(area, weapons)),
+                ("_armory", BuildArmory(area, weapons)),
+                ("_leaderboard", BuildLeaderboard(area, matches)),
+                ("_safety", BuildSafety(area)),
+                ("_pause", BuildPause(area)),
+                ("_result", BuildResult(area)),
+                ("_settings", BuildSettings(area)),
+                ("_licenses", BuildLicenses(area)),
+                ("_dialog", BuildDialog(area)));
+            return flow;
+        }
+
+        // ---------------------------------------------------------------------
+        // Khung màn hình
+        // ---------------------------------------------------------------------
+
+        private static UiScreen BuildBackground(Transform root)
+        {
+            Image image = BuildImage("Background", root, UiSprite("UI_Background"), Color.white);
+            image.raycastTarget = true;
+            // Phủ kín mọi tỉ lệ màn hình mà không méo hình; phần thừa nằm ngoài màn hình.
+            var fitter = image.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode  = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
+            var screen = image.gameObject.AddComponent<UiScreen>();
+            Hide(screen);
+            return screen;
+        }
+
+        private static RectTransform BuildScreen(string name, Transform area) => BuildRect(name, area);
+
+        /// <summary>Hộp thoại ở giữa, nền tối phủ kín cả phần ngoài vùng an toàn.</summary>
+        private static (RectTransform root, RectTransform panel) BuildOverlay(string name, Transform area, Vector2 size)
+        {
+            RectTransform root = BuildRect(name, area);
+            Image dim = BuildImage("Dim", root, null, new Color(0f, 0.01f, 0.05f, 0.72f));
+            dim.preserveAspect = false;
+            dim.raycastTarget  = true;
+            Inset(dim.rectTransform, -600f, -600f, -600f, -600f);
+
+            RectTransform panel = BuildPanel("Panel", root, new Color(0.04f, 0.07f, 0.17f, 0.97f)).rectTransform;
+            Place(panel, Center, Vector2.zero, size);
+            BuildOutline(panel, AccentColor);
+            return (root, panel);
+        }
+
+        private static T Finish<T>(RectTransform root, params (string, object)[] fields) where T : UiScreen
+        {
+            var screen = root.gameObject.AddComponent<T>();
+            Wire(screen, fields);
+            Hide(screen);
+            return screen;
+        }
+
+        private static void Hide(UiScreen screen)
+        {
+            var group = screen.GetComponent<CanvasGroup>();
+            group.alpha          = 0f;
+            group.blocksRaycasts = false;
+            screen.gameObject.SetActive(false);
+        }
+
+        private static Button BuildHeader(Transform root, string titleKey)
+        {
+            Button back = BuildIconButton(root, "left", CellColor, Color.white, "BackButton");
+            Place((RectTransform)back.transform, TopLeft, new Vector2(k_Margin, -k_Margin), new Vector2(MinTouch, MinTouch));
+            TextMeshProUGUI title = BuildTitle(titleKey, root, 60f, Color.white);
+            title.alignment = TextAlignmentOptions.Left;
+            Place(title.rectTransform, TopLeft, new Vector2(k_Margin * 2f + MinTouch, -k_Margin), new Vector2(620f, MinTouch));
+            return back;
+        }
+
+        private static Image BuildOutline(Transform parent, Color color) =>
+            BuildImage("Outline", parent, UiSprite("UI_Outline"), color);
+
+        /// <summary>Ô tối bấm được, nội dung do bên gọi thêm vào.</summary>
+        private static Button BuildCell(string name, Transform parent)
+        {
+            GameObject go = BuildButton(parent, "", CellColor, Color.white, name);
+            Object.DestroyImmediate(go.GetComponentInChildren<TextMeshProUGUI>().gameObject);
+            go.GetComponent<Image>().sprite = UiSprite("UI_Panel");
+            return go.GetComponent<Button>();
+        }
+
+        // ---------------------------------------------------------------------
+        // Khởi động, trang chủ, hồ sơ
+        // ---------------------------------------------------------------------
+
+        private static SplashScreen BuildSplash(Transform area)
+        {
+            RectTransform root = BuildScreen("Splash", area);
+            Image touch = BuildImage("SkipButton", root, null, Color.clear);
+            touch.raycastTarget  = true;
+            touch.preserveAspect = false;
+            Inset(touch.rectTransform, -600f, -600f, -600f, -600f);
+            var skip = touch.gameObject.AddComponent<Button>();
+            skip.transition = Selectable.Transition.None;
+
+            Place(BuildImage("Glow", root, UiSprite("UI_Glow"), new Color(0f, 0.9f, 1f, 0.35f)).rectTransform,
+                Center, new Vector2(0f, 60f), new Vector2(1500f, 700f));
+            Place(BuildTitle("app.title", root, 190f, Color.white).rectTransform, Center, new Vector2(0f, 80f), new Vector2(1600f, 230f));
+            Place(BuildLabel("app.subtitle", root, 44f, AccentColor).rectTransform, Center, new Vector2(0f, -70f), new Vector2(1400f, 70f));
+            Place(BuildLabel("splash.hint", root, 32f, MutedTextColor).rectTransform, BottomCenter, new Vector2(0f, 60f), new Vector2(900f, 60f));
+            return Finish<SplashScreen>(root, ("_skipButton", skip));
+        }
+
+        private static HomeScreen BuildHome(Transform area, AvatarSet avatars)
+        {
+            RectTransform root = BuildScreen("Home", area);
+
+            Button profile = BuildCell("ProfileButton", root);
+            Place((RectTransform)profile.transform, TopLeft, new Vector2(k_Margin, -k_Margin), new Vector2(760f, 160f));
+            Image avatar = BuildImage("Avatar", profile.transform, avatars.Get(0), Color.white);
+            Place(avatar.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(124f, 124f));
+            TextMeshProUGUI playerName = BuildText("NameText", profile.transform, 42f, Color.white);
+            playerName.alignment = TextAlignmentOptions.BottomLeft;
+            playerName.fontStyle = FontStyles.Bold;
+            Fill(playerName.rectTransform, new Vector2(0f, 0.48f), Vector2.one, 168f, 0f, 20f, 10f);
+            TextMeshProUGUI summary = BuildText("SummaryText", profile.transform, 28f, MutedTextColor);
+            summary.alignment = TextAlignmentOptions.TopLeft;
+            Fill(summary.rectTransform, Vector2.zero, new Vector2(1f, 0.44f), 168f, 8f, 20f);
+
+            Button settings = BuildIconButton(root, "gear", CellColor, Color.white, "SettingsButton");
+            Place((RectTransform)settings.transform, TopRight, new Vector2(-k_Margin, -k_Margin), new Vector2(MinTouch, MinTouch));
+
+            TextMeshProUGUI title = BuildTitle("app.title", root, 128f, Color.white);
+            title.alignment = TextAlignmentOptions.Left;
+            Place(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 110f), new Vector2(1000f, 150f));
+            TextMeshProUGUI subtitle = BuildLabel("app.subtitle", root, 36f, AccentColor);
+            subtitle.alignment = TextAlignmentOptions.Left;
+            Place(subtitle.rectTransform, new Vector2(0f, 0.5f), new Vector2(44f, 10f), new Vector2(900f, 60f));
+
+            Button play = BuildButton(root, "", FireColor, ButtonTextColor, "PlayButton").GetComponent<Button>();
+            Place((RectTransform)play.transform, BottomLeft, new Vector2(40f, 40f), new Vector2(860f, 220f));
+            var playLabel = play.GetComponentInChildren<TextMeshProUGUI>();
+            Localize(playLabel, "home.play");
+            playLabel.font     = TitleFont;
+            playLabel.fontSize = 88f;
+            Fill(playLabel.rectTransform, new Vector2(0f, 0.36f), Vector2.one);
+            TextMeshProUGUI playDetail = BuildText("PlayDetailText", play.transform, 28f, ButtonTextColor);
+            FitOneLine(playDetail, 20f);
+            Fill(playDetail.rectTransform, Vector2.zero, new Vector2(1f, 0.38f), 36f, 24f, 36f);
+
+            Button practice = SideButton("home.practice", "target", "PracticeButton", 2);
+            Button armory = SideButton("home.armory", "wrench", "ArmoryButton", 1);
+            Button leaderboard = SideButton("home.leaderboard", "trophy", "LeaderboardButton", 0);
+
+            return Finish<HomeScreen>(root,
+                ("_avatar", avatar), ("_avatars", avatars), ("_nameText", playerName), ("_summaryText", summary),
+                ("_playDetailText", playDetail), ("_playButton", play), ("_practiceButton", practice),
+                ("_armoryButton", armory), ("_leaderboardButton", leaderboard), ("_profileButton", profile),
+                ("_settingsButton", settings));
+
+            Button SideButton(string key, string icon, string name, int fromBottom)
+            {
+                Button button = BuildMenuButton(key, root, icon, CellColor, Color.white, name);
+                BuildOutline(button.transform, new Color(0f, 0.9f, 1f, 0.55f));
+                Place((RectTransform)button.transform, BottomRight,
+                    new Vector2(-40f, 40f + fromBottom * (150f + k_Gap)), new Vector2(600f, 150f));
+                return button;
+            }
+        }
+
+        private static ProfileScreen BuildProfile(Transform area, AvatarSet avatars)
+        {
+            RectTransform root = BuildScreen("Profile", area);
+            Button back = BuildHeader(root, "profile.title");
+            RectTransform left = BuildColumn("Identity", root, 0f, 0.58f);
+            RectTransform right = BuildColumn("Stats", root, 0.58f, 1f);
+
+            Image avatar = BuildImage("Avatar", left, avatars.Get(0), Color.white);
+            Place(avatar.rectTransform, TopLeft, new Vector2(28f, -28f), new Vector2(210f, 210f));
+            TextMeshProUGUI nameLabel = BuildLabel("profile.name", left, 30f, MutedTextColor);
+            nameLabel.alignment = TextAlignmentOptions.Left;
+            Fill(nameLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 264f, -66f, 28f, 22f);
+            TMP_InputField input = BuildNameInput(left);
+            Fill((RectTransform)input.transform, new Vector2(0f, 1f), Vector2.one, 264f, -72f - MinTouch, 28f, 72f);
+            TextMeshProUGUI hint = BuildLabel("profile.name_hint", left, 24f, MutedTextColor);
+            hint.alignment = TextAlignmentOptions.Left;
+            Fill(hint.rectTransform, new Vector2(0f, 1f), Vector2.one, 264f, -252f, 28f, 212f);
+
+            TextMeshProUGUI avatarLabel = BuildLabel("profile.avatar", left, 30f, MutedTextColor);
+            avatarLabel.alignment = TextAlignmentOptions.Left;
+            Fill(avatarLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 28f, -312f, 28f, 268f);
+            RectTransform grid = BuildRect("AvatarGrid", left);
+            Inset(grid, 28f, 28f, 28f, 324f);
+            var buttons = new List<Object>();
+            var marks = new List<Object>();
+            for (int i = 0; i < avatars.Count; i++)
+            {
+                Button cell = BuildCell($"Avatar{i}", grid);
+                PlaceInGrid((RectTransform)cell.transform, i, 4, 2, k_Gap);
+                Image image = BuildImage("Image", cell.transform, avatars.Get(i), Color.white);
+                Inset(image.rectTransform, 12f, 12f, 12f, 12f);
+                buttons.Add(cell);
+                marks.Add(BuildOutline(cell.transform, FireColor).gameObject);
+            }
+
+            TextMeshProUGUI statsLabel = BuildLabel("profile.stats", right, 36f, AccentColor);
+            Fill(statsLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 28f, -84f, 28f, 20f);
+            RectTransform stats = BuildRect("Rows", right);
+            Inset(stats, 28f, 28f, 28f, 96f);
+            TMP_Text matches = StatRow("profile.matches", 0), kills = StatRow("profile.kills", 1);
+            TMP_Text accuracy = StatRow("profile.accuracy", 2), time = StatRow("profile.time", 3);
+
+            return Finish<ProfileScreen>(root,
+                ("_backButton", back), ("_avatars", avatars), ("_avatar", avatar), ("_nameInput", input),
+                ("_avatarButtons", buttons), ("_avatarMarks", marks), ("_matchesText", matches), ("_killsText", kills),
+                ("_accuracyText", accuracy), ("_timeText", time));
+
+            TMP_Text StatRow(string key, int row)
+            {
+                Image panel = BuildPanel(key, stats, CellColor);
+                PlaceInGrid(panel.rectTransform, row, 1, 4, 14f);
+                TextMeshProUGUI label = BuildLabel(key, panel.transform, 32f, MutedTextColor);
+                label.alignment = TextAlignmentOptions.Left;
+                Inset(label.rectTransform, 28f, 0f, 240f, 0f);
+                TextMeshProUGUI value = BuildText("Value", panel.transform, 48f, Color.white);
+                value.font      = TitleFont;
+                value.alignment = TextAlignmentOptions.Right;
+                Inset(value.rectTransform, 240f, 0f, 28f, 0f);
+                return value;
+            }
+        }
+
+        private static TMP_InputField BuildNameInput(Transform parent)
+        {
+            Image frame = BuildPanel("NameInput", parent, CellColor);
+            frame.raycastTarget = true;
+            BuildOutline(frame.transform, new Color(0f, 0.9f, 1f, 0.55f));
+            RectTransform viewport = BuildRect("Viewport", frame.transform);
+            Inset(viewport, 28f, 8f, 28f, 8f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            TextMeshProUGUI text = BuildText("Text", viewport, 48f, Color.white);
+            text.alignment        = TextAlignmentOptions.Left;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+
+            // InputField tạo con trỏ ngay khi được bật, nên chỉ bật sau khi đã gán đủ tham chiếu.
+            frame.gameObject.SetActive(false);
+            var input = frame.gameObject.AddComponent<TMP_InputField>();
+            input.textViewport   = viewport;
+            input.textComponent  = text;
+            input.fontAsset      = BodyFont;
+            input.pointSize      = 48f;
+            input.targetGraphic  = frame;
+            input.lineType       = TMP_InputField.LineType.SingleLine;
+            input.customCaretColor = true;
+            input.caretColor     = AccentColor;
+            input.caretWidth     = 4;
+            input.selectionColor = new Color(0f, 0.6f, 0.9f, 0.5f);
+            input.navigation     = new Navigation { mode = Navigation.Mode.None };
+            frame.gameObject.SetActive(true);
+            return input;
+        }
+
+        /// <summary>Khung tối bên dưới tiêu đề, chiếm một phần chiều ngang.</summary>
+        private static RectTransform BuildColumn(string name, Transform root, float from, float to)
+        {
+            RectTransform column = BuildPanel(name, root, PanelColor).rectTransform;
+            Fill(column, new Vector2(from, 0f), new Vector2(to, 1f),
+                from > 0f ? k_Gap / 2f : k_Margin, k_Margin, to < 1f ? k_Gap / 2f : k_Margin, k_HeaderHeight);
+            return column;
+        }
+
+        // ---------------------------------------------------------------------
+        // Chọn chế độ, chọn súng, kho vũ khí
+        // ---------------------------------------------------------------------
+
+        private static ModeSelectScreen BuildModeSelect(Transform area, MatchSettings matches)
+        {
+            RectTransform root = BuildScreen("ModeSelect", area);
+            Button back = BuildHeader(root, "mode.title");
+            RectTransform row = BuildRect("Cards", root);
+            Fill(row, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), k_Margin + 16f, -310f - 80f, k_Margin + 16f, -310f + 80f);
+
+            var cards = new List<Object>();
+            int count = matches.Modes.Count;
+            for (int i = 0; i < count; i++)
+            {
+                bool timed = matches.Modes[i].IsTimed;
+                Color color = timed ? AccentColor : PurpleColor;
+                Button cell = BuildCell($"Mode_{matches.Modes[i].Id}", row);
+                PlaceInGrid((RectTransform)cell.transform, i, count, 1, 24f);
+                BuildOutline(cell.transform, color);
+                Image icon = BuildImage("Icon", cell.transform, Icon(timed ? "star" : "target"), color);
+                Place(icon.rectTransform, TopCenter, new Vector2(0f, -40f), new Vector2(130f, 130f));
+                TextMeshProUGUI title = BuildText("NameText", cell.transform, 48f, Color.white);
+                title.font = TitleFont;
+                Fill(title.rectTransform, new Vector2(0f, 1f), Vector2.one, 16f, -270f, 16f, 190f);
+                TextMeshProUGUI description = BuildText("DescriptionText", cell.transform, 30f, MutedTextColor);
+                description.alignment = TextAlignmentOptions.Top;
+                Inset(description.rectTransform, 28f, 110f, 28f, 290f);
+                TextMeshProUGUI best = BuildText("BestText", cell.transform, 32f, color);
+                Fill(best.rectTransform, Vector2.zero, new Vector2(1f, 0f), 16f, 32f, 16f, -92f);
+
+                var card = cell.gameObject.AddComponent<ModeCard>();
+                Wire(card, ("_button", cell), ("_nameText", title), ("_descriptionText", description), ("_bestText", best));
+                cards.Add(card);
+            }
+            return Finish<ModeSelectScreen>(root, ("_backButton", back), ("_cards", cards));
+        }
+
+        private static LoadoutScreen BuildLoadout(Transform area, WeaponSettings weapons)
+        {
+            const float footer = 170f;
+            RectTransform root = BuildScreen("Loadout", area);
+            Button back = BuildHeader(root, "loadout.title");
+            TextMeshProUGUI mode = BuildText("ModeText", root, 44f, FireColor);
+            mode.font      = TitleFont;
+            mode.alignment = TextAlignmentOptions.Right;
+            Place(mode.rectTransform, TopRight, new Vector2(-k_Margin - 16f, -k_Margin), new Vector2(600f, MinTouch));
+
+            RectTransform slots = BuildRect("Slots", root);
+            Fill(slots, Vector2.zero, new Vector2(0.28f, 1f), k_Margin, footer + k_Margin, k_Gap, k_HeaderHeight);
+            WeaponCell primary = BuildWeaponCell("PrimarySlot", slots, FireColor);
+            PlaceInGrid((RectTransform)primary.transform, 0, 1, 2, k_Gap);
+            WeaponCell secondary = BuildWeaponCell("SecondarySlot", slots, FireColor);
+            PlaceInGrid((RectTransform)secondary.transform, 1, 1, 2, k_Gap);
+
+            RectTransform grid = BuildRect("Weapons", root);
+            Fill(grid, new Vector2(0.28f, 0f), Vector2.one, k_Gap, footer + k_Margin, k_Margin, k_HeaderHeight);
+            List<Object> cells = BuildWeaponGrid(grid, weapons, 3);
+
+            TextMeshProUGUI hint = BuildLabel("loadout.hint", root, 30f, MutedTextColor);
+            hint.alignment = TextAlignmentOptions.Left;
+            Fill(hint.rectTransform, Vector2.zero, new Vector2(1f, 0f), 40f, k_Margin, 600f, -footer);
+            Button start = BuildButton(root, "", FireColor, ButtonTextColor, "StartButton").GetComponent<Button>();
+            Place((RectTransform)start.transform, BottomRight, new Vector2(-k_Margin, k_Margin), new Vector2(540f, 150f));
+            var label = start.GetComponentInChildren<TextMeshProUGUI>();
+            Localize(label, "loadout.start");
+            label.font     = TitleFont;
+            label.fontSize = 60f;
+
+            return Finish<LoadoutScreen>(root,
+                ("_backButton", back), ("_modeText", mode), ("_primarySlot", primary), ("_secondarySlot", secondary),
+                ("_cells", cells), ("_startButton", start));
+        }
+
+        private static List<Object> BuildWeaponGrid(Transform parent, WeaponSettings weapons, int columns)
+        {
+            var cells = new List<Object>();
+            int count = weapons.Weapons.Count;
+            for (int i = 0; i < count; i++)
+            {
+                WeaponCell cell = BuildWeaponCell($"Weapon_{weapons.Weapons[i].Id}", parent, AccentColor);
+                PlaceInGrid((RectTransform)cell.transform, i, columns, Mathf.CeilToInt((float)count / columns), k_Gap);
+                cells.Add(cell);
+            }
+            return cells;
+        }
+
+        private static WeaponCell BuildWeaponCell(string name, Transform parent, Color selectedColor)
+        {
+            Button button = BuildCell(name, parent);
+            Image icon = BuildImage("Icon", button.transform, WeaponIcon("LaserPistol"), Color.white);
+            Inset(icon.rectTransform, 20f, 62f, 20f, 14f);
+            TextMeshProUGUI title = BuildText("NameText", button.transform, 30f, Color.white);
+            title.fontStyle = FontStyles.Bold;
+            FitOneLine(title, 22f);
+            Fill(title.rectTransform, Vector2.zero, new Vector2(1f, 0f), 12f, 12f, 12f, -62f);
+            TextMeshProUGUI badge = BuildText("BadgeText", button.transform, 24f, FireColor);
+            badge.fontStyle = FontStyles.Bold;
+            badge.alignment = TextAlignmentOptions.Left;
+            Place(badge.rectTransform, TopLeft, new Vector2(30f, -12f), new Vector2(220f, 36f));
+            Image mark = BuildOutline(button.transform, selectedColor);
+
+            var cell = button.gameObject.AddComponent<WeaponCell>();
+            Wire(cell, ("_button", button), ("_icon", icon), ("_nameText", title), ("_badgeText", badge),
+                ("_selectedMark", mark.gameObject));
+            return cell;
+        }
+
+        private static ArmoryScreen BuildArmory(Transform area, WeaponSettings weapons)
+        {
+            RectTransform root = BuildScreen("Armory", area);
+            Button back = BuildHeader(root, "armory.title");
+            RectTransform list = BuildRect("List", root);
+            Fill(list, Vector2.zero, new Vector2(0.42f, 1f), k_Margin, k_Margin, k_Gap / 2f, k_HeaderHeight);
+            List<Object> cells = BuildWeaponGrid(list, weapons, 2);
+
+            RectTransform detail = BuildColumn("Detail", root, 0.42f, 1f);
+            Image icon = BuildImage("Icon", detail, WeaponIcon("LaserPistol"), Color.white);
+            Fill(icon.rectTransform, new Vector2(0f, 1f), new Vector2(0.4f, 1f), 24f, -244f, 0f, 20f);
+            TextMeshProUGUI title = BuildText("NameText", detail, 48f, Color.white);
+            title.font      = TitleFont;
+            title.alignment = TextAlignmentOptions.Left;
+            FitOneLine(title, 32f);
+            Fill(title.rectTransform, new Vector2(0.4f, 1f), Vector2.one, 24f, -92f, 24f, 24f);
+            TextMeshProUGUI description = BuildText("DescriptionText", detail, 28f, MutedTextColor);
+            description.alignment = TextAlignmentOptions.TopLeft;
+            Fill(description.rectTransform, new Vector2(0.4f, 1f), Vector2.one, 24f, -244f, 24f, 100f);
+
+            RectTransform bars = BuildRect("Bars", detail);
+            Inset(bars, 32f, MinTouch + 48f, 32f, 262f);
+            StatBar damage = Bar("armory.damage", 0), rate = Bar("armory.rate", 1), range = Bar("armory.range", 2);
+            StatBar magazine = Bar("armory.magazine", 3), reload = Bar("armory.reload", 4);
+
+            (Button primary, TMP_Text primaryLabel) = EquipButton("EquipPrimaryButton", "armory.equip_primary", 0f, FireColor);
+            (Button secondary, TMP_Text secondaryLabel) = EquipButton("EquipSecondaryButton", "armory.equip_secondary", 0.5f, AccentColor);
+
+            return Finish<ArmoryScreen>(root,
+                ("_backButton", back), ("_cells", cells), ("_icon", icon), ("_nameText", title),
+                ("_descriptionText", description), ("_damageBar", damage), ("_rateBar", rate), ("_rangeBar", range),
+                ("_magazineBar", magazine), ("_reloadBar", reload), ("_primaryButton", primary),
+                ("_primaryLabel", primaryLabel), ("_secondaryButton", secondary), ("_secondaryLabel", secondaryLabel));
+
+            StatBar Bar(string key, int row)
+            {
+                RectTransform line = BuildRect(key, bars);
+                PlaceInGrid(line, row, 1, 5, 6f);
+                TextMeshProUGUI label = BuildLabel(key, line, 28f, MutedTextColor);
+                label.alignment = TextAlignmentOptions.Left;
+                Fill(label.rectTransform, Vector2.zero, new Vector2(0.32f, 1f));
+                Image track = BuildImage("Track", line, null, TrackColor);
+                track.preserveAspect = false;
+                Fill(track.rectTransform, new Vector2(0.32f, 0.5f), new Vector2(0.76f, 0.5f), 0f, -8f, 0f, -8f);
+                Image fill = BuildImage("Fill", track.transform, null, AccentColor);
+                fill.preserveAspect = false;
+                TextMeshProUGUI value = BuildText("Value", line, 30f, Color.white);
+                value.alignment = TextAlignmentOptions.Right;
+                Fill(value.rectTransform, new Vector2(0.76f, 0f), Vector2.one);
+                var bar = line.gameObject.AddComponent<StatBar>();
+                Wire(bar, ("_valueText", value), ("_fill", fill.rectTransform));
+                return bar;
+            }
+
+            (Button, TMP_Text) EquipButton(string name, string key, float from, Color color)
+            {
+                GameObject go = BuildButton(detail, Texts.Get(key), color, ButtonTextColor, name);
+                Fill((RectTransform)go.transform, new Vector2(from, 0f), new Vector2(from + 0.5f, 0f),
+                    from > 0f ? 8f : 28f, 28f, from > 0f ? 28f : 8f, -28f - MinTouch);
+                var label = go.GetComponentInChildren<TextMeshProUGUI>();
+                label.fontSize = 32f;
+                return (go.GetComponent<Button>(), label);
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // Bảng xếp hạng, cài đặt, giấy phép
+        // ---------------------------------------------------------------------
+
+        private static readonly float[] s_RecordColumns = { 0f, 0.12f, 0.36f, 0.54f, 0.76f, 1f };
+
+        private static LeaderboardScreen BuildLeaderboard(Transform area, MatchSettings matches)
+        {
+            RectTransform root = BuildScreen("Leaderboard", area);
+            Button back = BuildHeader(root, "leaderboard.title");
+
+            List<MatchMode> modes = matches.Modes.Where(m => m.IsTimed).ToList();
+            var tabs = new List<Object>();
+            var labels = new List<Object>();
+            var marks = new List<Object>();
+            for (int i = 0; i < modes.Count; i++)
+            {
+                Button tab = BuildButton(root, Texts.Get($"mode.{modes[i].Id}.name"), CellColor, Color.white, $"Tab_{modes[i].Id}")
+                    .GetComponent<Button>();
+                Place((RectTransform)tab.transform, TopRight,
+                    new Vector2(-k_Margin - (modes.Count - 1 - i) * 290f, -k_Margin), new Vector2(276f, MinTouch));
+                var label = tab.GetComponentInChildren<TextMeshProUGUI>();
+                label.fontSize = 34f;
+                tabs.Add(tab);
+                labels.Add(label);
+                marks.Add(BuildOutline(tab.transform, FireColor).gameObject);
+            }
+
+            RectTransform table = BuildColumn("Table", root, 0f, 1f);
+            const int lines = Player.PlayerDataService.RecordsPerMode + 1;
+            RectTransform grid = BuildRect("Rows", table);
+            Inset(grid, 28f, 60f, 28f, 16f);
+
+            RectTransform header = BuildRect("Header", grid);
+            PlaceInGrid(header, 0, 1, lines, 4f);
+            string[] keys = { "leaderboard.rank", "leaderboard.score", "leaderboard.kills", "leaderboard.accuracy", "leaderboard.date" };
+            for (int c = 0; c < keys.Length; c++) PlaceColumn(BuildLabel(keys[c], header, 28f, AccentColor), c);
+
+            var rows = new List<Object>();
+            for (int i = 1; i < lines; i++)
+            {
+                Image line = BuildImage($"Row{i}", grid, null, i % 2 == 0 ? RowColor : RowAltColor);
+                line.preserveAspect = false;
+                PlaceInGrid(line.rectTransform, i, 1, lines, 4f);
+                var texts = new TMP_Text[keys.Length];
+                for (int c = 0; c < texts.Length; c++)
+                {
+                    TextMeshProUGUI text = BuildText($"Column{c}", line.transform, 34f, c == 1 ? Color.white : MutedTextColor);
+                    if (c < 2) text.fontStyle = FontStyles.Bold;
+                    if (i == 1) text.color = FireColor;
+                    PlaceColumn(text, c);
+                    texts[c] = text;
+                }
+                var row = line.gameObject.AddComponent<RecordRow>();
+                Wire(row, ("_rankText", texts[0]), ("_scoreText", texts[1]), ("_killsText", texts[2]),
+                    ("_accuracyText", texts[3]), ("_dateText", texts[4]));
+                rows.Add(row);
+            }
+
+            TextMeshProUGUI empty = BuildLabel("leaderboard.empty", table, 40f, MutedTextColor);
+            TextMeshProUGUI note = BuildLabel("leaderboard.note", table, 24f, MutedTextColor);
+            Fill(note.rectTransform, Vector2.zero, new Vector2(1f, 0f), 0f, 14f, 0f, -52f);
+
+            return Finish<LeaderboardScreen>(root,
+                ("_backButton", back), ("_tabs", tabs), ("_tabLabels", labels), ("_tabMarks", marks), ("_rows", rows),
+                ("_header", header.gameObject), ("_emptyMessage", empty.gameObject));
+
+            static void PlaceColumn(TMP_Text text, int column) =>
+                Fill(text.rectTransform, new Vector2(s_RecordColumns[column], 0f), new Vector2(s_RecordColumns[column + 1], 1f));
+        }
+
+        private static SettingsScreen BuildSettings(Transform area)
+        {
+            RectTransform root = BuildScreen("Settings", area);
+            Button back = BuildHeader(root, "settings.title");
+            TextMeshProUGUI version = BuildText("VersionText", root, 28f, MutedTextColor);
+            version.alignment = TextAlignmentOptions.Right;
+            Place(version.rectTransform, TopRight, new Vector2(-k_Margin - 16f, -k_Margin), new Vector2(500f, MinTouch));
+
+            RectTransform grid = BuildRect("Rows", root);
+            Fill(grid, new Vector2(0f, 1f), Vector2.one, k_Margin, -k_HeaderHeight - 700f, k_Margin, k_HeaderHeight);
+
+            (Slider music, TMP_Text musicText) = SliderRow("settings.music", "musicOn", 0);
+            (Slider sound, TMP_Text soundText) = SliderRow("settings.sound", "audioOn", 2);
+            Toggle haptics = ToggleRow("settings.haptics", "HapticsToggle", 4);
+            Toggle leftHanded = ToggleRow("settings.left_handed", "LeftHandedToggle", 1);
+            Toggle diagnostics = ToggleRow("settings.diagnostics", "DiagnosticsToggle", 3);
+            Button licenses = BuildMenuButton("settings.licenses", grid, "information", CellColor, Color.white, "LicensesButton");
+            PlaceInGrid((RectTransform)licenses.transform, 5, 2, 4, k_Gap);
+            Button reset = BuildMenuButton("settings.reset", grid, "trashcan", new Color(0.4f, 0.06f, 0.12f, 0.95f), Color.white, "ResetButton");
+            PlaceInGrid((RectTransform)reset.transform, 7, 2, 4, k_Gap);
+
+            return Finish<SettingsScreen>(root,
+                ("_backButton", back), ("_musicSlider", music), ("_musicText", musicText), ("_soundSlider", sound),
+                ("_soundText", soundText), ("_hapticsToggle", haptics), ("_leftHandedToggle", leftHanded),
+                ("_diagnosticsToggle", diagnostics), ("_licensesButton", licenses), ("_resetButton", reset),
+                ("_versionText", version));
+
+            (Slider, TMP_Text) SliderRow(string key, string icon, int cell)
+            {
+                Image panel = BuildPanel(key, grid, CellColor);
+                PlaceInGrid(panel.rectTransform, cell, 2, 4, k_Gap);
+                Place(BuildImage("Icon", panel.transform, Icon(icon), Color.white).rectTransform,
+                    new Vector2(0f, 0.5f), new Vector2(36f, 0f), new Vector2(64f, 64f));
+                TextMeshProUGUI label = BuildLabel(key, panel.transform, 34f, Color.white);
+                label.alignment = TextAlignmentOptions.Left;
+                Place(label.rectTransform, new Vector2(0f, 0.5f), new Vector2(124f, 0f), new Vector2(210f, 60f));
+                TextMeshProUGUI value = BuildText("Value", panel.transform, 34f, AccentColor);
+                value.alignment = TextAlignmentOptions.Right;
+                Place(value.rectTransform, new Vector2(1f, 0.5f), new Vector2(-28f, 0f), new Vector2(110f, 60f));
+
+                RectTransform area2 = BuildRect("Slider", panel.transform);
+                Inset(area2, 350f, 0f, 170f, 0f);
+                // Vùng chạm cao bằng cả hàng, còn thanh vẽ thì mảnh.
+                var touch = area2.gameObject.AddComponent<Image>();
+                touch.color = Color.clear;
+                Image track = BuildImage("Track", area2, null, TrackColor);
+                track.preserveAspect = false;
+                Fill(track.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), 0f, -7f, 0f, -7f);
+                Image fill = BuildImage("Fill", track.transform, null, AccentColor);
+                fill.preserveAspect = false;
+                Image handle = BuildImage("Handle", area2, UiSprite("UI_Round"), Color.white);
+                handle.preserveAspect = false;
+                handle.rectTransform.sizeDelta = new Vector2(64f, -86f);
+
+                var slider = area2.gameObject.AddComponent<Slider>();
+                slider.fillRect      = fill.rectTransform;
+                slider.handleRect    = handle.rectTransform;
+                slider.targetGraphic = handle;
+                slider.navigation    = new Navigation { mode = Navigation.Mode.None };
+                slider.value         = 0.5f;
+                return (slider, value);
+            }
+
+            Toggle ToggleRow(string key, string name, int cell)
+            {
+                Image panel = BuildPanel(name, grid, CellColor);
+                panel.raycastTarget = true;
+                PlaceInGrid(panel.rectTransform, cell, 2, 4, k_Gap);
+                TextMeshProUGUI label = BuildLabel(key, panel.transform, 34f, Color.white);
+                label.alignment = TextAlignmentOptions.Left;
+                Inset(label.rectTransform, 36f, 0f, 140f, 0f);
+                Image box = BuildOutline(panel.transform, AccentColor);
+                Place(box.rectTransform, new Vector2(1f, 0.5f), new Vector2(-32f, 0f), new Vector2(84f, 84f));
+                Image check = BuildImage("Check", box.transform, Icon("checkmark"), FireColor);
+                Inset(check.rectTransform, 8f, 8f, 8f, 8f);
+                var toggle = panel.gameObject.AddComponent<Toggle>();
+                toggle.targetGraphic = panel;
+                toggle.graphic       = check;
+                toggle.navigation    = new Navigation { mode = Navigation.Mode.None };
+                return toggle;
+            }
+        }
+
+        private static UiScreen BuildLicenses(Transform area)
+        {
+            RectTransform root = BuildScreen("Licenses", area);
+            Button back = BuildHeader(root, "licenses.title");
+            RectTransform column = BuildColumn("Column", root, 0f, 1f);
+            RectTransform viewport = BuildRect("Viewport", column);
+            Inset(viewport, 32f, 24f, 32f, 24f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            // Vùng trong suốt để kéo được ở cả chỗ không có chữ.
+            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+
+            TextMeshProUGUI text = BuildText("Text", viewport, 28f, MutedTextColor);
+            text.alignment = TextAlignmentOptions.TopLeft;
+            text.text      = Load<TextAsset>(k_LicensePath).text.Replace("\r", "");
+            Fill(text.rectTransform, new Vector2(0f, 1f), Vector2.one);
+            text.rectTransform.pivot = TopCenter;
+            text.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = column.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport   = viewport;
+            scroll.content    = text.rectTransform;
+            scroll.horizontal = false;
+            scroll.scrollSensitivity = 40f;
+            return Finish<UiScreen>(root, ("_backButton", back));
+        }
+
+        // ---------------------------------------------------------------------
+        // Cảnh báo an toàn, tạm dừng, kết quả, hộp thoại
+        // ---------------------------------------------------------------------
+
+        private static SafetyWarningPanel BuildSafety(Transform area)
+        {
+            RectTransform root = BuildScreen("SafetyWarningPanel", area);
+            Image panel = BuildPanel("Panel", root, PanelColor);
+            Inset(panel.rectTransform, 60f, 40f, 60f, 40f);
+            BuildOutline(panel.transform, FireColor);
+            Place(BuildImage("Icon", panel.transform, Icon("warning"), FireColor).rectTransform,
+                TopLeft, new Vector2(60f, -36f), new Vector2(110f, 110f));
+            TextMeshProUGUI title = BuildTitle("safety.title", panel.transform, 68f, FireColor);
+            title.alignment = TextAlignmentOptions.Left;
+            Place(title.rectTransform, TopLeft, new Vector2(200f, -36f), new Vector2(1200f, 110f));
+            TextMeshProUGUI body = BuildLabel("safety.body", panel.transform, 38f, Color.white);
+            body.alignment   = TextAlignmentOptions.Left;
+            body.lineSpacing = 18f;
+            Inset(body.rectTransform, 64f, 200f, 64f, 160f);
+
+            Button accept = BuildMenuButton("safety.accept", panel.transform, "checkmark", FireColor, ButtonTextColor, "AcceptButton");
+            Place((RectTransform)accept.transform, BottomRight, new Vector2(-40f, 40f), new Vector2(620f, 150f));
+            Button back = BuildMenuButton("common.back", panel.transform, "left", CellColor, Color.white, "BackButton");
+            Place((RectTransform)back.transform, BottomLeft, new Vector2(40f, 40f), new Vector2(420f, 150f));
+            return Finish<SafetyWarningPanel>(root, ("_backButton", back), ("_acceptButton", accept));
+        }
+
+        private static PauseScreen BuildPause(Transform area)
+        {
+            (RectTransform root, RectTransform panel) = BuildOverlay("Pause", area, new Vector2(1000f, 760f));
+            Place(BuildTitle("pause.title", panel, 72f, Color.white).rectTransform, TopCenter, new Vector2(0f, -28f), new Vector2(900f, 90f));
+            TextMeshProUGUI detail = BuildText("DetailText", panel, 34f, AccentColor);
+            Place(detail.rectTransform, TopCenter, new Vector2(0f, -124f), new Vector2(920f, 50f));
+            RectTransform grid = BuildRect("Buttons", panel);
+            Inset(grid, 40f, 40f, 40f, 200f);
+
+            Button resume = BuildMenuButton("pause.resume", grid, "right", FireColor, ButtonTextColor, "ResumeButton");
+            Fill((RectTransform)resume.transform, new Vector2(0f, 2f / 3f), Vector2.one, 0f, 14f);
+            Button restart = Cell("pause.restart", "return", "RestartButton", 2), arena = Cell("pause.arena", "target", "ArenaButton", 3);
+            Button settings = Cell("pause.settings", "gear", "SettingsButton", 4), home = Cell("pause.home", "home", "HomeButton", 5);
+            return Finish<PauseScreen>(root,
+                ("_overlay", true), ("_detailText", detail), ("_resumeButton", resume), ("_restartButton", restart),
+                ("_arenaButton", arena), ("_settingsButton", settings), ("_homeButton", home));
+
+            Button Cell(string key, string icon, string name, int index)
+            {
+                Button button = BuildMenuButton(key, grid, icon, CellColor, Color.white, name);
+                PlaceInGrid((RectTransform)button.transform, index, 2, 3, k_Gap);
+                return button;
+            }
+        }
+
+        private static ResultScreen BuildResult(Transform area)
+        {
+            (RectTransform root, RectTransform panel) = BuildOverlay("Result", area, new Vector2(1260f, 860f));
+            Place(BuildTitle("result.title", panel, 84f, FireColor).rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(1100f, 100f));
+            TextMeshProUGUI mode = BuildText("ModeText", panel, 34f, MutedTextColor);
+            Place(mode.rectTransform, TopCenter, new Vector2(0f, -124f), new Vector2(1100f, 48f));
+            Place(BuildLabel("result.score", panel, 32f, AccentColor).rectTransform, TopCenter, new Vector2(0f, -188f), new Vector2(600f, 44f));
+            TextMeshProUGUI score = BuildText("ScoreText", panel, 150f, Color.white);
+            score.font = TitleFont;
+            Place(score.rectTransform, TopCenter, new Vector2(0f, -226f), new Vector2(1100f, 160f));
+            TextMeshProUGUI rank = BuildText("RankText", panel, 36f, FireColor);
+            Place(rank.rectTransform, TopCenter, new Vector2(0f, -392f), new Vector2(1160f, 52f));
+
+            RectTransform stats = BuildRect("Stats", panel);
+            Fill(stats, new Vector2(0f, 1f), Vector2.one, 40f, -620f, 40f, 464f);
+            TMP_Text kills = Stat("result.kills", 0), accuracy = Stat("result.accuracy", 1), shots = Stat("result.hits", 2);
+
+            RectTransform buttons = BuildRect("Buttons", panel);
+            Fill(buttons, Vector2.zero, new Vector2(1f, 0f), 40f, 40f, 40f, -40f - 150f);
+            Button again = Cell("result.again", "return", FireColor, ButtonTextColor, "AgainButton", 0);
+            Button leaderboard = Cell("result.leaderboard", "trophy", CellColor, Color.white, "LeaderboardButton", 1);
+            Button home = Cell("result.home", "home", CellColor, Color.white, "HomeButton", 2);
+            return Finish<ResultScreen>(root,
+                ("_overlay", true), ("_modeText", mode), ("_scoreText", score), ("_rankText", rank), ("_killsText", kills),
+                ("_accuracyText", accuracy), ("_shotsText", shots), ("_againButton", again),
+                ("_leaderboardButton", leaderboard), ("_homeButton", home));
+
+            TMP_Text Stat(string key, int index)
+            {
+                Image cell = BuildPanel(key, stats, CellColor);
+                PlaceInGrid(cell.rectTransform, index, 3, 1, k_Gap);
+                TextMeshProUGUI value = BuildText("Value", cell.transform, 56f, Color.white);
+                value.font = TitleFont;
+                Fill(value.rectTransform, new Vector2(0f, 0.38f), Vector2.one);
+                Fill(BuildLabel(key, cell.transform, 28f, MutedTextColor).rectTransform, Vector2.zero, new Vector2(1f, 0.42f));
+                return value;
+            }
+
+            Button Cell(string key, string icon, Color background, Color text, string name, int index)
+            {
+                Button button = BuildMenuButton(key, buttons, icon, background, text, name);
+                button.GetComponentInChildren<TextMeshProUGUI>().fontSize = 36f;
+                PlaceInGrid((RectTransform)button.transform, index, 3, 1, k_Gap);
+                return button;
+            }
+        }
+
+        private static ConfirmDialog BuildDialog(Transform area)
+        {
+            (RectTransform root, RectTransform panel) = BuildOverlay("Dialog", area, new Vector2(1060f, 540f));
+            TextMeshProUGUI title = BuildText("TitleText", panel, 56f, Color.white);
+            title.font = TitleFont;
+            Place(title.rectTransform, TopCenter, new Vector2(0f, -36f), new Vector2(980f, 80f));
+            TextMeshProUGUI body = BuildText("BodyText", panel, 34f, MutedTextColor);
+            Inset(body.rectTransform, 60f, 210f, 60f, 130f);
+
+            RectTransform buttons = BuildRect("Buttons", panel);
+            Fill(buttons, Vector2.zero, new Vector2(1f, 0f), 40f, 40f, 40f, -40f - 150f);
+            // Hàng nút tự căn giữa khi hộp thoại chỉ có một nút.
+            var layout = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing            = k_Gap;
+            layout.childAlignment     = TextAnchor.MiddleCenter;
+            layout.childControlWidth  = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            Button cancel = BuildMenuButton("common.cancel", buttons, null, CellColor, Color.white, "CancelButton");
+            Button confirm = BuildButton(buttons, "", FireColor, ButtonTextColor, "ConfirmButton").GetComponent<Button>();
+            var confirmLabel = confirm.GetComponentInChildren<TextMeshProUGUI>();
+            confirmLabel.fontSize = 40f;
+            return Finish<ConfirmDialog>(root,
+                ("_overlay", true), ("_titleText", title), ("_bodyText", body), ("_confirmButton", confirm),
+                ("_confirmLabel", confirmLabel), ("_cancelButton", cancel));
+        }
+
+        private static void FitOneLine(TMP_Text text, float smallest)
+        {
+            text.enableAutoSizing = true;
+            text.fontSizeMin      = smallest;
+            text.fontSizeMax      = text.fontSize;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+        }
+
+        // ---------------------------------------------------------------------
+        // Âm thanh và dữ liệu
+        // ---------------------------------------------------------------------
+
+        internal static MusicPlayer BuildMusic()
+        {
+            var go = new GameObject("Music");
+            var music = go.AddComponent<MusicPlayer>();
+            Wire(music, ("_menuSource", Source("MUS_Menu")), ("_battleSource", Source("MUS_Battle")));
+            return music;
+
+            AudioSource Source(string clip)
+            {
+                AudioSource source = AddSource(go);
+                source.clip = LoadClip($"Music/{clip}.ogg", AudioClipLoadType.Streaming, AudioCompressionFormat.Vorbis);
+                source.loop = true;
+                return source;
+            }
+        }
+
+        internal static UiSounds BuildSounds()
+        {
+            var go = new GameObject("UI Sounds");
+            var sounds = go.AddComponent<UiSounds>();
+            Wire(sounds,
+                ("_source", AddSource(go)), ("_click", Clip("Click")), ("_back", Clip("Back")), ("_error", Clip("Error")),
+                ("_count", Clip("Count")), ("_start", Clip("Start")), ("_finish", Clip("Finish")));
+            return sounds;
+
+            static AudioClip Clip(string name) =>
+                LoadClip($"UI/UI_{name}.wav", AudioClipLoadType.DecompressOnLoad, AudioCompressionFormat.ADPCM);
+        }
+
+        private static AudioSource AddSource(GameObject go)
+        {
+            var source = go.AddComponent<AudioSource>();
+            source.playOnAwake  = false;
+            source.spatialBlend = 0f;
+            return source;
+        }
+
+        private static AudioClip LoadClip(string file, AudioClipLoadType loadType, AudioCompressionFormat format)
+        {
+            string path = $"{k_AudioDir}/{file}";
+            if (!(AssetImporter.GetAtPath(path) is AudioImporter importer)) throw new FileNotFoundException("[ARLT] Thiếu âm thanh.", path);
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            if (settings.loadType != loadType || settings.compressionFormat != format)
+            {
+                settings.loadType          = loadType;
+                settings.compressionFormat = format;
+                settings.quality           = 0.5f;
+                importer.defaultSampleSettings = settings;
+                importer.SaveAndReimport();
+            }
+            return Load<AudioClip>(path);
+        }
+
+        private static AvatarSet GetOrCreateAvatars()
+        {
+            var avatars = ArenaArtBuilder.GetOrCreateScriptableObject<AvatarSet>(k_AvatarSetPath);
+            var sprites = new List<Object>();
+            for (int i = 0; i < 8; i++) sprites.Add(UiSprite($"Avatars/Avatar_{i}"));
+            Wire(avatars, ("_sprites", sprites));
+            return avatars;
+        }
+    }
+}
+#endif

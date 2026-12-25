@@ -45,7 +45,7 @@ namespace ARLaserTag.Tests.PlayMode
         }
 
         // Đi tới bước chỉnh sân.
-        protected IEnumerator CalibrateAndOpenSetup()
+        protected IEnumerator CalibrateAndOpenSetup(string mode = "free")
         {
             LogAssert.ignoreFailingMessages = false;
             var session = FindInScene<ARSessionManager>();
@@ -58,7 +58,7 @@ namespace ARLaserTag.Tests.PlayMode
             _tracking = new StubTrackingMonitor(TrackingStatus.Good);
             _calibration.SetTrackingMonitor(_tracking);
 
-            yield return AcceptWarningAndWaitForRunning(session);
+            yield return AcceptWarningAndWaitForRunning(session, mode);
             Assert.IsFalse(_view.ArenaRoot.gameObject.activeInHierarchy, "[ARLT] Chưa có gốc sân thì không vẽ sân.");
             Assert.IsNull(FindVisibleContent(_setupPanel), "[ARLT] Phần đặt sân phải ẩn khi chưa căn chỉnh.");
 

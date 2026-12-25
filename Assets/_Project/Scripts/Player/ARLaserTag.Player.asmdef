@@ -1,0 +1,6 @@
+{
+    "name": "ARLaserTag.Player",
+    "rootNamespace": "ARLaserTag.Player",
+    "references": ["ARLaserTag.Core", "ARLaserTag.Utilities"],
+    "autoReferenced": false
+}

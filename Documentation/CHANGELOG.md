@@ -5,6 +5,44 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — M6 phần A (chờ thử trên điện thoại thật)
+
+### Thêm mới
+- 13 màn hình giao diện mới: khởi động, trang chủ, hồ sơ, kho vũ khí, chọn vũ khí, chọn chế độ, bảng xếp hạng, cài đặt, quét môi trường, căn chỉnh sân, chiến đấu, tạm dừng, kết quả. Thêm trang giấy phép và hộp thoại xác nhận.
+- Ván Luyện tập 1, 2, 3 phút có đếm ngược, tính giờ, tính điểm, nhân điểm khi hạ liên tiếp. Tập tự do không giới hạn thời gian và không ghi điểm.
+- Hồ sơ, cài đặt, hai súng đã chọn và điểm cao được lưu trên máy. File hỏng được giữ lại một bản và báo cho người chơi.
+- Nhạc nền ở menu và khi chơi, tiếng bấm nút, rung; chỉnh riêng được âm lượng nhạc và hiệu ứng.
+- Chế độ dành cho người thuận tay trái.
+- Chữ của các màn hình mới nằm trong `Localization/vi.txt`, sẵn sàng thêm ngôn ngữ khác.
+- Nút Back của Android hoạt động ở mọi màn hình; ở trang chủ thì hỏi trước khi thoát.
+
+### Thay đổi
+- `ARSmokeTest.unity` được tạo lại với giao diện mới; các màn hình quét, đặt sân và bắn đổi theo.
+- Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8.
+- Khi chơi có tính giờ, chỉ mang hai súng đã chọn.
+
+### Sửa lỗi
+- Lần bấm Back đầu tiên sau khi mở ứng dụng bị bỏ qua.
+
+### Kết quả kiểm thử ngày 26/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Biên dịch | 0 lỗi, 0 cảnh báo C# |
+| Test EditMode | 780/780 đạt |
+| Test PlayMode bằng XR Simulation | 59/59 đạt |
+| Giao diện | Đã xem ảnh chụp mọi màn hình ở 2400×1080 và 1600×1200; không có chữ bị cắt hoặc thiếu dấu |
+| Build APK phát triển | Thành công, 0 lỗi; APK 75,4 MB |
+| Căn chỉnh trang nhớ 16 KB | `check-16kb.py` và `zipalign` đều đạt |
+| Máy ảo Pixel 9, OpenGL ES 3 | Đạt: đi qua các menu, trang bị súng, nút Back. Không thử được phần AR |
+| Điện thoại thật | **Chưa kiểm tra** |
+
+### Vấn đề đã biết
+- Nhạc và tiếng bấm chưa ai nghe duyệt.
+- Chữ của các màn hình quét, căn chỉnh và đặt sân (có từ M2, M3) còn nằm trong code, chưa chuyển sang `vi.txt`.
+
+---
+
 ## [Chưa phát hành] — M5 phần A (chờ thử trên điện thoại thật)
 
 ### Thêm mới

@@ -1,4 +1,5 @@
 using ARLaserTag.Core;
+using ARLaserTag.UI;
 using UnityEngine;
 
 namespace ARLaserTag.Bootstrap
@@ -96,7 +97,7 @@ namespace ARLaserTag.Bootstrap
         /// </summary>
         public static string Diagnostics(Vector3 position, float framesPerSecond, string graphicsApi)
         {
-            var fmt = UiNumberFormat.Vietnamese;
+            var fmt = TextCatalog.Numbers;
             return "Vị trí: (" + position.x.ToString("0.00", fmt)
                 + "; " + position.y.ToString("0.00", fmt)
                 + "; " + position.z.ToString("0.00", fmt)

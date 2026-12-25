@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ARLaserTag.Weapons
 {
     /// <summary>
-    /// Giữ sáu mô hình súng trước camera và cho chúng giật, nạp đạn, đổi súng theo <see cref="WeaponInventory"/>.
+    /// Giữ mô hình của mọi khẩu súng trước camera và cho chúng giật, nạp đạn, đổi súng theo <see cref="WeaponInventory"/>.
     /// Mô hình là con của camera để không bị trễ khi vị trí camera được cập nhật ngay trước lúc vẽ.
     /// </summary>
     [DisallowMultipleComponent]
@@ -14,6 +14,8 @@ namespace ARLaserTag.Weapons
 
         private WeaponInventory _inventory;
         private WeaponView[] _views;
+
+        // Số thứ tự trong danh sách súng của game, không phải trong túi súng đang mang.
         private int _shown = -1;
         private int _outgoing;
         private int _current;
@@ -26,8 +28,7 @@ namespace ARLaserTag.Weapons
 
         public void Setup(WeaponInventory inventory, Camera playerCamera)
         {
-            _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
-            _views = new WeaponView[inventory.Count];
+            _views = new WeaponView[_settings.Weapons.Count];
             for (int i = 0; i < _views.Length; i++)
             {
                 WeaponPresentation presentation = _settings.Weapons[i].Presentation;
@@ -35,12 +36,17 @@ namespace ARLaserTag.Weapons
                 _views[i].Setup(presentation);
                 _views[i].gameObject.SetActive(false);
             }
+            SetInventory(inventory);
         }
+
+        /// <summary>Đổi túi súng; chỉ gọi khi súng đang ẩn.</summary>
+        public void SetInventory(WeaponInventory inventory) =>
+            _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
 
         /// <summary>Hiện khẩu đang cầm ở tư thế nghỉ, hoặc ẩn tất cả.</summary>
         public void SetVisible(bool visible)
         {
-            _current = _outgoing = _inventory.CurrentIndex;
+            _current = _outgoing = CurrentView();
             ForgetShots();
             Show(visible ? _current : -1);
             if (visible) Tick(0f, true);
@@ -59,11 +65,12 @@ namespace ARLaserTag.Weapons
         {
             if (_shown < 0) return;
 
-            if (_inventory.CurrentIndex != _current)
+            int current = CurrentView();
+            if (current != _current)
             {
                 // Bấm đổi liên tiếp: khẩu đang thấy trên màn hình mới là khẩu phải hạ xuống.
                 _outgoing = _shown;
-                _current = _inventory.CurrentIndex;
+                _current = current;
                 ForgetShots();
             }
             float switching = _inventory.SwitchProgress;
@@ -92,6 +99,14 @@ namespace ARLaserTag.Weapons
 
             _sinceShot += deltaTime;
             _sinceLeftShot += deltaTime;
+        }
+
+        private int CurrentView()
+        {
+            WeaponDefinition weapon = _inventory.Current.Definition;
+            for (int i = 0; i < _settings.Weapons.Count; i++)
+                if (_settings.Weapons[i] == weapon) return i;
+            throw new InvalidOperationException($"Súng '{weapon.Id}' không có trong cấu hình.");
         }
 
         private void ForgetShots() => _sinceShot = _sinceLeftShot = float.MaxValue;

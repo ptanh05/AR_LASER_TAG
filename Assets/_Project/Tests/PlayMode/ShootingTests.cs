@@ -8,7 +8,6 @@ using ARLaserTag.Weapons;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 
 namespace ARLaserTag.Tests.PlayMode
@@ -26,8 +25,6 @@ namespace ARLaserTag.Tests.PlayMode
         private ShootingHud _hud;
         private PlayerWeapons _weapons;
         private PracticeTarget _target;
-        private PointerEventData _finger;
-        private GameObject _pressed;
 
         private WeaponState Weapon => _weapons.Inventory.Current;
 
@@ -57,36 +54,9 @@ namespace ARLaserTag.Tests.PlayMode
             yield return SetCameraWorldPose(eye, Quaternion.LookRotation(point - eye));
         }
 
-        private void Press(string buttonName)
-        {
-            Transform button = null;
-            foreach (Transform t in _hud.GetComponentsInChildren<Transform>(false))
-                if (t.name == buttonName) button = t;
-            Assert.IsNotNull(button, $"[ARLT] Nút {buttonName} phải đang hiện.");
+        private void Press(string buttonName) => Finger.Press(_hud, buttonName);
 
-            Canvas.ForceUpdateCanvases();
-            var rect = (RectTransform)button;
-            _finger = new PointerEventData(EventSystem.current)
-            {
-                button = PointerEventData.InputButton.Left,
-                position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center)),
-            };
-            var hits = new List<RaycastResult>();
-            EventSystem.current.RaycastAll(_finger, hits);
-            Assert.IsNotEmpty(hits, $"[ARLT] Không chạm được vào {buttonName} tại {_finger.position}.");
-            Assert.IsTrue(hits[0].gameObject.transform.IsChildOf(button),
-                $"[ARLT] {buttonName} bị {hits[0].gameObject.name} che.");
-            _pressed = ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, _finger, ExecuteEvents.pointerDownHandler);
-        }
-
-        private void Release() => ExecuteEvents.Execute(_pressed, _finger, ExecuteEvents.pointerUpHandler);
-
-        private void Tap(string buttonName)
-        {
-            Press(buttonName);
-            Release();
-            ExecuteEvents.Execute(_pressed, _finger, ExecuteEvents.pointerClickHandler);
-        }
+        private void Tap(string buttonName) => Finger.Tap(_hud, buttonName);
 
         // Giữ nút bắn tới khi súng nhả ít nhất một phát; trả về số phát qua số đạn đã mất.
         private IEnumerator ShootOnce()
@@ -94,7 +64,7 @@ namespace ARLaserTag.Tests.PlayMode
             int before = Weapon.Ammo;
             Press("FireButton");
             yield return WaitUntilOrFail(() => Weapon.Ammo < before, k_ShotTimeout, "Súng phải bắn");
-            Release();
+            Finger.Release();
         }
 
         private string HudText(string objectName)
@@ -146,7 +116,7 @@ namespace ARLaserTag.Tests.PlayMode
             yield return WaitUntilOrFail(() => !_target.IsAlive, k_ShotTimeout, "Mục tiêu phải bị hạ");
             Assert.AreEqual(1, kills);
             Assert.IsFalse(board.gameObject.activeInHierarchy, "[ARLT] Bia đã vỡ thì không chặn đạn nữa.");
-            Release();
+            Finger.Release();
 
             yield return WaitUntilOrFail(() => _target.IsAlive, k_ShotTimeout, "Mục tiêu phải xuất hiện lại");
             Assert.AreEqual(100f, _target.CurrentHealth);
@@ -175,7 +145,7 @@ namespace ARLaserTag.Tests.PlayMode
             Tap("ReloadButton");
             yield return null;
             Assert.IsTrue(Weapon.IsReloading);
-            Assert.AreEqual("Đang nạp đạn", HudText("AmmoText"));
+            Assert.AreEqual("Đang nạp", HudText("AmmoText"));
             yield return WaitUntilOrFail(() => !Weapon.IsReloading, k_ShotTimeout, "Phải nạp xong");
             Assert.AreEqual(12, Weapon.Ammo);
         }
@@ -197,7 +167,7 @@ namespace ARLaserTag.Tests.PlayMode
             Press("FireButton");
             yield return new WaitForSeconds(2f);
             Assert.AreEqual(ammo, Weapon.Ammo);
-            Release();
+            Finger.Release();
 
             _tracking.SetStatus(TrackingStatus.Good);
             yield return WaitUntilOrFail(() => _weapons.CanShoot, k_TimeoutPhase, "Phải bắn lại được");
@@ -208,7 +178,7 @@ namespace ARLaserTag.Tests.PlayMode
 
         [UnityTest]
         [Timeout(120000)]
-        public IEnumerator Stop_ReturnsToSetup_NextRoundStartsFresh()
+        public IEnumerator Pause_StopsFire_ArenaKeepsRound_RestartStartsFresh()
         {
             yield return StartShooting();
             yield return ShootOnce();
@@ -216,15 +186,22 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.Less(_target.CurrentHealth, 100f);
 
             Press("FireButton");
-            Click(_hud, "Dừng");
+            ClickNamed(_hud, "PauseButton");
+            Assert.AreEqual("Pause", MenuDriver.Screen);
             Assert.IsNull(FindVisibleContent(_hud));
-            Assert.IsNotNull(FindVisibleContent(_setupPanel));
             int ammo = Weapon.Ammo;
-            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForSecondsRealtime(0.5f);
             Assert.AreEqual(ammo, Weapon.Ammo, "[ARLT] Dừng rồi thì không bắn nữa dù còn giữ nút.");
 
+            yield return MenuDriver.TapTo("ArenaButton", null);
+            Assert.IsNotNull(FindVisibleContent(_setupPanel));
             Click(_setupPanel, "Bắt đầu tập bắn");
             yield return null;
+            Assert.IsNotNull(FindVisibleContent(_hud));
+            Assert.Less(_target.CurrentHealth, 100f, "[ARLT] Chỉnh sân xong thì chơi tiếp ván cũ.");
+
+            Tap("PauseButton");
+            yield return MenuDriver.TapTo("RestartButton", null);
             Assert.AreEqual(Weapon.Definition.MagazineSize, Weapon.Ammo);
             Assert.AreEqual(100f, _target.CurrentHealth);
         }
@@ -261,7 +238,8 @@ namespace ARLaserTag.Tests.PlayMode
                 Assert.AreSame(gun, OnlyGun(), "[ARLT] Khẩu cũ phải hạ xuống trước khi khẩu mới hiện.");
                 yield return WaitUntilOrFail(() => !_weapons.Inventory.IsSwitching, k_ShotTimeout, "Phải đổi xong");
             }
-            Click(_hud, "Dừng");
+            Tap("PauseButton");
+            yield return MenuDriver.TapTo("HomeButton", "Home");
             Assert.IsEmpty(VisibleGuns());
         }
 
@@ -326,7 +304,7 @@ namespace ARLaserTag.Tests.PlayMode
                     foreach (AudioSource voice in voices)
                         heard |= voice.isPlaying && voice.clip == Weapon.Definition.Presentation.Fire.Clip;
                 }
-                Release();
+                Finger.Release();
                 Assert.IsTrue(heard, $"[ARLT] {Weapon.Definition.DisplayName} phải phát tiếng súng.");
                 Tap("NextWeaponButton");
             }

@@ -44,6 +44,14 @@ namespace ARLaserTag.Weapons
         [SerializeField, Min(0.001f)] private float _sparkMeters = 0.02f;
 
         public IReadOnlyList<WeaponDefinition> Weapons => _weapons;
+        /// <summary>Súng có mã đã cho; null nếu không có.</summary>
+        public WeaponDefinition Find(string id)
+        {
+            foreach (WeaponDefinition weapon in _weapons)
+                if (weapon.Id == id) return weapon;
+            return null;
+        }
+
         public float SwitchSeconds => _switchSeconds;
         public LayerMask HitMask => _hitMask;
         public float LowerMeters => _lowerMeters;

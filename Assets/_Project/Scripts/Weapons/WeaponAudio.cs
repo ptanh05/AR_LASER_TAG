@@ -17,6 +17,9 @@ namespace ARLaserTag.Weapons
 
         public WeaponSounds Sounds => _sounds;
 
+        /// <summary>Âm lượng do người chơi chọn, từ 0 tới 1.</summary>
+        public float MasterVolume { get; set; } = 1f;
+
         public void Play(Sound sound)
         {
             if (sound.Clip == null) return;
@@ -36,7 +39,7 @@ namespace ARLaserTag.Weapons
         private void Begin(AudioSource source, Sound sound)
         {
             source.clip = sound.Clip;
-            source.volume = sound.Volume;
+            source.volume = sound.Volume * MasterVolume;
             source.pitch = 1f + Random.Range(-_sounds.PitchJitter, _sounds.PitchJitter);
             source.Play();
         }

@@ -10,6 +10,7 @@ namespace ARLaserTag.Tests.EditMode
     /// Kiểm tra kiến trúc: tải các file asmdef và xác nhận chiều phụ thuộc được phép
     /// theo hợp đồng: Core → không có gì; Utilities → Core; AR → Core, Utilities, ARFoundation;
     /// Combat → Core, Utilities; Weapons và Gameplay → Core, Utilities, Combat (không biết AR);
+    /// Player → Core, Utilities; UI → các module trò chơi, TMP, uGUI (không biết AR);
     /// Bootstrap → mọi module trên, TMP, uGUI.
     /// </summary>
     [TestFixture]
@@ -191,6 +192,26 @@ namespace ARLaserTag.Tests.EditMode
         }
 
         [Test]
+        public void Player_ReferencesOnlyCoreAndUtilities()
+        {
+            var data = ReadAsmdef("Player/ARLaserTag.Player.asmdef");
+            CollectionAssert.AreEquivalent(new[] { "ARLaserTag.Core", "ARLaserTag.Utilities" }, data.references);
+        }
+
+        // Menu phải chạy được khi máy không có AR.
+        [Test]
+        public void Ui_DoesNotKnowArOrBootstrap()
+        {
+            var data = ReadAsmdef("UI/ARLaserTag.UI.asmdef");
+            CollectionAssert.AreEquivalent(
+                new[]
+                {
+                    "ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.Combat", "ARLaserTag.Weapons",
+                    "ARLaserTag.Gameplay", "ARLaserTag.Player", "Unity.TextMeshPro", "UnityEngine.UI"
+                }, data.references);
+        }
+
+        [Test]
         public void Bootstrap_ReferencesTMP()
         {
             var data = ReadAsmdef("Bootstrap/ARLaserTag.Bootstrap.asmdef");
@@ -233,6 +254,8 @@ namespace ARLaserTag.Tests.EditMode
                 { "Combat/ARLaserTag.Combat.asmdef", "ARLaserTag.Combat" },
                 { "Weapons/ARLaserTag.Weapons.asmdef", "ARLaserTag.Weapons" },
                 { "Gameplay/ARLaserTag.Gameplay.asmdef", "ARLaserTag.Gameplay" },
+                { "Player/ARLaserTag.Player.asmdef", "ARLaserTag.Player" },
+                { "UI/ARLaserTag.UI.asmdef", "ARLaserTag.UI" },
                 { "Bootstrap/ARLaserTag.Bootstrap.asmdef", "ARLaserTag.Bootstrap" },
             };
             foreach (var kv in expected)

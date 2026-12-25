@@ -24,6 +24,7 @@ MonoBehaviour:
   _projectileRadiusMeters: 0.05
   _blastRadiusMeters: 0.5
   _blastEdgeDamageRatio: 0.3
+  _icon: {fileID: 21300000, guid: 0a3c60779cad99a44a48319160fa830a, type: 3}
   _effectColor: {r: 0.6901961, g: 0.14901961, b: 1, a: 1}
   _alternatesMuzzles: 1
   _presentation: {fileID: 11400000, guid: 8dc85934e3f4c1b4496da67aecd967bd, type: 2}

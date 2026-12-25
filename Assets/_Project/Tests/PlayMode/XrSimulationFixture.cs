@@ -2,7 +2,9 @@
 // Trích xuất từ ARSmokeTests để tránh lặp code ở nhiều lớp kiểm thử.
 
 using System;
+using System.IO;
 using System.Reflection;
+using ARLaserTag.Bootstrap;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.XR.Management;
@@ -44,6 +46,9 @@ namespace ARLaserTag.Tests.PlayMode
 
         // ── API công khai ───────────────────────────────────────────────────
 
+        /// <summary>Thư mục lưu riêng của bài đang chạy, để không đụng tới hồ sơ thật trên máy này.</summary>
+        public string SaveFolder { get; private set; }
+
         /// <summary>XR đã khởi tạo và sẵn sàng để tải scene.</summary>
         public bool XrIsReady => _usesProjectLoader || _xrInitialized;
 
@@ -63,6 +68,8 @@ namespace ARLaserTag.Tests.PlayMode
         {
             try
             {
+                SaveFolder = Path.Combine(Application.temporaryCachePath, "arlt_test_save_" + Guid.NewGuid().ToString("N"));
+                AppBootstrap.SaveFolderForTests = SaveFolder;
                 SetupXR(loaderType);
 
                 if (environmentPrefab != null)
@@ -85,6 +92,8 @@ namespace ARLaserTag.Tests.PlayMode
         {
             RestoreEnvironmentPrefab();
             TeardownXR();
+            AppBootstrap.SaveFolderForTests = null;
+            if (Directory.Exists(SaveFolder)) Directory.Delete(SaveFolder, true);
         }
 
         // ── Khởi tạo / dọn dẹp XR ──────────────────────────────────────────

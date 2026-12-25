@@ -507,4 +507,22 @@ Chỉnh vị trí cầm, độ giật, âm lượng từng súng: các file `*_P
 
 ---
 
-*Cập nhật lần cuối: M5 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+## 16. Thử giao diện, nhạc và rung (M6, phần B)
+
+Mở ứng dụng, chơi trọn một ván Luyện tập 1 phút, rồi ghi lại:
+
+| Mục | Đạt khi |
+|---|---|
+| Dễ chạm | Cầm máy hai tay, ngón cái bấm được mọi nút khi chơi mà không phải đổi tay |
+| Dễ đọc | Đọc được thời gian, điểm và số đạn ở nơi sáng |
+| Che khuất | Tai thỏ hoặc góc bo không che nút và chữ nào |
+| Nhạc | Không át tiếng súng; đoạn lặp không bị ngắt; kéo âm lượng về 0 thì im hẳn |
+| Rung | Cảm nhận được khi hạ mục tiêu và khi hết giờ; tắt trong Cài đặt thì không rung |
+| Nút Back và thao tác vuốt Back | Lùi đúng một màn hình, kể cả lần đầu sau khi mở ứng dụng |
+| Lưu dữ liệu | Tắt hẳn ứng dụng rồi mở lại, tên và điểm cao vẫn còn |
+
+Chỉnh thời gian ván, điểm và nhân điểm: `Assets/_Project/ScriptableObjects/MatchSettings.asset`.
+
+---
+
+*Cập nhật lần cuối: M6 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

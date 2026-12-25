@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using ARLaserTag.Core;
+using ARLaserTag.UI;
 using UnityEngine;
 
 namespace ARLaserTag.Bootstrap
@@ -11,7 +12,7 @@ namespace ARLaserTag.Bootstrap
     /// </summary>
     public static class CalibrationText
     {
-        static readonly NumberFormatInfo s_Fmt = UiNumberFormat.Vietnamese;
+        static readonly NumberFormatInfo s_Fmt = TextCatalog.Numbers;
 
         // -----------------------------------------------------------------
         // Định dạng khoảng cách

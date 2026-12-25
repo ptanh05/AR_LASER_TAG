@@ -1,5 +1,7 @@
 using System;
 using ARLaserTag.Core;
+using ARLaserTag.Gameplay;
+using ARLaserTag.UI;
 using ARLaserTag.Weapons;
 using TMPro;
 using UnityEngine;
@@ -29,7 +31,9 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private RectTransform _reloadFill;
 
         [Header("Khác")]
-        [SerializeField] private Button _stopButton;
+        [SerializeField] private Button _pauseButton;
+        [SerializeField] private MatchHud _match;
+        [SerializeField] private MirroredLayout _layout;
         [SerializeField] private GameObject _message;
         [SerializeField] private TMP_Text _messageText;
 
@@ -41,8 +45,7 @@ namespace ARLaserTag.Bootstrap
         private int _shownAmmo;
         private bool _shownReloading;
 
-        /// <summary>Người chơi muốn dừng bắn và quay lại phần đặt sân.</summary>
-        public event Action StopRequested;
+        public event Action PauseRequested;
 
         public void Setup(PlayerWeapons weapons, IArenaCalibrationService calibration)
         {
@@ -54,7 +57,7 @@ namespace ARLaserTag.Bootstrap
             _reloadButton.onClick.AddListener(() => _weapons.Reload());
             _previousButton.onClick.AddListener(() => _weapons.CycleWeapon(-1));
             _nextButton.onClick.AddListener(() => _weapons.CycleWeapon(1));
-            _stopButton.onClick.AddListener(() => StopRequested?.Invoke());
+            _pauseButton.onClick.AddListener(() => PauseRequested?.Invoke());
             SetOpen(false);
         }
 
@@ -68,6 +71,11 @@ namespace ARLaserTag.Bootstrap
             if (open) RefreshMessage();
         }
 
+        public void SetMatch(PracticeMatch match) => _match.Show(match);
+
+        /// <summary>Đặt nút bắn bên trái cho người thuận tay trái.</summary>
+        public void SetLeftHanded(bool leftHanded) => _layout.SetMirrored(leftHanded);
+
         private void OnDestroy()
         {
             if (_weapons != null) _weapons.TargetHit -= OnTargetHit;
@@ -80,7 +88,7 @@ namespace ARLaserTag.Bootstrap
 
             bool canShoot = _weapons.CanShoot;
             if (_fireButton.interactable != canShoot) _fireButton.interactable = canShoot;
-            if (_crosshair.activeSelf != canShoot) _crosshair.SetActive(canShoot);
+            if (_crosshair.activeSelf != _weapons.CanAim) _crosshair.SetActive(_weapons.CanAim);
             _weapons.TriggerHeld = _fireButton.IsHeld;
 
             WeaponState weapon = _weapons.Inventory.Current;
@@ -97,7 +105,7 @@ namespace ARLaserTag.Bootstrap
             if (weapon == _shownWeapon && weapon.Ammo == _shownAmmo && weapon.IsReloading == _shownReloading) return;
 
             if (weapon != _shownWeapon) _weaponText.text = weapon.Definition.DisplayName;
-            if (weapon.IsReloading) _ammoText.text = "Đang nạp đạn";
+            if (weapon.IsReloading) _ammoText.text = "Đang nạp";
             else _ammoText.SetText("{0} / {1}", weapon.Ammo, weapon.Definition.MagazineSize);
 
             _shownWeapon = weapon;

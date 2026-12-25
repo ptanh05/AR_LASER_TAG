@@ -1,6 +1,18 @@
 {
     "name": "ARLaserTag.Bootstrap",
     "rootNamespace": "ARLaserTag.Bootstrap",
-    "references": ["ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.AR", "ARLaserTag.Combat", "ARLaserTag.Weapons", "ARLaserTag.Gameplay", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "references": [
+        "ARLaserTag.Core",
+        "ARLaserTag.Utilities",
+        "ARLaserTag.AR",
+        "ARLaserTag.Combat",
+        "ARLaserTag.Weapons",
+        "ARLaserTag.Gameplay",
+        "ARLaserTag.Player",
+        "ARLaserTag.UI",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
     "autoReferenced": false
 }

@@ -1,0 +1,381 @@
+#if UNITY_EDITOR
+using ARLaserTag.Bootstrap;
+using ARLaserTag.UI;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using static ARLaserTag.Editor.UiKit;
+
+namespace ARLaserTag.Editor
+{
+    /// <summary>Dựng các bảng hiện trên hình camera: trạng thái AR, căn chỉnh, đặt sân và giao diện bắn.</summary>
+    internal static class ArPanelsBuilder
+    {
+        private const float k_StatusBarWidth = 1200f;
+        private const float k_BannerTop      = 200f; // ngay dưới thanh trạng thái hai dòng
+
+        internal static SessionStatusPanel BuildSessionStatusPanel(Transform parent)
+        {
+            Transform root = BuildRect("SessionStatusPanel", parent);
+
+            // Gốc trong suốt để không che hình camera; chỉ có một thanh gọn ở mép trên.
+            Transform content = BuildRect("Content", root);
+            RectTransform bar = BuildPanel("StatusBar", content, BarColor).rectTransform;
+            Place(bar, TopCenter, new Vector2(0f, -24f), new Vector2(k_StatusBarWidth, 0f));
+            StackVertically(bar.gameObject, 12f);
+
+            TextMeshProUGUI status = BuildText("StatusText", bar, 40f, Color.white);
+            GameObject retry = BuildButton(bar, "Thử lại", AccentColor, ButtonTextColor, "RetryButton");
+            GameObject settings = BuildButton(bar, "Mở Cài đặt", FireColor, ButtonTextColor, "SettingsButton");
+
+            Button home = BuildIconButton(content, "home", BarColor, Color.white, "HomeButton");
+            Place((RectTransform)home.transform, TopLeft, new Vector2(16f, -24f), new Vector2(180f, MinTouch));
+
+            // Nằm riêng vì phần này xem được cả khi đang bắn, lúc thanh trạng thái đã ẩn.
+            TextMeshProUGUI diagnostics = BuildText("DiagnosticsText", root, 26f, MutedTextColor);
+            diagnostics.alignment = TextAlignmentOptions.Left;
+            Place(diagnostics.rectTransform, new Vector2(0f, 0.5f), new Vector2(24f, 60f), new Vector2(560f, 120f));
+
+            var panel = root.gameObject.AddComponent<SessionStatusPanel>();
+            Wire(panel,
+                ("_content", content.gameObject), ("_statusText", status), ("_diagnosticsText", diagnostics),
+                ("_retryButton", retry.GetComponent<Button>()), ("_openSettingsButton", settings.GetComponent<Button>()),
+                ("_homeButton", home));
+            root.gameObject.SetActive(false);
+            return panel;
+        }
+
+        // -------------------------------------------------------------------------
+        // Xây dựng Calibration Panel
+        // -------------------------------------------------------------------------
+
+        /// <summary>Thanh lệnh căn chỉnh sát đáy; phần nội dung ẩn tới khi phiên AR chạy.</summary>
+        internal static CalibrationPanel BuildCalibrationPanel(Transform parent)
+        {
+            // Panel root: trong suốt, luôn active, full-stretch trong SafeArea
+            var panelRoot = new GameObject("CalibrationPanel");
+            panelRoot.transform.SetParent(parent, false);
+            var panelRootRt = panelRoot.AddComponent<RectTransform>();
+            SetFullStretch(panelRootRt);
+
+            // _content: thanh tối ở đáy, kích thước dọc tự động, bắt đầu ẩn
+            var content = BuildBottomBar(panelRoot.transform);
+
+            var instructionTmp = BuildText("InstructionText", content.transform, 36f, Color.white);
+            var resultTmp = BuildText("ResultText", content.transform, 28f, new Color(0.8f, 0.8f, 0.8f));
+
+            // Hàng đo: – | thước đo | + | Kiểm tra marker B | Đo độ trôi
+            var tapeRow = BuildRow("TapeRow", content.transform);
+            var tapeMinusBtn = BuildStepButton(tapeRow, "–", "TapeMinusButton");
+            var tapeTmp = BuildRowText("TapeText", tapeRow, "Thước đo từ A đến B: 5,00 m");
+            var tapePlusBtn = BuildStepButton(tapeRow, "+", "TapePlusButton");
+            var checkBtn = BuildRowButton(tapeRow, "Kiểm tra bằng marker B", SecondaryColor, "CheckButton");
+            checkBtn.GetComponentInChildren<TextMeshProUGUI>().fontSize = 32f;
+            var driftBtn = BuildRowButton(tapeRow, "Đo độ trôi", SecondaryColor, "DriftButton");
+
+            // Hàng lệnh: Bắt đầu / Căn chỉnh lại | Đặt sân
+            var buttonRow = BuildRow("ButtonRow", content.transform);
+            var startBtn = BuildRowButton(buttonRow, "Bắt đầu căn chỉnh", AccentColor, "StartButton");
+            var startBtnLabel = startBtn.GetComponentInChildren<TextMeshProUGUI>();
+            var continueBtn = BuildRowButton(buttonRow, "Đặt sân", AccentColor, "ContinueButton");
+
+            content.SetActive(false);
+
+            var panel = panelRoot.AddComponent<CalibrationPanel>();
+            Wire(panel,
+                ("_content", content), ("_instructionText", instructionTmp), ("_resultText", resultTmp),
+                ("_startButton", startBtn), ("_startButtonLabel", startBtnLabel), ("_checkButton", checkBtn),
+                ("_tapeRow", tapeRow.gameObject), ("_tapeMinusButton", tapeMinusBtn), ("_tapeText", tapeTmp),
+                ("_tapePlusButton", tapePlusBtn), ("_driftButton", driftBtn), ("_continueButton", continueBtn));
+            return panel;
+        }
+
+        // -------------------------------------------------------------------------
+        // Xây dựng Arena Setup Panel
+        // -------------------------------------------------------------------------
+
+        internal static ArenaSetupPanel BuildArenaSetupPanel(Transform parent)
+        {
+            var panelRoot = new GameObject("ArenaSetupPanel");
+            panelRoot.transform.SetParent(parent, false);
+            SetFullStretch(panelRoot.AddComponent<RectTransform>());
+
+            var content = BuildBottomBar(panelRoot.transform);
+            var instructionTmp = BuildText("InstructionText", content.transform, 36f, Color.white);
+
+            // Hàng kích thước: – | rộng | + | – | dài | +
+            var sizeRow = BuildRow("SizeRow", content.transform);
+            var widthMinusBtn  = BuildStepButton(sizeRow, "–", "WidthMinusButton");
+            var widthTmp       = BuildRowText("WidthText", sizeRow, "Rộng: 4,0 m");
+            var widthPlusBtn   = BuildStepButton(sizeRow, "+", "WidthPlusButton");
+            var lengthMinusBtn = BuildStepButton(sizeRow, "–", "LengthMinusButton");
+            var lengthTmp      = BuildRowText("LengthText", sizeRow, "Dài: 5,0 m");
+            var lengthPlusBtn  = BuildStepButton(sizeRow, "+", "LengthPlusButton");
+
+            var buttonRow = BuildRow("ButtonRow", content.transform);
+            var markerBtn  = BuildRowButton(buttonRow, "Kiểm tra marker", SecondaryColor, "MarkerButton");
+            var editBtn    = BuildRowButton(buttonRow, "Chỉnh lại sân", SecondaryColor, "EditButton");
+            var confirmBtn = BuildRowButton(buttonRow, "Xác nhận sân", AccentColor, "ConfirmButton");
+            var playBtn    = BuildRowButton(buttonRow, "Bắt đầu tập bắn", AccentColor, "PlayButton");
+            content.SetActive(false);
+
+            // Dải cảnh báo biên nằm ngay dưới thanh trạng thái, hiện độc lập với phần nội dung.
+            Image bannerImg = BuildPanel("BoundaryBanner", panelRoot.transform, Color.white);
+            GameObject bannerGo = bannerImg.gameObject;
+            Place(bannerImg.rectTransform, TopCenter, new Vector2(0f, -k_BannerTop), new Vector2(k_StatusBarWidth, 130f));
+            var bannerTmp = BuildText("BoundaryText", bannerGo.transform, 40f, Color.white);
+            bannerTmp.fontStyle = FontStyles.Bold;
+            Inset(bannerTmp.rectTransform, 24f, 8f, 24f, 8f);
+            bannerGo.SetActive(false);
+
+            var panel = panelRoot.AddComponent<ArenaSetupPanel>();
+            var so = new SerializedObject(panel);
+            SetObjectProp(so, "_content",           content);
+            SetObjectProp(so, "_instructionText",   instructionTmp);
+            SetObjectProp(so, "_sizeRow",           sizeRow.gameObject);
+            SetObjectProp(so, "_widthMinusButton",  widthMinusBtn);
+            SetObjectProp(so, "_widthPlusButton",   widthPlusBtn);
+            SetObjectProp(so, "_widthText",         widthTmp);
+            SetObjectProp(so, "_lengthMinusButton", lengthMinusBtn);
+            SetObjectProp(so, "_lengthPlusButton",  lengthPlusBtn);
+            SetObjectProp(so, "_lengthText",        lengthTmp);
+            SetObjectProp(so, "_confirmButton",     confirmBtn);
+            SetObjectProp(so, "_editButton",        editBtn);
+            SetObjectProp(so, "_markerButton",      markerBtn);
+            SetObjectProp(so, "_playButton",        playBtn);
+            SetObjectProp(so, "_boundaryBanner",    bannerImg);
+            SetObjectProp(so, "_boundaryText",      bannerTmp);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return panel;
+        }
+
+        // -------------------------------------------------------------------------
+        // Xây dựng giao diện bắn
+        // -------------------------------------------------------------------------
+
+        private static (GameObject root, Graphic[] hitMarks) BuildCrosshair(Transform canvas)
+        {
+            var root = new GameObject("Crosshair");
+            root.transform.SetParent(canvas, false);
+            var center = new Vector2(0.5f, 0.5f);
+            Place(root.AddComponent<RectTransform>(), center, Vector2.zero, new Vector2(120f, 120f));
+
+            BuildCrosshairLine("Dot", root.transform, Vector2.zero, new Vector2(6f, 6f), 0f);
+            BuildCrosshairLine("Left", root.transform, new Vector2(-28f, 0f), new Vector2(20f, 4f), 0f);
+            BuildCrosshairLine("Right", root.transform, new Vector2(28f, 0f), new Vector2(20f, 4f), 0f);
+            BuildCrosshairLine("Up", root.transform, new Vector2(0f, 28f), new Vector2(4f, 20f), 0f);
+            BuildCrosshairLine("Down", root.transform, new Vector2(0f, -28f), new Vector2(4f, 20f), 0f);
+
+            var marks = new Graphic[4];
+            for (int i = 0; i < marks.Length; i++)
+            {
+                float angle = 45f + 90f * i;
+                var direction = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+                marks[i] = BuildMark($"HitMark{i}", root.transform, direction * 40f, new Vector2(24f, 6f), angle, Color.white);
+                marks[i].enabled = false;
+            }
+            root.SetActive(false);
+            return (root, marks);
+        }
+
+        /// <summary>Nét trắng viền đen, để nhìn rõ trên cả bia màu cyan lẫn tường sáng.</summary>
+        private static void BuildCrosshairLine(string name, Transform parent, Vector2 position, Vector2 size, float angle)
+        {
+            Image line = BuildMark(name, parent, position, size, angle, Color.white);
+            var outline = line.gameObject.AddComponent<Outline>();
+            outline.effectColor    = new Color(0f, 0f, 0f, 0.8f);
+            outline.effectDistance = new Vector2(2f, 2f);
+        }
+
+        private static Image BuildMark(string name, Transform parent, Vector2 position, Vector2 size, float angle, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            Place(rt, new Vector2(0.5f, 0.5f), position, size);
+            rt.localRotation = Quaternion.Euler(0f, 0f, angle);
+            var image = go.AddComponent<Image>();
+            image.color         = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        internal static ShootingHud BuildShootingHud(Transform parent, Transform canvas)
+        {
+            // Tâm ngắm nằm ngoài vùng an toàn để đúng giữa màn hình, và nằm dưới mọi bảng.
+            (GameObject crosshair, Graphic[] hitMarks) = BuildCrosshair(canvas);
+            crosshair.transform.SetAsFirstSibling();
+
+            Transform root = BuildRect("ShootingHud", parent);
+            Transform content = BuildRect("Content", root);
+
+            // Bên phải cho ngón cái phải: bắn, và nạp đạn ngay phía trên.
+            GameObject fire = BuildButton<HoldButton>(content, "BẮN", FireColor, ButtonTextColor, "FireButton");
+            var fireImage = fire.GetComponent<Image>();
+            fireImage.sprite = UiSprite("UI_Round");
+            fireImage.type   = Image.Type.Simple;
+            Place((RectTransform)fire.transform, BottomRight, new Vector2(-40f, 40f), new Vector2(300f, 300f));
+            var fireLabel = fire.GetComponentInChildren<TextMeshProUGUI>();
+            fireLabel.font     = TitleFont;
+            fireLabel.fontSize = 72f;
+            GameObject reload = BuildButton(content, "Nạp năng lượng", AccentColor, ButtonTextColor, "ReloadButton");
+            Place((RectTransform)reload.transform, BottomRight, new Vector2(-20f, 370f), new Vector2(340f, MinTouch));
+            reload.GetComponentInChildren<TextMeshProUGUI>().fontSize = 32f;
+
+            Button pause = BuildIconButton(content, "pause", BarColor, Color.white, "PauseButton");
+            Place((RectTransform)pause.transform, TopLeft, new Vector2(16f, -24f), new Vector2(180f, MinTouch));
+
+            // Giữa đáy: súng trước | tên súng và số đạn | súng sau.
+            Image bar = BuildPanel("WeaponBar", content, BarColor);
+            Place(bar.rectTransform, BottomCenter, new Vector2(0f, 40f), new Vector2(800f, 160f));
+            var buttonSize = new Vector2(MinTouch, MinTouch);
+            Button previous = BuildIconButton(bar.transform, "left", AccentColor, ButtonTextColor, "PreviousWeaponButton");
+            Place((RectTransform)previous.transform, new Vector2(0f, 0.5f), new Vector2(12f, 0f), buttonSize);
+            Button next = BuildIconButton(bar.transform, "right", AccentColor, ButtonTextColor, "NextWeaponButton");
+            Place((RectTransform)next.transform, new Vector2(1f, 0.5f), new Vector2(-12f, 0f), buttonSize);
+            TextMeshProUGUI weaponText = BuildText("WeaponText", bar.transform, 34f, Color.white);
+            Place(weaponText.rectTransform, Center, new Vector2(0f, 44f), new Vector2(490f, 50f));
+            TextMeshProUGUI ammoText = BuildText("AmmoText", bar.transform, 54f, AccentColor);
+            ammoText.font = TitleFont;
+            Place(ammoText.rectTransform, Center, new Vector2(0f, -12f), new Vector2(480f, 64f));
+
+            Image reloadTrack = BuildMark("ReloadTrack", bar.transform, new Vector2(0f, -60f), new Vector2(480f, 10f), 0f,
+                TrackColor);
+            RectTransform reloadFill = BuildMark("ReloadFill", reloadTrack.transform, Vector2.zero, Vector2.zero, 0f, FireColor).rectTransform;
+            SetFullStretch(reloadFill);
+            reloadFill.anchorMax = new Vector2(0f, 1f);
+
+            MatchHud match = BuildMatchHud(content);
+
+            // Thông báo khi mất theo dõi, ngay dưới giữa màn hình.
+            Image message = BuildPanel("Message", content, PanelColor);
+            Place(message.rectTransform, Center, new Vector2(0f, -150f), new Vector2(900f, 160f));
+            TextMeshProUGUI messageText = BuildText("MessageText", message.transform, 36f, Color.white);
+            Inset(messageText.rectTransform, 24f, 12f, 24f, 12f);
+            message.gameObject.SetActive(false);
+            content.gameObject.SetActive(false);
+
+            var mirror = root.gameObject.AddComponent<MirroredLayout>();
+            Wire(mirror, ("_items", new Object[] { fire.transform, reload.transform, pause.transform }));
+
+            var hud = root.gameObject.AddComponent<ShootingHud>();
+            Wire(hud,
+                ("_content", content.gameObject), ("_crosshair", crosshair), ("_hitMarks", hitMarks),
+                ("_fireButton", fire.GetComponent<HoldButton>()), ("_reloadButton", reload.GetComponent<Button>()),
+                ("_previousButton", previous), ("_nextButton", next), ("_weaponText", weaponText),
+                ("_ammoText", ammoText), ("_reloadFill", reloadFill), ("_pauseButton", pause), ("_match", match),
+                ("_layout", mirror), ("_message", message.gameObject), ("_messageText", messageText));
+            return hud;
+        }
+
+        private static MatchHud BuildMatchHud(Transform parent)
+        {
+            Transform root = BuildRect("MatchHud", parent);
+            Image bar = BuildPanel("MatchBar", root, BarColor);
+            Place(bar.rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(640f, 120f));
+
+            TextMeshProUGUI time = BuildText("TimeText", bar.transform, 72f, Color.white);
+            time.font = TitleFont;
+            Fill(time.rectTransform, Vector2.zero, new Vector2(0.42f, 1f));
+            Image clockLine = BuildImage("Line", bar.transform, null, new Color(1f, 1f, 1f, 0.25f));
+            clockLine.preserveAspect = false;
+            Place(clockLine.rectTransform, new Vector2(0.42f, 0.5f), Vector2.zero, new Vector2(3f, 70f));
+            TextMeshProUGUI score = BuildText("ScoreText", bar.transform, 72f, AccentColor);
+            score.font = TitleFont;
+            Fill(score.rectTransform, new Vector2(0.42f, 0f), Vector2.one);
+
+            TextMeshProUGUI multiplier = BuildText("MultiplierText", root, 64f, FireColor);
+            multiplier.font = TitleFont;
+            multiplier.alignment = TextAlignmentOptions.Left;
+            Place(multiplier.rectTransform, TopCenter, new Vector2(410f, -44f), new Vector2(140f, 80f));
+
+            TextMeshProUGUI countdown = BuildText("CountdownText", root, 220f, Color.white);
+            countdown.font = TitleFont;
+            Place(countdown.rectTransform, Center, new Vector2(0f, 20f), new Vector2(500f, 260f));
+
+            var hud = root.gameObject.AddComponent<MatchHud>();
+            Wire(hud, ("_timeText", time), ("_scoreText", score), ("_multiplierText", multiplier), ("_countdownText", countdown));
+            return hud;
+        }
+
+        // ---------------------------------------------------------------------
+        // Thanh dưới và các hàng nút
+        // ---------------------------------------------------------------------
+
+        /// <summary>Thanh tối sát đáy màn hình, chiều cao tự theo nội dung.</summary>
+        private static GameObject BuildBottomBar(Transform parent)
+        {
+            RectTransform rt = BuildPanel("Content", parent, PanelColor).rectTransform;
+            rt.GetComponent<Image>().raycastTarget = true;
+            Fill(rt, Vector2.zero, new Vector2(1f, 0f));
+            rt.pivot = BottomCenter;
+            StackVertically(rt.gameObject, 10f);
+            return rt.gameObject;
+        }
+
+        private static void StackVertically(GameObject go, float spacing)
+        {
+            var vl = go.AddComponent<VerticalLayoutGroup>();
+            vl.childAlignment         = TextAnchor.UpperCenter;
+            vl.padding                = new RectOffset(32, 32, 20, 20);
+            vl.spacing                = spacing;
+            vl.childControlWidth      = true;
+            vl.childControlHeight     = true;
+            vl.childForceExpandWidth  = true;
+            vl.childForceExpandHeight = false;
+
+            var fitter = go.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit   = ContentSizeFitter.FitMode.PreferredSize;
+        }
+
+        // Chiều cao lấy từ các nút, nên hàng tự thu lại khi mọi nút ẩn và không che hình camera.
+        private static Transform BuildRow(string name, Transform parent)
+        {
+            RectTransform row = BuildRect(name, parent);
+            var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hl.childAlignment         = TextAnchor.MiddleCenter;
+            hl.spacing                = 20f;
+            hl.childControlWidth      = true;
+            hl.childControlHeight     = true;
+            hl.childForceExpandWidth  = false;
+            hl.childForceExpandHeight = true;
+            return row;
+        }
+
+        private static TextMeshProUGUI BuildRowText(string name, Transform row, string text)
+        {
+            TextMeshProUGUI tmp = BuildText(name, row, 36f, Color.white);
+            tmp.text      = text;
+            tmp.fontStyle = FontStyles.Bold;
+            var le = tmp.gameObject.AddComponent<LayoutElement>();
+            le.minWidth       = 100f;
+            le.preferredWidth = 240f;
+            le.flexibleWidth  = 1f;
+            return tmp;
+        }
+
+        private static Button BuildRowButton(Transform row, string label, Color color, string name)
+        {
+            GameObject go = BuildButton(row, label, color, ButtonTextColor, name);
+            var le = go.GetComponent<LayoutElement>();
+            le.preferredWidth = 420f;
+            le.flexibleWidth  = 1f;
+            return go.GetComponent<Button>();
+        }
+
+        /// <summary>Nút vuông để tăng hoặc giảm một nấc.</summary>
+        private static Button BuildStepButton(Transform row, string label, string name)
+        {
+            GameObject go = BuildButton(row, label, AccentColor, ButtonTextColor, name);
+            var le = go.GetComponent<LayoutElement>();
+            le.minWidth       = MinTouch;
+            le.preferredWidth = MinTouch;
+            le.flexibleWidth  = 0f;
+            go.GetComponentInChildren<TextMeshProUGUI>().fontSize = 72f;
+            return go.GetComponent<Button>();
+        }
+    }
+}
+#endif

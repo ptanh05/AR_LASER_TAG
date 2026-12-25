@@ -117,10 +117,6 @@ namespace ARLaserTag.Tests.PlayMode
         {
             LogAssert.ignoreFailingMessages = false;
 
-            // Tìm SafetyWarningPanel
-            var safetyPanel = FindInScene<SafetyWarningPanel>();
-            Assert.IsNotNull(safetyPanel, "Không tìm thấy SafetyWarningPanel trong scene");
-
             // Tìm SessionStatusPanel để lấy IArSessionService
             var sessionPanel = FindInScene<SessionStatusPanel>();
             Assert.IsNotNull(sessionPanel, "Không tìm thấy SessionStatusPanel trong scene");
@@ -129,17 +125,13 @@ namespace ARLaserTag.Tests.PlayMode
             var sessionManager = FindInScene<ARSessionManager>();
             Assert.IsNotNull(sessionManager, "Không tìm thấy ARSessionManager trong scene");
 
+            yield return MenuDriver.GoToSafetyWarning("free");
+
             // Trước khi chấp nhận: phase phải là NotStarted
             Assert.AreEqual(ArSessionPhase.NotStarted, sessionManager.Phase,
                 "Phase phải là NotStarted trước khi chấp nhận cảnh báo an toàn");
 
-            // Tìm nút chấp nhận – nút Button duy nhất bên trong SafetyWarningPanel
-            var acceptBtn = safetyPanel.GetComponentInChildren<Button>(true);
-            Assert.IsNotNull(acceptBtn, "Không tìm thấy nút chấp nhận trong SafetyWarningPanel");
-
-            // Nhấn nút
-            acceptBtn.onClick.Invoke();
-            yield return null;
+            yield return MenuDriver.AcceptWarning();
 
             // Chờ phase Running
             yield return WaitUntilOrTimeout(
@@ -192,18 +184,13 @@ namespace ARLaserTag.Tests.PlayMode
             var sessionManager = FindInScene<ARSessionManager>();
             Assert.IsNotNull(sessionManager, "Không tìm thấy ARSessionManager trong scene");
 
-            var safetyPanel = FindInScene<SafetyWarningPanel>();
-            Assert.IsNotNull(safetyPanel, "Không tìm thấy SafetyWarningPanel trong scene");
-
             // Thiết lập quyền giả: Denied lần đầu
             var fakePerm = new StubCameraPermission(CameraPermissionResult.Denied);
             sessionManager.SetPermission(fakePerm);
 
             // Chấp nhận cảnh báo
-            var acceptBtn = safetyPanel.GetComponentInChildren<Button>(true);
-            Assert.IsNotNull(acceptBtn);
-            acceptBtn.onClick.Invoke();
-            yield return null;
+            yield return MenuDriver.GoToSafetyWarning("free");
+            yield return MenuDriver.AcceptWarning();
 
             // Chờ Failed với lý do CameraPermissionDenied
             yield return WaitUntilOrTimeout(
@@ -246,9 +233,6 @@ namespace ARLaserTag.Tests.PlayMode
             var sessionManager = FindInScene<ARSessionManager>();
             Assert.IsNotNull(sessionManager, "Không tìm thấy ARSessionManager trong scene");
 
-            var safetyPanel = FindInScene<SafetyWarningPanel>();
-            Assert.IsNotNull(safetyPanel, "Không tìm thấy SafetyWarningPanel trong scene");
-
             // Thiết lập quyền giả: Blocked
             var fakePerm = new StubCameraPermission(CameraPermissionResult.Blocked);
             sessionManager.SetPermission(fakePerm);
@@ -258,10 +242,8 @@ namespace ARLaserTag.Tests.PlayMode
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
             // Chấp nhận cảnh báo
-            var acceptBtn = safetyPanel.GetComponentInChildren<Button>(true);
-            Assert.IsNotNull(acceptBtn);
-            acceptBtn.onClick.Invoke();
-            yield return null;
+            yield return MenuDriver.GoToSafetyWarning("free");
+            yield return MenuDriver.AcceptWarning();
 
             // Chờ Failed với lý do CameraPermissionBlocked
             yield return WaitUntilOrTimeout(

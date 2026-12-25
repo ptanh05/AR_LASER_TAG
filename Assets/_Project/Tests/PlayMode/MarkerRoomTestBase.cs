@@ -59,6 +59,8 @@ namespace ARLaserTag.Tests.PlayMode
 
         private readonly XrSimulationFixture _fixture = new XrSimulationFixture();
 
+        protected string SaveFolder => _fixture.SaveFolder;
+
         // ---------------------------------------------------------------------------
         // Chuẩn bị / dọn từng bài. Môi trường giả lập được tạo khi phiên AR chạy lần đầu và bị gỡ
         // khi bài sau tải lại scene, nên phải khởi tạo lại XR cho mỗi bài chứ không dùng chung.
@@ -79,7 +81,12 @@ namespace ARLaserTag.Tests.PlayMode
 #endif
             Assert.IsTrue(_fixture.XrIsReady,
                 "[ARLT] XR Simulation không khởi tạo được – không thể tải scene.");
+            yield return OpenScene();
+        }
 
+        /// <summary>Mở scene của game, giống như vừa bật ứng dụng.</summary>
+        protected static IEnumerator OpenScene()
+        {
 #if UNITY_EDITOR
             var loadParams = new LoadSceneParameters(LoadSceneMode.Single);
             var op = EditorSceneManager.LoadSceneAsyncInPlayMode(k_ScenePath, loadParams);
@@ -214,18 +221,10 @@ namespace ARLaserTag.Tests.PlayMode
 
         // ── Chấp nhận cảnh báo an toàn và chờ Running ──────────────────────────
 
-        protected static IEnumerator AcceptWarningAndWaitForRunning(ARSessionManager sessionManager)
+        protected static IEnumerator AcceptWarningAndWaitForRunning(ARSessionManager sessionManager, string mode = "free")
         {
-            var safetyPanel = FindInScene<SafetyWarningPanel>();
-            Assert.IsNotNull(safetyPanel,
-                "[ARLT] Không tìm thấy SafetyWarningPanel trong scene.");
-
-            var acceptBtn = safetyPanel.GetComponentInChildren<Button>(true);
-            Assert.IsNotNull(acceptBtn,
-                "[ARLT] Không tìm thấy nút chấp nhận trong SafetyWarningPanel.");
-
-            acceptBtn.onClick.Invoke();
-            yield return null;
+            yield return MenuDriver.GoToSafetyWarning(mode);
+            yield return MenuDriver.AcceptWarning();
 
             yield return WaitUntilOrFail(
                 () => sessionManager.Phase == ArSessionPhase.Running,

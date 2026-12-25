@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+
+namespace ARLaserTag.Player
+{
+    /// <summary>
+    /// Nội dung file lưu trên máy. Tên trường là tên trong file JSON, không đổi sau khi phát hành.
+    /// Người chơi sửa được file này nên không dùng nó làm căn cứ trao thưởng.
+    /// </summary>
+    [Serializable]
+    public sealed class PlayerData
+    {
+        public int version = 1;
+        public string name = PlayerDataService.DefaultName;
+        public int avatar;
+        public string primaryWeapon = "laser_rifle";
+        public string secondaryWeapon = "laser_pistol";
+        public string lastMode = "";
+        public PlayerOptions options = new PlayerOptions();
+        public PlayerStats stats = new PlayerStats();
+        public List<MatchRecord> records = new List<MatchRecord>();
+    }
+
+    [Serializable]
+    public sealed class PlayerOptions
+    {
+        public float musicVolume = 0.5f;
+        public float soundVolume = 0.9f;
+        public bool haptics = true;
+        public bool leftHanded;
+        public bool diagnostics;
+    }
+
+    [Serializable]
+    public sealed class PlayerStats
+    {
+        public int matches;
+        public int kills;
+        public int shots;
+        public int hits;
+        public float playSeconds;
+    }
+
+    [Serializable]
+    public sealed class MatchRecord
+    {
+        public string mode = "";
+        public int score;
+        public int shots;
+        public int hits;
+        public int kills;
+        public long utcTicks;
+    }
+}

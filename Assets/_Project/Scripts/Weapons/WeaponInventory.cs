@@ -23,6 +23,7 @@ namespace ARLaserTag.Weapons
         public int Count => _weapons.Length;
         public int CurrentIndex { get; private set; }
         public WeaponState Current => _weapons[CurrentIndex];
+        public WeaponState this[int index] => _weapons[index];
         public bool IsSwitching => _switchRemaining > 0f;
 
         /// <summary>Tiến độ đổi súng từ 0 tới 1; bằng 1 khi không đổi.</summary>

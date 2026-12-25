@@ -28,6 +28,7 @@ namespace ARLaserTag.Weapons
         [SerializeField, Range(0f, 1f)] private float _blastEdgeDamageRatio = 0.3f;
 
         [Header("Hiển thị")]
+        [SerializeField] private Sprite _icon;
         [SerializeField] private Color _effectColor = Color.cyan;
         [Tooltip("Hai nòng hai bên bắn luân phiên.")]
         [SerializeField] private bool _alternatesMuzzles;
@@ -46,6 +47,7 @@ namespace ARLaserTag.Weapons
         public float ProjectileRadiusMeters => _projectileRadiusMeters;
         public float BlastRadiusMeters => _blastRadiusMeters;
         public float BlastEdgeDamageRatio => _blastEdgeDamageRatio;
+        public Sprite Icon => _icon;
         public Color EffectColor => _effectColor;
         public bool AlternatesMuzzles => _alternatesMuzzles;
         public WeaponPresentation Presentation => _presentation;

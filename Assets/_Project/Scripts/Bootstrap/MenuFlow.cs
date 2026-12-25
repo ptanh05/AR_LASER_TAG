@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using ARLaserTag.Gameplay;
+using ARLaserTag.Player;
+using ARLaserTag.UI;
+using UnityEngine;
+
+namespace ARLaserTag.Bootstrap
+{
+    /// <summary>
+    /// Đường đi giữa các màn hình menu. Việc cần tới AR hoặc ván chơi được báo ra ngoài bằng sự kiện.
+    /// </summary>
+    public sealed class MenuFlow : MonoBehaviour
+    {
+        [SerializeField] private UiScreen _background;
+        [SerializeField] private SplashScreen _splash;
+        [SerializeField] private HomeScreen _home;
+        [SerializeField] private ProfileScreen _profile;
+        [SerializeField] private ModeSelectScreen _modeSelect;
+        [SerializeField] private LoadoutScreen _loadout;
+        [SerializeField] private ArmoryScreen _armory;
+        [SerializeField] private LeaderboardScreen _leaderboard;
+        [SerializeField] private SafetyWarningPanel _safety;
+        [SerializeField] private PauseScreen _pause;
+        [SerializeField] private ResultScreen _result;
+        [SerializeField] private SettingsScreen _settings;
+        [SerializeField] private UiScreen _licenses;
+        [SerializeField] private ConfirmDialog _dialog;
+
+        // Tin báo chờ tới lúc có màn hình menu, để không che màn hình khi đang bắn.
+        private readonly Queue<string> _notices = new Queue<string>();
+        private ScreenNavigator _navigator;
+        private MenuContext _context;
+        private UiSounds _sounds;
+        private PracticeMatch _resultMatch;
+        private bool _saveFailureReported;
+
+        public event Action<MatchMode> PlayRequested;
+        public event Action SafetyAccepted;
+        public event Action ResumeRequested;
+        public event Action RestartRequested;
+        public event Action ArenaRequested;
+
+        /// <summary>Muốn về trang chủ từ màn hình tạm dừng hoặc kết quả.</summary>
+        public event Action HomeRequested;
+
+        public event Action QuitRequested;
+
+        /// <summary>Màn hình đang nhận thao tác; null khi người chơi đang ở phần AR.</summary>
+        public UiScreen Current => _navigator.Current;
+
+        public void Setup(MenuContext context, UiSounds sounds)
+        {
+            _context = context;
+            _sounds = sounds;
+            _navigator = new ScreenNavigator(_background);
+
+            foreach (MenuScreen screen in new MenuScreen[]
+                     { _home, _profile, _modeSelect, _loadout, _armory, _leaderboard, _pause, _result, _settings, _dialog })
+                screen.Setup(context);
+            foreach (UiScreen screen in new UiScreen[]
+                     { _profile, _modeSelect, _loadout, _armory, _leaderboard, _safety, _settings, _licenses })
+                screen.BackRequested += _navigator.Back;
+
+            _splash.Finished += ShowHome;
+
+            _home.PlayButton.onClick.AddListener(() => Play(context.Matches.FindMode(context.Player.LastMode)));
+            _home.PracticeButton.onClick.AddListener(() => _navigator.Push(_modeSelect));
+            _home.ArmoryButton.onClick.AddListener(() => _navigator.Push(_armory));
+            _home.LeaderboardButton.onClick.AddListener(() => ShowLeaderboard(context.Player.LastMode));
+            _home.ProfileButton.onClick.AddListener(() => _navigator.Push(_profile));
+            _home.SettingsButton.onClick.AddListener(() => _navigator.Push(_settings));
+
+            _modeSelect.Selected += OnModeSelected;
+            _loadout.StartRequested += Play;
+            _safety.Accepted += () => SafetyAccepted?.Invoke();
+
+            _pause.ResumeButton.onClick.AddListener(() => ResumeRequested?.Invoke());
+            _pause.RestartButton.onClick.AddListener(() => RestartRequested?.Invoke());
+            _pause.ArenaButton.onClick.AddListener(() => ArenaRequested?.Invoke());
+            _pause.SettingsButton.onClick.AddListener(() => _navigator.Push(_settings));
+            _pause.HomeButton.onClick.AddListener(() => HomeRequested?.Invoke());
+
+            _result.AgainButton.onClick.AddListener(() => Play(_resultMatch.Mode));
+            _result.LeaderboardButton.onClick.AddListener(() => ShowLeaderboard(_resultMatch.Mode.Id));
+            _result.HomeButton.onClick.AddListener(() => HomeRequested?.Invoke());
+
+            _settings.LicensesButton.onClick.AddListener(() => _navigator.Push(_licenses));
+            _settings.ResetButton.onClick.AddListener(() => Ask("dialog.reset", ResetData));
+            _dialog.Answered += _navigator.Back;
+
+            context.Player.SaveFailed += OnSaveFailed;
+            if (context.Player.LoadStatus == LoadStatus.Recovered) _notices.Enqueue("dialog.recovered");
+            if (context.Player.LoadStatus == LoadStatus.Unreadable) _notices.Enqueue("dialog.unreadable");
+        }
+
+        public void ShowSplash() => _navigator.Show(_splash);
+        public void ShowHome() => _navigator.Show(_home);
+        public void ShowSafety() => _navigator.Push(_safety);
+        public void CloseAll() => _navigator.CloseAll();
+
+        public void ShowPause(PracticeMatch match)
+        {
+            _pause.SetMatch(match);
+            _navigator.Show(_pause);
+        }
+
+        public void ShowResult(PracticeMatch match, int rank, int previousBest)
+        {
+            _resultMatch = match;
+            _result.SetResult(match, rank, previousBest);
+            _navigator.Show(_result);
+        }
+
+        /// <summary>Hỏi trước khi bỏ ván đang tính điểm.</summary>
+        public void AskLeaveMatch(Action onConfirmed) => Ask("dialog.leave", onConfirmed);
+
+        /// <summary>Xử lý nút Back của điện thoại.</summary>
+        /// <returns>False nếu không có màn hình menu nào đang mở.</returns>
+        public bool HandleBack()
+        {
+            UiScreen current = Current;
+            if (current == null) return false;
+            if (current == _splash) return true;
+
+            _sounds.Back();
+            if (current == _home) Ask("dialog.quit", () => QuitRequested?.Invoke());
+            else if (current == _pause) ResumeRequested?.Invoke();
+            else if (current == _result) HomeRequested?.Invoke();
+            else _navigator.Back();
+            return true;
+        }
+
+        private void Update()
+        {
+            if (_notices.Count == 0) return;
+            if (Current == null || Current == _dialog || Current == _splash) return;
+            _sounds.Error();
+            Ask(_notices.Dequeue(), null);
+        }
+
+        private void OnDestroy()
+        {
+            if (_context != null) _context.Player.SaveFailed -= OnSaveFailed;
+        }
+
+        private void Play(MatchMode mode) => PlayRequested?.Invoke(mode);
+
+        private void OnModeSelected(MatchMode mode)
+        {
+            _context.Player.SetLastMode(mode.Id);
+            if (!mode.IsTimed)
+            {
+                Play(mode);
+                return;
+            }
+            _loadout.SetMode(mode);
+            _navigator.Push(_loadout);
+        }
+
+        private void ShowLeaderboard(string modeId)
+        {
+            _leaderboard.SelectMode(modeId);
+            _navigator.Push(_leaderboard);
+        }
+
+        private void Ask(string key, Action onConfirmed)
+        {
+            _dialog.SetQuestion(key, onConfirmed);
+            _navigator.Push(_dialog);
+        }
+
+        private void ResetData()
+        {
+            _context.Player.ResetAll();
+            // Mở lại để màn hình cài đặt hiện các giá trị mặc định.
+            _settings.Open();
+        }
+
+        // Báo một lần mỗi phiên; file không đọc được thì người chơi đã được báo từ đầu.
+        private void OnSaveFailed()
+        {
+            if (_saveFailureReported || _context.Player.LoadStatus == LoadStatus.Unreadable) return;
+            _saveFailureReported = true;
+            _notices.Enqueue("dialog.save_failed");
+        }
+    }
+}

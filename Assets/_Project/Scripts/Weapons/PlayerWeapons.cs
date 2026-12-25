@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ARLaserTag.Core;
 using UnityEngine;
 
@@ -28,8 +29,19 @@ namespace ARLaserTag.Weapons
         /// <summary>Người chơi đang giữ nút bắn.</summary>
         public bool TriggerHeld { get; set; }
 
+        /// <summary>Khóa bắn mà vẫn hiện súng, dùng khi đếm ngược và tạm dừng.</summary>
+        public bool Locked { get; set; }
+
         /// <summary>Súng đang được bật và tọa độ sân đáng tin.</summary>
-        public bool CanShoot => _active && _arena.IsReliable;
+        public bool CanAim => _active && _arena.IsReliable;
+
+        public bool CanShoot => CanAim && !Locked;
+
+        /// <summary>Âm lượng tiếng súng, từ 0 tới 1.</summary>
+        public float SoundVolume { set => _audio.MasterVolume = value; }
+
+        /// <summary>Vừa bắn ra một phát.</summary>
+        public event Action ShotFired;
 
         /// <summary>Một phát bắn vừa làm ít nhất một mục tiêu mất máu.</summary>
         public event Action<HitSummary> TargetHit;
@@ -42,6 +54,14 @@ namespace ARLaserTag.Weapons
             Inventory = new WeaponInventory(_settings.Weapons, _settings.SwitchSeconds);
             _rig.Setup(Inventory, _camera);
             _projectiles.Exploded += OnExploded;
+        }
+
+        /// <summary>Chọn các khẩu mang theo; chỉ gọi khi súng đang tắt.</summary>
+        public void Equip(IReadOnlyList<WeaponDefinition> weapons)
+        {
+            if (_active) throw new InvalidOperationException("Phải tắt súng trước khi đổi túi súng.");
+            Inventory = new WeaponInventory(weapons, _settings.SwitchSeconds);
+            _rig.SetInventory(Inventory);
         }
 
         /// <summary>Bật súng với băng đạn đầy, hoặc tắt súng và xóa đạn đang bay.</summary>
@@ -69,7 +89,7 @@ namespace ARLaserTag.Weapons
             ArenaFrame arena = _arena.Frame;
             WeaponState weapon = Inventory.Current;
             bool wasReloading = weapon.IsReloading;
-            int shots = Inventory.Tick(Time.deltaTime, TriggerHeld);
+            int shots = Inventory.Tick(Time.deltaTime, TriggerHeld && !Locked);
             if (weapon.IsReloading != wasReloading)
                 _audio.Play(wasReloading ? _audio.Sounds.ReloadEnd : _audio.Sounds.ReloadStart);
 
@@ -80,7 +100,7 @@ namespace ARLaserTag.Weapons
                 for (int i = 0; i < shots; i++) Fire(weapon.Definition, arena);
                 ShowProjectiles(arena);
             }
-            _rig.Tick(Time.deltaTime, true);
+            _rig.Tick(Time.deltaTime, !Locked);
         }
 
         /// <summary>Đổi sang khẩu cách khẩu đang cầm <paramref name="step"/> vị trí.</summary>
@@ -98,6 +118,8 @@ namespace ARLaserTag.Weapons
 
         private void Fire(WeaponDefinition weapon, in ArenaFrame arena)
         {
+            ShotFired?.Invoke();
+
             // Lấy tia qua giữa màn hình chứ không dùng hướng của camera: tâm quang học của camera
             // điện thoại có thể lệch khỏi giữa ảnh.
             Ray ray = _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
