@@ -152,8 +152,17 @@ md test-results
 ```
 AR Laser Tag → Cấu hình project          # ProjectConfigurator.ConfigureAll()
 AR Laser Tag → Tạo scene thử AR          # SmokeTestSceneBuilder.Build(); batch mode từ chối ghi đè scene đang có
+AR Laser Tag → Tạo thư viện marker       # ArenaMarkerLibraryBuilder.BuildFromMenu()
+AR Laser Tag → Tạo phòng thử marker      # MarkerRoomBuilder.Build(); dùng cho test PlayMode, không vào APK
 AR Laser Tag → Build APK thử             # AndroidBuilder.BuildDevelopmentApk()
 ```
+
+### Tạo và kiểm tra marker
+```
+python Tools\generate_markers.py           # tạo lại ảnh marker và file PDF để in
+python Tools\generate_markers.py --check   # chỉ kiểm tra file đang có, không ghi gì
+```
+Đổi ảnh marker thì phải in lại giấy và chạy lại menu **Tạo thư viện marker**.
 
 ### Build APK từ dòng lệnh
 ```

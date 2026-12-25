@@ -44,8 +44,14 @@ namespace ARLaserTag.AR
 
         private void OnDisable()
         {
-            _filter?.Reset();
+            var previous = Status;
+            _filter.Reset();
             Status = TrackingStatus.NotAvailable;
+            if (previous != TrackingStatus.NotAvailable)
+            {
+                Debug.Log($"[ARLT] Tracking thay đổi: {Status}");
+                StatusChanged?.Invoke(Status);
+            }
         }
     }
 }

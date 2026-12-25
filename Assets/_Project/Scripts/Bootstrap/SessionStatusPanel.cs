@@ -111,11 +111,8 @@ namespace ARLaserTag.Bootstrap
 
             var pos = _arCamera != null ? _arCamera.position : Vector3.zero;
             float fps = _fpsCounter != null ? _fpsCounter.FramesPerSecond : 0f;
-            string gfx = SystemInfo.graphicsDeviceType.ToString();
-
             _diagnosticsText.text =
-                $"Vị trí: ({pos.x:F2}, {pos.y:F2}, {pos.z:F2}) m   " +
-                $"Khung hình/giây: {fps:F0}   Đồ họa: {gfx}";
+                ArStatusText.Diagnostics(pos, fps, SystemInfo.graphicsDeviceType.ToString());
         }
 
         void OnRetry() => _sessionService?.Retry();

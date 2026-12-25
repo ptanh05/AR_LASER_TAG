@@ -2,7 +2,7 @@
 
 Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo và chờ phê duyệt trước khi sang milestone tiếp theo.
 
-**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 đã xong phần code và kiểm thử trên máy tính, đang chờ kiểm tra trên điện thoại thật.
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 và phần A của M2 đã xong phần code và kiểm thử trên máy tính. Cả hai đang chờ điện thoại thật.
 
 ---
 
@@ -79,16 +79,21 @@ Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milest
 
 ## M2 — Theo dõi, mặt phẳng, căn chỉnh marker
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** PHẦN A XONG, CHỜ PHẦN B (kế hoạch: `M2_PLAN.md`)
+
+| Phần | Nội dung | Trạng thái |
+|---|---|---|
+| A | Code, marker, file in, kiểm thử trên máy tính, APK | `PLAYMODE TESTED` |
+| B | In marker, đo bằng thước trên điện thoại thật, chỉnh ngưỡng | CHƯA BẮT ĐẦU (cần điện thoại hỗ trợ ARCore) |
 
 **Mục tiêu:** Phát hiện mặt phẳng; quét marker để lấy gốc tọa độ sân; đo và ghi nhận sai số.
 
-**Tiêu chí nghiệm thu:**
+**Tiêu chí nghiệm thu** (chưa tiêu chí nào đạt, vì đều cần đo trên điện thoại thật):
 - Có bảng sai số đo bằng thước (vị trí và góc xoay tại cự ly tối thiểu 5 m).
 - Mất theo dõi AR được phát hiện và phục hồi đúng cách.
 - Marker A4 được nhận diện ổn định ở khoảng cách và góc hợp lý.
 
-**Việc chuyển từ M1:** khi `ARSessionManager` hoặc `ARTrackingMonitor` bị tắt giữa chừng, trạng thái cũ vẫn giữ nguyên và không có sự kiện báo ra ngoài. M1 không tắt hai component này nên chưa gây lỗi; M2 cần xử lý nếu có màn hình thoát AR.
+**Việc chuyển từ M1 (đã xử lý ở phần A):** khi `ARSessionManager` hoặc `ARTrackingMonitor` bị tắt giữa chừng, trạng thái về lại ban đầu và có sự kiện báo ra ngoài.
 
 ---
 

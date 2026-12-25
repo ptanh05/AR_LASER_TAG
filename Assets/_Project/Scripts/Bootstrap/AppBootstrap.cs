@@ -19,6 +19,13 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] SafetyWarningPanel _safetyWarningPanel;
         [SerializeField] SessionStatusPanel _sessionStatusPanel;
 
+        [SerializeField] ArenaCalibrationBehaviour _calibration;
+        [SerializeField] ArPlaneDetector _planeDetector;
+        [SerializeField] CalibrationPanel _calibrationPanel;
+
+        // Nhật ký đo marker B — chỉ tạo khi Debug.isDebugBuild.
+        MeasurementLog _measurementLog;
+
         void Start()
         {
             _sessionStatusPanel.Hide();
@@ -30,7 +37,27 @@ namespace ARLaserTag.Bootstrap
         {
             // Truyền interface thay vì class cụ thể để SessionStatusPanel không phụ thuộc AR assembly.
             _sessionStatusPanel.Setup(_sessionManager, _trackingMonitor, _arCamera);
+
+            // Thiết lập panel căn chỉnh trước khi bắt đầu phiên AR.
+            _calibrationPanel.Setup(
+                _calibration.Calibration,
+                _planeDetector,
+                _sessionManager,
+                _calibration.Settings);
+
+            if (Debug.isDebugBuild)
+            {
+                _measurementLog = new MeasurementLog(
+                    Application.persistentDataPath,
+                    _calibration.Calibration);
+            }
+
             _sessionManager.Begin();
+        }
+
+        void OnDestroy()
+        {
+            _measurementLog?.Dispose();
         }
     }
 }

@@ -134,6 +134,8 @@ Thao tác này gọi `SmokeTestSceneBuilder.Build()` và tự động tạo:
 - `Assets/_Project/Scenes/ARSmokeTest.unity` (scene thử tối giản).
 - `Assets/_Project/ScriptableObjects/ArTrackingSettings.asset` (cài đặt tracking).
 - `Assets/_Project/Art/Fonts/ARLaserTag_Vi.asset` (font có đủ chữ tiếng Việt, tạo từ LiberationSans).
+- `Assets/_Project/ScriptableObjects/CalibrationSettings.asset` (ngưỡng căn chỉnh sân), nếu chưa có.
+- `Assets/_Project/Art/Markers/ArenaMarkerLibrary.asset` (thư viện hai marker).
 - Đặt scene này là scene duy nhất được bật trong Build Settings.
 
 Nếu scene đã tồn tại, menu hỏi xác nhận trước khi ghi đè. Ở batch mode, hàm báo lỗi và dừng, trừ khi thêm tham số `-forceRebuildScene`.
@@ -146,6 +148,13 @@ Nếu scene đã tồn tại, menu hỏi xác nhận trước khi ghi đè. Ở 
 - Dòng chẩn đoán: vị trí camera (m, 2 chữ số thập phân), FPS, graphics API.
 - Nút "Thử lại" (chỉ khi thất bại và có thể thử lại).
 - Nút "Mở Cài đặt" (chỉ khi quyền camera bị chặn vĩnh viễn).
+- Bảng căn chỉnh sân ở cạnh dưới (chỉ khi AR đang chạy): hướng dẫn, số đo, nút căn chỉnh, nút kiểm tra bằng marker B và ô chọn khoảng cách thước.
+
+Các menu tạo asset riêng lẻ của M2:
+- **AR Laser Tag → Tạo thư viện marker**: tạo lại thư viện sau khi đổi ảnh marker.
+- **AR Laser Tag → Tạo phòng thử marker**: tạo lại phòng giả lập cho test PlayMode.
+
+Ảnh marker và file PDF để in được tạo bằng `python Tools\generate_markers.py`; thêm `--check` để chỉ kiểm tra file đang có.
 
 ---
 
@@ -217,6 +226,8 @@ adb -s emulator-5554 shell "am start -n com.arlasertag.prototype/com.unity3d.pla
 
 Nếu chạm vào biểu tượng ứng dụng như bình thường, bản Development sẽ dùng Vulkan và **bị sập sau vài giây**. Lỗi `SIGSEGV` nằm trong trình điều khiển Vulkan của máy ảo (`vulkan.ranchu.so`, hàm `vkSetDebugUtilsObjectName`), không nằm trong code của dự án. Vulkan trên điện thoại thật chưa được kiểm tra.
 
+Ngay sau khi máy ảo khởi động xong, Android có thể tự tắt ứng dụng vì thiếu RAM (máy ảo Pixel 9 chỉ có 2 GB). Log ghi `LOW_MEMORY`. Chờ khoảng một phút rồi mở lại bằng lệnh trên.
+
 | Kiểm tra trên máy ảo Pixel 9, Android 17 (API 37), 25/12/2026 | Kết quả |
 |---|---|
 | Cài APK | Đạt |
@@ -230,6 +241,8 @@ Nếu chạm vào biểu tượng ứng dụng như bình thường, bản Devel
 | Ra màn hình chính rồi quay lại, tắt rồi mở màn hình | Đạt |
 | Hộp thoại xin quyền camera | Chưa kiểm tra được (chỉ hiện sau khi có dịch vụ ARCore) |
 | Hình camera AR, theo dõi chuyển động | Không kiểm tra được trên máy ảo |
+
+Bảng trên là của APK M1. Với APK của M2, đã thử lại các bước cài đặt, mở bằng OpenGL ES 3, cảnh báo an toàn và đi tới bước cài dịch vụ ARCore; tất cả đạt. Quét marker và căn chỉnh sân không thử được trên máy ảo.
 
 ---
 
@@ -261,6 +274,15 @@ adb logcat -s Unity | findstr /C:"[ARLT]" > logs\device.log
 [ARLT] Pha thay đổi: Running (lý do: None)
 [ARLT] Tracking thay đổi: Lost/Initializing
 [ARLT] Tracking thay đổi: Good/None
+```
+
+**Khi căn chỉnh sân và kiểm tra bằng marker B:**
+```
+[ARLT] Căn chỉnh: pha → SearchingMarker (lý do: None)
+[ARLT] Căn chỉnh: pha → Sampling (lý do: None)
+[ARLT] Căn chỉnh: pha → Calibrated (lý do: None)
+[ARLT] Kiểm tra marker B: sai số vị trí = …
+[ARLT] Đã ghi kết quả kiểm tra marker vào …
 ```
 
 ---
@@ -350,4 +372,68 @@ Dòng cuối phải là `Verification successful`. Lệnh này chỉ kiểm tra 
 
 ---
 
-*Cập nhật lần cuối: M1 (25/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+## 12. In và đo marker (M2, phần B)
+
+Cần có: điện thoại Android 10 trở lên hỗ trợ ARCore, máy in A4, giấy mờ (không bóng), thước dây từ 5 m, băng dính, khoảng sàn trống dài khoảng 6 m và đủ sáng. Làm được một mình.
+
+Kiểm tra M1 ở mục 9 trước. Nếu camera hoặc theo dõi chuyển động chưa chạy đúng thì số đo ở đây không có ý nghĩa.
+
+### 12.1 In
+
+1. Mở `Documentation\Print\arena-markers-a4.pdf`, in cả hai trang trên giấy A4 dọc.
+2. Chọn tỉ lệ **100%** (Actual size). Không chọn "Fit to page" hoặc "Vừa trang".
+3. Đo vạch ở góc dưới bên trái mỗi trang: phải dài đúng **100 mm**. Lệch hơn 1 mm thì in lại, vì máy tính khoảng cách dựa trên kích thước này.
+4. Không cắt sát hình và không ép plastic bóng.
+
+### 12.2 Dán marker
+
+Hai trang có bố cục giống nhau, nên chỉ cần đặt chúng cùng kiểu dọc theo một cây thước là đúng cả khoảng cách lẫn hướng:
+
+1. Kéo thước dây thẳng trên sàn, dán băng dính hai đầu.
+2. Đặt marker **A** phẳng trên sàn, mép phải của tờ giấy chạm dọc theo thước, mũi tên "PHÍA TRƯỚC" chỉ về phía 5 m. Gióng vạch nhỏ ở giữa cạnh phải của hình vào số **0,00 m**.
+3. Đặt marker **B** giống hệt: cùng phía của thước, mũi tên cùng chiều với A, vạch nhỏ ở giữa cạnh phải gióng vào số **5,00 m**.
+4. Dán bốn góc. Giấy phải phẳng, không vênh.
+5. Cất thước hoặc để thước ngoài hình marker.
+
+Đặt lệch 1 cm thì kết quả cũng lệch 1 cm, nên bước này quyết định bảng số đo có dùng được không.
+
+### 12.3 Đo một lượt
+
+1. Mở ứng dụng, chấp nhận cảnh báo, cấp quyền camera, chờ dòng "Theo dõi chuyển động tốt". Hướng camera xuống sàn và đi chậm vài bước để máy nhận ra sàn.
+2. Bấm **Bắt đầu căn chỉnh**. Đứng cạnh marker A, cầm máy phía trên marker khoảng 0,4 m, chúc camera xuống. Giữ yên đến khi đủ 30/30.
+3. Đi bộ bình thường tới marker B, camera vẫn nhìn về phía trước hoặc xuống sàn.
+4. Kiểm tra dòng khoảng cách là **5,00 m**, bấm **Kiểm tra bằng marker B**, rồi quét B giống như quét A.
+5. Đọc dòng "Sai số thật". Giới hạn đặt trước là 10 cm.
+6. Quay lại A, bấm **Căn chỉnh lại** rồi lặp lại cho đủ 5 lượt.
+
+"Độ dao động mẫu" chỉ cho biết các mẫu khi quét A có đều nhau không. Chỉ "Sai số thật" mới cho biết sân lệch bao nhiêu.
+
+### 12.4 Các bài đo
+
+| # | Bài đo | Cách làm | Số lượt |
+|---|---|---|---|
+| 1 | Sai số ở 5 m, hướng thứ nhất | Như mục 12.3 | 5 |
+| 2 | Sai số ở 5 m, hướng vuông góc | Xoay thước 90° trong phòng rồi dán lại **cả A và B** theo mục 12.2. Không chỉ xoay một tờ: vạch gióng nằm ở cạnh phải, nên hai tờ phải cùng chiều thì khoảng cách mới đúng | 5 |
+| 3 | Sau khi mất theo dõi | Căn chỉnh và đo B một lần. Che kín camera khoảng 5 giây, bỏ ra, nhìn quanh phòng đến khi hết báo mất theo dõi, rồi đo lại B | 5 |
+| 4 | Khoảng cách nhận marker | Bấm **Căn chỉnh lại** khi máy cách A 1,5 m, tiến lại từ từ, ghi khoảng cách lúc máy bắt đầu đếm mẫu | 3 |
+| 5 | Góc nhận marker | Như bài 4 ở khoảng cách 0,4 m, nghiêng máy khoảng 0°, 30°, 45° so với phương thẳng đứng | Mỗi góc 1 |
+
+Ghi kết quả bài 1 đến 3:
+
+| Bài | Lượt | Sai số thật (cm) | Xa/gần hơn thước (cm) | Lệch phải/trái (cm) | Hướng lệch (°) | Ghi chú |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+### 12.5 Lấy file số đo
+
+Bản build phát triển ghi mỗi lần đo B thành một dòng trong file CSV trên điện thoại. Bản phát hành không ghi file này.
+
+```
+adb pull /sdcard/Android/data/com.arlasertag.prototype/files/arlt-marker-checks.csv
+```
+
+Đường dẫn trên **chưa được thử trên điện thoại thật**. Nếu không thấy file, tìm dòng `[ARLT] Nhật ký kiểm tra marker:` trong log để biết đường dẫn đúng. Nếu không nối được máy tính thì chép số trên màn hình vào bảng ở mục 12.4.
+
+---
+
+*Cập nhật lần cuối: M2 phần A (25/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

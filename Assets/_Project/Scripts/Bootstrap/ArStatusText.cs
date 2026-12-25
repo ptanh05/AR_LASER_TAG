@@ -1,4 +1,5 @@
 using ARLaserTag.Core;
+using UnityEngine;
 
 namespace ARLaserTag.Bootstrap
 {
@@ -87,6 +88,20 @@ namespace ARLaserTag.Bootstrap
                 default:
                     return "Đã mất theo dõi chuyển động";
             }
+        }
+
+        /// <summary>
+        /// Dòng số liệu kỹ thuật. Các tọa độ cách nhau bằng dấu chấm phẩy vì dấu phẩy đã dùng
+        /// cho phần thập phân.
+        /// </summary>
+        public static string Diagnostics(Vector3 position, float framesPerSecond, string graphicsApi)
+        {
+            var fmt = UiNumberFormat.Vietnamese;
+            return "Vị trí: (" + position.x.ToString("0.00", fmt)
+                + "; " + position.y.ToString("0.00", fmt)
+                + "; " + position.z.ToString("0.00", fmt)
+                + ") m   Khung hình/giây: " + framesPerSecond.ToString("0", fmt)
+                + "   Đồ họa: " + graphicsApi;
         }
     }
 }

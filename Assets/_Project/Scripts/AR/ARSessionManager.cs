@@ -19,8 +19,9 @@ namespace ARLaserTag.AR
         private readonly ArSessionFlow _flow = new ArSessionFlow();
         private ICameraPermission _permission;
 
-        // Cờ dừng coroutine khi component bị vô hiệu hoá hoặc bị huỷ
-        private bool _active;
+        // Số thứ tự của lần chạy hiện tại. Tắt component hoặc chạy lại sẽ tăng số này,
+        // nên lần chạy cũ tự nhận ra mình đã hết hiệu lực và dừng.
+        private int _runId;
 
         // ── IArSessionService ───────────────────────────────────────────────
 
@@ -30,19 +31,19 @@ namespace ARLaserTag.AR
 
         public void Begin()
         {
-            if (!_flow.TryBegin()) return;
-            _active = true;
-            StartCoroutine(RunFlow());
+            // Kiểm tra pha trước khi tăng số: Begin() gọi thừa không được làm dừng lần chạy hiện tại.
+            if (!isActiveAndEnabled || _flow.Phase != ArSessionPhase.NotStarted) return;
+            int run = ++_runId;
+            if (_flow.TryBegin()) StartRun(run);
         }
 
         public void Retry()
         {
-            if (_flow.Phase != ArSessionPhase.Failed) return;
+            if (!isActiveAndEnabled || _flow.Phase != ArSessionPhase.Failed) return;
             // Vô hiệu hoá ARSession trước khi thử lại để đặt lại trạng thái tĩnh
             if (_session != null) _session.enabled = false;
-            _active = true;
-            _flow.TryRetry();
-            StartCoroutine(RunFlow());
+            int run = ++_runId;
+            if (_flow.TryRetry()) StartRun(run);
         }
 
         // ── Inject cho kiểm thử ────────────────────────────────────────────
@@ -67,14 +68,17 @@ namespace ARLaserTag.AR
 
         private void OnDisable()
         {
-            _active = false;
+            _runId++;
             StopAllCoroutines();
             Screen.sleepTimeout = SleepTimeout.SystemSetting;
+            if (_session != null) _session.enabled = false;
+            // Trả flow về NotStarted để Begin() có thể gọi lại sau khi bật lại component.
+            _flow.Stop();
         }
 
         private void OnDestroy()
         {
-            _active = false;
+            _runId++;
             _flow.PhaseChanged -= OnFlowPhaseChanged;
         }
 
@@ -115,29 +119,46 @@ namespace ARLaserTag.AR
             }
         }
 
-        private IEnumerator RunFlow()
+        private void StartRun(int run)
+        {
+            // Nơi nghe PhaseChanged có thể đã tắt component hoặc chạy lại ngay trong sự kiện.
+            if (run == _runId) StartCoroutine(RunFlow(run));
+        }
+
+        private IEnumerator RunFlow(int run)
         {
             // Bước 1: kiểm tra thiết bị có hỗ trợ AR không
-            yield return ARSession.CheckAvailability();
-            if (!_active) yield break;
+            var check = DetachedRoutine.Start(ARSession.CheckAvailability());
+            // Luôn chờ ít nhất một khung hình để Begin() không chạy dồn nhiều pha trong cùng một lời gọi.
+            do yield return null; while (!check.IsDone);
+            if (run != _runId) yield break;
+
+            if (check.Error != null)
+            {
+                _flow.ReportFailure(ArFailureReason.Unknown);
+                yield break;
+            }
 
             var arState = ARSession.state;
             bool supported = arState != ARSessionState.Unsupported &&
                              arState != ARSessionState.None;
-            bool needsInstall = arState == ARSessionState.NeedsInstall;
+            // Installing: lần chạy trước bị tắt giữa chừng nhưng việc cài đặt vẫn đang tiếp tục.
+            bool needsInstall = arState == ARSessionState.NeedsInstall ||
+                                arState == ARSessionState.Installing;
 
             _flow.ReportSupport(supported, needsInstall);
-            if (_flow.Phase == ArSessionPhase.Failed || !_active) yield break;
+            if (_flow.Phase == ArSessionPhase.Failed || run != _runId) yield break;
 
             // Bước 2: cài dịch vụ AR nếu cần
             if (needsInstall)
             {
-                yield return ARSession.Install();
-                if (!_active) yield break;
+                var install = DetachedRoutine.Start(ARSession.Install());
+                while (!install.IsDone) yield return null;
+                if (run != _runId) yield break;
 
-                bool installed = ARSession.state == ARSessionState.Ready;
+                bool installed = install.Error == null && ARSession.state == ARSessionState.Ready;
                 _flow.ReportInstallResult(installed);
-                if (_flow.Phase == ArSessionPhase.Failed || !_active) yield break;
+                if (_flow.Phase == ArSessionPhase.Failed || run != _runId) yield break;
             }
 
             // Bước 3: xin quyền camera
@@ -152,14 +173,14 @@ namespace ARLaserTag.AR
 
             while (!permDone)
             {
-                if (!_active) yield break;
+                if (run != _runId) yield break;
                 yield return null;
             }
 
-            if (!_active) yield break;
+            if (run != _runId) yield break;
 
             _flow.ReportPermission(permResult);
-            if (_flow.Phase == ArSessionPhase.Failed || !_active) yield break;
+            if (_flow.Phase == ArSessionPhase.Failed || run != _runId) yield break;
 
             // Bước 4: bật ARSession, chờ cho đến khi chạy hoặc hết timeout
             if (_session != null) _session.enabled = true;
@@ -167,7 +188,7 @@ namespace ARLaserTag.AR
             float elapsed = 0f;
             while (_flow.Phase == ArSessionPhase.Starting)
             {
-                if (!_active) yield break;
+                if (run != _runId) yield break;
 
                 var state = ARSession.state;
                 if (state == ARSessionState.SessionInitializing ||

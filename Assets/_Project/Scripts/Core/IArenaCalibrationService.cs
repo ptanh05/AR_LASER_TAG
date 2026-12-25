@@ -1,0 +1,56 @@
+using System;
+
+namespace ARLaserTag.Core
+{
+    /// <summary>Đặt gốc sân bằng marker A và đo sai số thật bằng marker B.</summary>
+    public interface IArenaCalibrationService
+    {
+        CalibrationPhase Phase { get; }
+        CalibrationFailureReason FailureReason { get; }
+
+        /// <summary>Vì sao marker đang tìm chưa lấy mẫu được. Có nghĩa khi đang tìm hoặc lấy mẫu (A hoặc B).</summary>
+        MarkerViewIssue ViewIssue { get; }
+
+        /// <summary>Số mẫu đã lấy trong lần quét đang chạy (A hoặc B).</summary>
+        int SampleCount { get; }
+        int TargetSampleCount { get; }
+
+        /// <summary>Độ dao động mẫu của lần căn chỉnh gần nhất; null nếu chưa căn chỉnh xong lần nào.</summary>
+        CalibrationQuality? Quality { get; }
+
+        MarkerCheckPhase CheckPhase { get; }
+
+        /// <summary>Lý do lần kiểm tra marker B gần nhất hỏng; None nếu chưa kiểm tra, đang chạy hoặc đã đo được.</summary>
+        CalibrationFailureReason CheckFailureReason { get; }
+
+        /// <summary>Kết quả đo marker B gần nhất của gốc sân hiện tại; null nếu chưa đo.</summary>
+        MarkerCheckResult? LastCheck { get; }
+
+        /// <summary>
+        /// Vừa phục hồi sau khi mất theo dõi và chưa kiểm tra lại, nên gốc sân có thể đã lệch.
+        /// </summary>
+        bool VerificationSuggested { get; }
+
+        /// <summary>Gọi sau khi <see cref="Phase"/> và <see cref="FailureReason"/> đã được cập nhật.</summary>
+        event Action<CalibrationPhase> PhaseChanged;
+
+        /// <summary>Gọi khi bất kỳ thuộc tính nào ở trên thay đổi; dùng để làm mới giao diện.</summary>
+        event Action Changed;
+
+        /// <summary>Gọi mỗi khi đo xong marker B, sau khi <see cref="LastCheck"/> được cập nhật.</summary>
+        event Action<MarkerCheckResult> MarkerChecked;
+
+        /// <summary>
+        /// Bắt đầu hoặc làm lại việc căn chỉnh; gốc sân cũ bị bỏ. Trả về false và không làm gì
+        /// khi đang tìm marker, đang lấy mẫu hoặc đang mất theo dõi.
+        /// </summary>
+        bool StartCalibration();
+
+        /// <summary>
+        /// Bắt đầu đo marker B. Trả về false và không làm gì nếu chưa căn chỉnh xong
+        /// hoặc đang có một lần đo khác.
+        /// </summary>
+        /// <param name="tapeDistanceMeters">Khoảng cách A–B đo bằng thước, phải lớn hơn 0.</param>
+        bool StartMarkerCheck(float tapeDistanceMeters);
+    }
+}

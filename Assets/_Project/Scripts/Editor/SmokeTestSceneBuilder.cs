@@ -17,6 +17,7 @@ using UnityEngine.InputSystem.XR;
 using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
 using Object = UnityEngine.Object;
 
 namespace ARLaserTag.Editor
@@ -27,11 +28,12 @@ namespace ARLaserTag.Editor
     /// </summary>
     public static class SmokeTestSceneBuilder
     {
-        const string k_ScenePath    = "Assets/_Project/Scenes/ARSmokeTest.unity";
-        const string k_SettingsPath = "Assets/_Project/ScriptableObjects/ArTrackingSettings.asset";
-        const string k_FontDir      = "Assets/_Project/Art/Fonts";
-        const string k_FontPath     = "Assets/_Project/Art/Fonts/ARLaserTag_Vi.asset";
-        const string k_SourceFont   = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
+        const string k_ScenePath         = "Assets/_Project/Scenes/ARSmokeTest.unity";
+        const string k_SettingsPath      = "Assets/_Project/ScriptableObjects/ArTrackingSettings.asset";
+        const string k_CalibSettingsPath = "Assets/_Project/ScriptableObjects/CalibrationSettings.asset";
+        const string k_FontDir           = "Assets/_Project/Art/Fonts";
+        const string k_FontPath          = "Assets/_Project/Art/Fonts/ARLaserTag_Vi.asset";
+        const string k_SourceFont        = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
 
         // Màu sắc giao diện
         static readonly Color k_DarkPanelColor  = new Color(0.05f, 0.05f, 0.05f, 0.88f);
@@ -208,6 +210,34 @@ namespace ARLaserTag.Editor
             xrOrigin.CameraFloorOffsetObject = camOffsetGo;
             xrOrigin.Camera = cam;
 
+            // ---- 2b. AR Manager trên XR Origin ----
+
+            // ARPlaneManager: chỉ phát hiện mặt phẳng ngang, không có prefab
+            var arPlaneManager = xrOriginGo.AddComponent<ARPlaneManager>();
+            {
+                var so = new SerializedObject(arPlaneManager);
+                var modeProp = so.FindProperty("m_DetectionMode");
+                if (modeProp == null)
+                    throw new ArgumentException(
+                        "Không tìm thấy property 'm_DetectionMode' trên ARPlaneManager. " +
+                        "Hãy kiểm tra phiên bản AR Foundation.");
+                modeProp.intValue = (int)PlaneDetectionMode.Horizontal;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // ARTrackedImageManager: thư viện marker, bị tắt trong scene (ARMarkerTracker bật khi cần)
+            var markerLibrary = ArenaMarkerLibraryBuilder.GetOrCreate();
+            var arTrackedImageManager = xrOriginGo.AddComponent<ARTrackedImageManager>();
+            {
+                var so = new SerializedObject(arTrackedImageManager);
+                SetObjectProp(so, "m_SerializedLibrary", markerLibrary);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            arTrackedImageManager.enabled = false;
+
+            // ARAnchorManager: không có prefab, để default
+            xrOriginGo.AddComponent<ARAnchorManager>();
+
             // ---- 3. Ánh sáng định hướng ----
             var lightGo = new GameObject("Directional Light");
             var light   = lightGo.AddComponent<Light>();
@@ -243,31 +273,54 @@ namespace ARLaserTag.Editor
             // ---- 6. Font asset ----
             var fontAsset = GetOrCreateFontAsset();
 
-            // ---- 7. Safety Warning Panel ----
-            var safetyPanelGo = BuildSafetyWarningPanel(safeAreaGo.transform, fontAsset);
-            var safetyPanel   = safetyPanelGo.AddComponent<SafetyWarningPanel>();
-            WireSafetyWarningPanel(safetyPanel, safetyPanelGo);
+            // Thứ tự con trong SafeArea: SessionStatus → CalibrationPanel → SafetyWarning (vẽ trên cùng)
 
-            // ---- 8. Session Status Panel ----
+            // ---- 7. Session Status Panel ----
             var statusPanelGo = BuildSessionStatusPanel(safeAreaGo.transform, fontAsset);
             var statusPanel   = statusPanelGo.AddComponent<SessionStatusPanel>();
             WireSessionStatusPanel(statusPanel, statusPanelGo);
 
-            // ---- 9. ScriptableObject cài đặt tracking ----
+            // ---- 8. Calibration Panel ----
+            var (calibPanelGo, calibContent,
+                 calibInstructionText, calibResultText,
+                 calibStartBtn, calibStartBtnLabel, calibCheckBtn,
+                 calibTapeRow, calibTapeMinusBtn, calibTapeText, calibTapePlusBtn)
+                 = BuildCalibrationPanel(safeAreaGo.transform, fontAsset);
+            var calibPanel = calibPanelGo.AddComponent<CalibrationPanel>();
+            {
+                var so = new SerializedObject(calibPanel);
+                SetObjectProp(so, "_content",         calibContent);
+                SetObjectProp(so, "_instructionText", calibInstructionText);
+                SetObjectProp(so, "_resultText",      calibResultText);
+                SetObjectProp(so, "_startButton",     calibStartBtn);
+                SetObjectProp(so, "_startButtonLabel", calibStartBtnLabel);
+                SetObjectProp(so, "_checkButton",     calibCheckBtn);
+                SetObjectProp(so, "_tapeRow",         calibTapeRow);
+                SetObjectProp(so, "_tapeMinusButton", calibTapeMinusBtn);
+                SetObjectProp(so, "_tapeText",        calibTapeText);
+                SetObjectProp(so, "_tapePlusButton",  calibTapePlusBtn);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // ---- 9. Safety Warning Panel (sibling cuối = vẽ trên calibration panel) ----
+            var safetyPanelGo = BuildSafetyWarningPanel(safeAreaGo.transform, fontAsset);
+            var safetyPanel   = safetyPanelGo.AddComponent<SafetyWarningPanel>();
+            WireSafetyWarningPanel(safetyPanel, safetyPanelGo);
+
+            // ---- 10. ScriptableObject cài đặt tracking ----
             var trackingSettings = GetOrCreateTrackingSettings();
 
-            // ---- 10. AR Session Manager ----
+            // ---- 11. AR Session Manager ----
             var arManagerGo    = new GameObject("AR Session Manager");
             var arSessionMgr   = arManagerGo.AddComponent<ARSessionManager>();
             {
                 var so = new SerializedObject(arSessionMgr);
-                // Tên field phải khớp với khai báo trong ARSessionManager.cs
                 SetObjectProp(so, "_session",  arSession);
                 SetObjectProp(so, "_settings", trackingSettings);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            // ---- 11. AR Tracking Monitor ----
+            // ---- 12. AR Tracking Monitor ----
             var trackingMonitorGo = new GameObject("AR Tracking Monitor");
             var trackingMonitor   = trackingMonitorGo.AddComponent<ARTrackingMonitor>();
             {
@@ -276,7 +329,45 @@ namespace ARLaserTag.Editor
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            // ---- 12. App Bootstrap ----
+            // ---- 13. CalibrationSettings asset ----
+            var calibSettings = GetOrCreateCalibrationSettings();
+
+            // ---- 14. Arena Calibration (ARMarkerTracker, ARAnchorProvider, ArenaCalibrationBehaviour) ----
+            var arenaCalibGo = new GameObject("Arena Calibration");
+            var arMarkerTracker   = arenaCalibGo.AddComponent<ARMarkerTracker>();
+            var arAnchorProvider  = arenaCalibGo.AddComponent<ARAnchorProvider>();
+            var arenaCalibBehav   = arenaCalibGo.AddComponent<ArenaCalibrationBehaviour>();
+            {
+                var so = new SerializedObject(arMarkerTracker);
+                SetObjectProp(so, "_imageManager", arTrackedImageManager);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            {
+                var arAnchorManager = xrOriginGo.GetComponent<ARAnchorManager>();
+                var so = new SerializedObject(arAnchorProvider);
+                SetObjectProp(so, "_anchorManager", arAnchorManager);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            {
+                var so = new SerializedObject(arenaCalibBehav);
+                SetObjectProp(so, "_settings",         calibSettings);
+                SetObjectProp(so, "_markerTracker",    arMarkerTracker);
+                SetObjectProp(so, "_anchorProvider",   arAnchorProvider);
+                SetObjectProp(so, "_trackingMonitor",  trackingMonitor);
+                SetObjectProp(so, "_arCamera",         arCameraGo.transform);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // ---- 15. AR Plane Detector (ArPlaneDetector) ----
+            var arPlaneDetectorGo = new GameObject("AR Plane Detector");
+            var arPlaneDetector   = arPlaneDetectorGo.AddComponent<ArPlaneDetector>();
+            {
+                var so = new SerializedObject(arPlaneDetector);
+                SetObjectProp(so, "_planeManager", arPlaneManager);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // ---- 16. App Bootstrap ----
             var bootstrapGo = new GameObject("App Bootstrap");
             var bootstrap   = bootstrapGo.AddComponent<AppBootstrap>();
             {
@@ -286,6 +377,9 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_arCamera",            arCameraGo.transform);
                 SetObjectProp(so, "_safetyWarningPanel",  safetyPanel);
                 SetObjectProp(so, "_sessionStatusPanel",  statusPanel);
+                SetObjectProp(so, "_calibration",         arenaCalibBehav);
+                SetObjectProp(so, "_planeDetector",       arPlaneDetector);
+                SetObjectProp(so, "_calibrationPanel",    calibPanel);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -458,6 +552,172 @@ namespace ARLaserTag.Editor
         }
 
         // -------------------------------------------------------------------------
+        // Xây dựng Calibration Panel
+        // -------------------------------------------------------------------------
+
+        /// <summary>
+        /// Tạo CalibrationPanel với bố cục thanh dưới màn hình. Trả về tham chiếu tường minh đến
+        /// mọi phần tử cần wire — không dùng GetComponentsInChildren theo chỉ số.
+        /// _content bắt đầu ở trạng thái ẩn; root panel luôn hiển thị.
+        /// </summary>
+        static (
+            GameObject panelRoot,
+            GameObject content,
+            TextMeshProUGUI instructionText,
+            TextMeshProUGUI resultText,
+            Button startButton,
+            TextMeshProUGUI startButtonLabel,
+            Button checkButton,
+            GameObject tapeRow,
+            Button tapeMinusButton,
+            TextMeshProUGUI tapeText,
+            Button tapePlusButton
+        ) BuildCalibrationPanel(Transform parent, TMP_FontAsset font)
+        {
+            // Panel root: trong suốt, luôn active, full-stretch trong SafeArea
+            var panelRoot = new GameObject("CalibrationPanel");
+            panelRoot.transform.SetParent(parent, false);
+            var panelRootRt = panelRoot.AddComponent<RectTransform>();
+            SetFullStretch(panelRootRt);
+
+            // _content: thanh tối ở đáy, kích thước dọc tự động, bắt đầu ẩn
+            var content = new GameObject("Content");
+            content.transform.SetParent(panelRoot.transform, false);
+            var contentRt = content.AddComponent<RectTransform>();
+            contentRt.anchorMin        = new Vector2(0f, 0f);
+            contentRt.anchorMax        = new Vector2(1f, 0f);
+            contentRt.pivot            = new Vector2(0.5f, 0f);
+            contentRt.anchoredPosition = Vector2.zero;
+            contentRt.sizeDelta        = Vector2.zero;
+
+            var contentImg = content.AddComponent<Image>();
+            contentImg.color = k_DarkPanelColor;
+
+            var contentVl = content.AddComponent<VerticalLayoutGroup>();
+            contentVl.childAlignment        = TextAnchor.UpperCenter;
+            contentVl.padding               = new RectOffset(32, 32, 20, 20);
+            contentVl.spacing               = 10f;
+            contentVl.childControlWidth     = true;
+            contentVl.childControlHeight    = true;
+            contentVl.childForceExpandWidth = true;
+            contentVl.childForceExpandHeight = false;
+
+            var contentCsf = content.AddComponent<ContentSizeFitter>();
+            contentCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            contentCsf.verticalFit   = ContentSizeFitter.FitMode.PreferredSize;
+
+            // Dòng hướng dẫn
+            var instructionGo = new GameObject("InstructionText");
+            instructionGo.transform.SetParent(content.transform, false);
+            instructionGo.AddComponent<RectTransform>();
+            var instructionTmp = instructionGo.AddComponent<TextMeshProUGUI>();
+            instructionTmp.font             = font;
+            instructionTmp.fontSize         = 36f;
+            instructionTmp.color            = Color.white;
+            instructionTmp.alignment        = TextAlignmentOptions.Center;
+            instructionTmp.textWrappingMode = TextWrappingModes.Normal;
+            instructionTmp.raycastTarget    = false;
+
+            // Dòng kết quả / dao động
+            var resultGo = new GameObject("ResultText");
+            resultGo.transform.SetParent(content.transform, false);
+            resultGo.AddComponent<RectTransform>();
+            var resultTmp = resultGo.AddComponent<TextMeshProUGUI>();
+            resultTmp.font             = font;
+            resultTmp.fontSize         = 28f;
+            resultTmp.color            = new Color(0.8f, 0.8f, 0.8f);
+            resultTmp.alignment        = TextAlignmentOptions.Center;
+            resultTmp.textWrappingMode = TextWrappingModes.Normal;
+            resultTmp.raycastTarget    = false;
+
+            // Hàng nút: Bắt đầu | Kiểm tra
+            var buttonRowGo = new GameObject("ButtonRow");
+            buttonRowGo.transform.SetParent(content.transform, false);
+            buttonRowGo.AddComponent<RectTransform>();
+            var buttonRowHl = buttonRowGo.AddComponent<HorizontalLayoutGroup>();
+            buttonRowHl.childAlignment        = TextAnchor.MiddleCenter;
+            buttonRowHl.spacing               = 20f;
+            buttonRowHl.childControlWidth     = true;
+            buttonRowHl.childControlHeight    = true;
+            buttonRowHl.childForceExpandWidth = true;
+            buttonRowHl.childForceExpandHeight = true;
+            // Chiều cao lấy từ các nút, nên hàng tự thu lại khi cả hai nút ẩn và không che hình camera.
+
+            var startBtnGo  = BuildButton(buttonRowGo.transform, font,
+                label: "Bắt đầu căn chỉnh",
+                bgColor: k_AccentColor,
+                textColor: k_ButtonTextColor,
+                name: "StartButton");
+            var checkBtnGo  = BuildButton(buttonRowGo.transform, font,
+                label: "Kiểm tra bằng marker B",
+                bgColor: new Color(0.2f, 0.6f, 1f),
+                textColor: k_ButtonTextColor,
+                name: "CheckButton");
+
+            var startBtn      = startBtnGo.GetComponent<Button>();
+            var checkBtn      = checkBtnGo.GetComponent<Button>();
+            var startBtnLabel = startBtnGo.GetComponentInChildren<TextMeshProUGUI>();
+
+            // Hàng thước: – | khoảng cách | +
+            var tapeRowGo = new GameObject("TapeRow");
+            tapeRowGo.transform.SetParent(content.transform, false);
+            tapeRowGo.AddComponent<RectTransform>();
+            var tapeRowHl = tapeRowGo.AddComponent<HorizontalLayoutGroup>();
+            tapeRowHl.childAlignment         = TextAnchor.MiddleCenter;
+            tapeRowHl.spacing                = 16f;
+            tapeRowHl.childControlWidth      = true;
+            tapeRowHl.childControlHeight     = true;
+            tapeRowHl.childForceExpandWidth  = false;
+            tapeRowHl.childForceExpandHeight = true;
+            var tapeRowLe = tapeRowGo.AddComponent<LayoutElement>();
+            tapeRowLe.minHeight       = k_MinTouchTargetH;
+            tapeRowLe.preferredHeight = k_MinTouchTargetH;
+
+            var tapeMinusBtnGo = BuildButton(tapeRowGo.transform, font,
+                label: "–", bgColor: k_AccentColor, textColor: k_ButtonTextColor,
+                name: "TapeMinusButton");
+            var tapeMinusLe = tapeMinusBtnGo.GetComponent<LayoutElement>();
+            tapeMinusLe.minWidth       = k_MinTouchTargetH;
+            tapeMinusLe.preferredWidth = k_MinTouchTargetH;
+            tapeMinusLe.flexibleWidth  = 0f;
+
+            var tapeTxtGo = new GameObject("TapeText");
+            tapeTxtGo.transform.SetParent(tapeRowGo.transform, false);
+            tapeTxtGo.AddComponent<RectTransform>();
+            var tapeTxtLe = tapeTxtGo.AddComponent<LayoutElement>();
+            tapeTxtLe.minWidth       = 100f;
+            tapeTxtLe.preferredWidth = 240f;
+            tapeTxtLe.flexibleWidth  = 1f;
+            var tapeTmp = tapeTxtGo.AddComponent<TextMeshProUGUI>();
+            tapeTmp.font          = font;
+            tapeTmp.text          = "Thước đo từ A đến B: 5,00 m";
+            tapeTmp.fontSize      = 36f;
+            tapeTmp.color         = Color.white;
+            tapeTmp.alignment     = TextAlignmentOptions.Center;
+            tapeTmp.fontStyle     = FontStyles.Bold;
+            tapeTmp.raycastTarget = false;
+
+            var tapePlusBtnGo = BuildButton(tapeRowGo.transform, font,
+                label: "+", bgColor: k_AccentColor, textColor: k_ButtonTextColor,
+                name: "TapePlusButton");
+            var tapePlusLe = tapePlusBtnGo.GetComponent<LayoutElement>();
+            tapePlusLe.minWidth       = k_MinTouchTargetH;
+            tapePlusLe.preferredWidth = k_MinTouchTargetH;
+            tapePlusLe.flexibleWidth  = 0f;
+
+            var tapeMinusBtn = tapeMinusBtnGo.GetComponent<Button>();
+            var tapePlusBtn  = tapePlusBtnGo.GetComponent<Button>();
+
+            // _content ẩn ban đầu; AppBootstrap sẽ gọi Setup() để hiện khi phiên AR chạy
+            content.SetActive(false);
+
+            return (panelRoot, content,
+                    instructionTmp, resultTmp,
+                    startBtn, startBtnLabel, checkBtn,
+                    tapeRowGo, tapeMinusBtn, tapeTmp, tapePlusBtn);
+        }
+
+        // -------------------------------------------------------------------------
         // Tiện ích xây dựng UI
         // -------------------------------------------------------------------------
 
@@ -581,7 +841,7 @@ namespace ARLaserTag.Editor
         }
 
         // -------------------------------------------------------------------------
-        // ScriptableObject cài đặt tracking
+        // ScriptableObject cài đặt
         // -------------------------------------------------------------------------
 
         static ArTrackingSettings GetOrCreateTrackingSettings()
@@ -592,6 +852,19 @@ namespace ARLaserTag.Editor
 
             var settings = ScriptableObject.CreateInstance<ArTrackingSettings>();
             AssetDatabase.CreateAsset(settings, k_SettingsPath);
+            AssetDatabase.SaveAssets();
+            return settings;
+        }
+
+        /// <summary>Tải hoặc tạo CalibrationSettings với giá trị mặc định; không ghi đè giá trị hiện có.</summary>
+        static CalibrationSettings GetOrCreateCalibrationSettings()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<CalibrationSettings>(k_CalibSettingsPath);
+            if (existing != null)
+                return existing;
+
+            var settings = ScriptableObject.CreateInstance<CalibrationSettings>();
+            AssetDatabase.CreateAsset(settings, k_CalibSettingsPath);
             AssetDatabase.SaveAssets();
             return settings;
         }

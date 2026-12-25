@@ -1,0 +1,668 @@
+using System;
+using ARLaserTag.Core;
+using UnityEngine;
+
+namespace ARLaserTag.AR
+{
+    /// <summary>
+    /// Điều phối toàn bộ luồng căn chỉnh sân: tìm marker A, lọc mẫu, tạo anchor,
+    /// và đo sai số thật bằng marker B. Thuần C#, không có MonoBehaviour, có thể kiểm thử độc lập.
+    /// </summary>
+    public sealed class ArenaCalibration : IArenaCalibrationService, IDisposable
+    {
+        private readonly CalibrationSettings _settings;
+        private readonly IMarkerTracker _markers;
+        private readonly IArenaAnchorFactory _anchors;
+        private readonly ITrackingMonitor _tracking;
+        private readonly ArenaCoordinateSystem _arena;
+        private readonly Func<Pose> _cameraWorldPose;
+
+        // Máy trạng thái phụ cho các pha căn chỉnh chính
+        private readonly CalibrationFlow _flow;
+
+        // Bộ lọc mẫu cho căn chỉnh (marker A) và kiểm tra (marker B)
+        private readonly PoseSampleFilter _filter;
+        private readonly PoseSampleFilter _checkFilter;
+
+        // Trạng thái lấy mẫu căn chỉnh
+        private float _sampleTimer;
+        private float _markerLostTimer;
+        private bool _waitingForAnchor;
+
+        // Đếm thế hệ để hủy callback anchor đến muộn
+        private int _anchorGeneration;
+
+        // Trạng thái bị mất theo dõi khi đã căn chỉnh
+        private float _anchorLostTimer;
+
+        // Trạng thái kiểm tra marker B
+        private MarkerCheckPhase _checkPhase = MarkerCheckPhase.Idle;
+        private float _checkSearchTimer;
+        private float _checkSampleTimer;
+        private float _checkMarkerLostTimer;
+        private float _tapeDistance;
+
+        // Thuộc tính hiển thị qua interface (ngoài Phase và FailureReason từ flow)
+        private MarkerViewIssue _viewIssue = MarkerViewIssue.None;
+        private CalibrationQuality? _quality;
+        private MarkerCheckResult? _lastCheck;
+        private CalibrationFailureReason _checkFailureReason;
+        private bool _verificationSuggested;
+        private bool _disposed;
+
+        // Gom sự kiện Changed: chỉ phát một lần sau mỗi lệnh hoặc Tick
+        private int _changeDepth;
+        private bool _changePending;
+
+        // ── Khởi tạo ──────────────────────────────────────────────────────
+
+        public ArenaCalibration(
+            CalibrationSettings settings,
+            IMarkerTracker markers,
+            IArenaAnchorFactory anchors,
+            ITrackingMonitor tracking,
+            ArenaCoordinateSystem arena,
+            Func<Pose> cameraWorldPose)
+        {
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            if (markers == null) throw new ArgumentNullException(nameof(markers));
+            if (anchors == null) throw new ArgumentNullException(nameof(anchors));
+            if (tracking == null) throw new ArgumentNullException(nameof(tracking));
+            if (arena == null) throw new ArgumentNullException(nameof(arena));
+            if (cameraWorldPose == null) throw new ArgumentNullException(nameof(cameraWorldPose));
+
+            _settings = settings;
+            _markers = markers;
+            _anchors = anchors;
+            _tracking = tracking;
+            _arena = arena;
+            _cameraWorldPose = cameraWorldPose;
+
+            _flow = new CalibrationFlow(settings.SearchTimeoutSeconds, settings.RecoveryTimeoutSeconds);
+            _filter = new PoseSampleFilter(
+                settings.TargetSampleCount,
+                settings.MinUsedSampleCount,
+                settings.OutlierDistanceMeters,
+                settings.OutlierYawDegrees,
+                settings.MaxPositionSpreadMeters,
+                settings.MaxYawSpreadDegrees);
+            _checkFilter = new PoseSampleFilter(
+                settings.TargetSampleCount,
+                settings.MinUsedSampleCount,
+                settings.OutlierDistanceMeters,
+                settings.OutlierYawDegrees,
+                settings.MaxPositionSpreadMeters,
+                settings.MaxYawSpreadDegrees);
+        }
+
+        // ── IArenaCalibrationService ───────────────────────────────────────
+
+        public CalibrationPhase Phase => _flow.Phase;
+        public CalibrationFailureReason FailureReason => _flow.FailureReason;
+        public MarkerViewIssue ViewIssue => _viewIssue;
+        public int SampleCount
+        {
+            get
+            {
+                if (_checkPhase == MarkerCheckPhase.Sampling) return _checkFilter.Count;
+                if (_flow.Phase == CalibrationPhase.Sampling) return _filter.Count;
+                return 0;
+            }
+        }
+        public int TargetSampleCount => _settings.TargetSampleCount;
+        public CalibrationQuality? Quality => _quality;
+        public MarkerCheckPhase CheckPhase => _checkPhase;
+        public CalibrationFailureReason CheckFailureReason => _checkFailureReason;
+        public MarkerCheckResult? LastCheck => _lastCheck;
+        public bool VerificationSuggested => _verificationSuggested;
+
+        public event Action<CalibrationPhase> PhaseChanged;
+        public event Action Changed;
+        public event Action<MarkerCheckResult> MarkerChecked;
+
+        // ── Lệnh công khai ─────────────────────────────────────────────────
+
+        /// <inheritdoc/>
+        public bool StartCalibration()
+        {
+            if (_disposed) return false;
+            BeginChange();
+            try
+            {
+                if (!_flow.TryStart()) return false;
+
+                _anchorGeneration++;
+                _waitingForAnchor = false;
+
+                // Hủy kiểm tra đang chạy
+                if (_checkPhase != MarkerCheckPhase.Idle)
+                    SetCheckIdle(CalibrationFailureReason.None);
+
+                // Xóa trạng thái hiển thị cũ
+                _quality = null;
+                _lastCheck = null;
+                _checkFailureReason = CalibrationFailureReason.None;
+                _verificationSuggested = false;
+                _filter.Clear();
+                _sampleTimer = 0f;
+                _markerLostTimer = 0f;
+
+                _arena.Clear();
+                _markers.StartDetection();
+
+                UpdateViewIssue(MarkerViewIssue.None);
+                MarkChanged();
+                RaisePhaseChanged(CalibrationPhase.SearchingMarker);
+                return true;
+            }
+            finally { EndChange(); }
+        }
+
+        /// <inheritdoc/>
+        public bool StartMarkerCheck(float tapeDistanceMeters)
+        {
+            if (_disposed) return false;
+            if (float.IsNaN(tapeDistanceMeters) || tapeDistanceMeters <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(tapeDistanceMeters));
+
+            BeginChange();
+            try
+            {
+                if (_flow.Phase != CalibrationPhase.Calibrated || _checkPhase != MarkerCheckPhase.Idle)
+                    return false;
+
+                _tapeDistance = tapeDistanceMeters;
+                _checkFailureReason = CalibrationFailureReason.None;
+                _checkFilter.Clear();
+                _checkSampleTimer = 0f;
+                _checkSearchTimer = 0f;
+                _checkMarkerLostTimer = 0f;
+                _checkPhase = MarkerCheckPhase.SearchingMarker;
+
+                MarkChanged();
+                return true;
+            }
+            finally { EndChange(); }
+        }
+
+        /// <summary>
+        /// Đặt lại về NotStarted: xóa gốc sân, hủy kiểm tra, bỏ anchor đang chờ.
+        /// Phát sự kiện nếu trạng thái thay đổi.
+        /// </summary>
+        public void Reset()
+        {
+            if (_disposed) return;
+
+            bool wasNotStarted = _flow.Phase == CalibrationPhase.NotStarted;
+            bool hadVisibleState = _quality.HasValue
+                || _lastCheck.HasValue
+                || _verificationSuggested
+                || _checkPhase != MarkerCheckPhase.Idle
+                || _checkFailureReason != CalibrationFailureReason.None
+                || _viewIssue != MarkerViewIssue.None;
+
+            BeginChange();
+            try
+            {
+                _anchorGeneration++;
+                _waitingForAnchor = false;
+                _quality = null;
+                _lastCheck = null;
+                _verificationSuggested = false;
+                _checkPhase = MarkerCheckPhase.Idle;
+                _checkFailureReason = CalibrationFailureReason.None;
+                _filter.Clear();
+                _checkFilter.Clear();
+                _sampleTimer = 0f;
+                _markerLostTimer = 0f;
+                _checkSearchTimer = 0f;
+                _checkSampleTimer = 0f;
+                _checkMarkerLostTimer = 0f;
+                _anchorLostTimer = 0f;
+                _viewIssue = MarkerViewIssue.None;
+
+                _arena.Clear();
+                _flow.Reset(); // Phát flow.PhaseChanged nếu không ở NotStarted (không ai lắng nghe)
+
+                bool somethingChanged = !wasNotStarted || hadVisibleState;
+                if (somethingChanged) MarkChanged();
+
+                if (!wasNotStarted)
+                    RaisePhaseChanged(CalibrationPhase.NotStarted);
+            }
+            finally { EndChange(); }
+        }
+
+        /// <summary>Như Reset nhưng không phát sự kiện nào.</summary>
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _anchorGeneration++;
+            _waitingForAnchor = false;
+            _checkPhase = MarkerCheckPhase.Idle;
+            _filter.Clear();
+            _checkFilter.Clear();
+            _sampleTimer = 0f;
+            _markerLostTimer = 0f;
+            _checkSearchTimer = 0f;
+            _checkSampleTimer = 0f;
+            _checkMarkerLostTimer = 0f;
+            _anchorLostTimer = 0f;
+            _flow.Reset(); // Không có subscriber nên không phát sự kiện ngoài
+            _arena.Clear();
+        }
+
+        // ── Tick ──────────────────────────────────────────────────────────
+
+        /// <summary>Gọi mỗi frame để cập nhật bộ đếm, lấy mẫu và kiểm tra chuyển pha.</summary>
+        public void Tick(float deltaTime)
+        {
+            if (_disposed) return;
+            BeginChange();
+            try
+            {
+                switch (_flow.Phase)
+                {
+                    case CalibrationPhase.SearchingMarker: TickSearchingMarker(deltaTime); break;
+                    case CalibrationPhase.Sampling:         TickSampling(deltaTime);         break;
+                    case CalibrationPhase.Calibrated:       TickCalibrated(deltaTime);       break;
+                    case CalibrationPhase.Suspended:        TickSuspended(deltaTime);        break;
+                }
+            }
+            finally { EndChange(); }
+        }
+
+        // ── Tick theo pha ─────────────────────────────────────────────────
+
+        private void TickSearchingMarker(float deltaTime)
+        {
+            bool usable = TryGetUsableMarkerPose(_settings.OriginMarkerName, out Pose markerPose, out MarkerViewIssue issue);
+            UpdateViewIssue(issue);
+
+            if (usable)
+            {
+                // Mẫu đầu tiên được lấy ngay trong cùng tick với lần thấy marker
+                _sampleTimer = 0f;
+                _markerLostTimer = 0f;
+                _flow.ReportMarkerSeen(); // SearchingMarker → Sampling (flow.Phase đã được cập nhật)
+                _filter.Add(markerPose.position, ArenaFrame.HorizontalYaw(markerPose.rotation));
+                MarkChanged();
+                RaisePhaseChanged(CalibrationPhase.Sampling);
+            }
+            else
+            {
+                // Tích lũy bộ đếm thời gian tìm kiếm; tự động → Failed khi hết giờ
+                CalibrationPhase before = _flow.Phase;
+                _flow.Tick(deltaTime);
+                if (_flow.Phase == CalibrationPhase.Failed && before == CalibrationPhase.SearchingMarker)
+                {
+                    UpdateViewIssue(MarkerViewIssue.None); // Không còn tìm kiếm nữa
+                    RaisePhaseChanged(CalibrationPhase.Failed);
+                }
+            }
+        }
+
+        private void TickSampling(float deltaTime)
+        {
+            // Đang chờ tạo anchor: bỏ qua mọi cập nhật marker
+            if (_waitingForAnchor)
+            {
+                UpdateViewIssue(MarkerViewIssue.None);
+                return;
+            }
+
+            _flow.Tick(deltaTime); // Thời gian lấy mẫu cũng tính vào thời gian tìm marker
+
+            bool usable = TryGetUsableMarkerPose(_settings.OriginMarkerName, out Pose markerPose, out MarkerViewIssue issue);
+            UpdateViewIssue(issue);
+
+            if (usable)
+            {
+                _markerLostTimer = 0f;
+                _sampleTimer += deltaTime;
+                if (_filter.Count < _settings.TargetSampleCount && _sampleTimer >= _settings.SampleIntervalSeconds)
+                {
+                    _sampleTimer = 0f;
+                    _filter.Add(markerPose.position, ArenaFrame.HorizontalYaw(markerPose.rotation));
+                    MarkChanged();
+                }
+            }
+            else
+            {
+                _markerLostTimer += deltaTime;
+                if (_markerLostTimer >= _settings.MarkerLostConfirmSeconds)
+                {
+                    // Mất marker quá lâu: bỏ mẫu và tìm lại từ đầu
+                    _filter.Clear();
+                    _sampleTimer = 0f;
+                    _markerLostTimer = 0f;
+                    _flow.ReportMarkerLost(); // Sampling → SearchingMarker
+                    MarkChanged();
+                    RaisePhaseChanged(CalibrationPhase.SearchingMarker);
+                    return;
+                }
+            }
+
+            // Kiểm tra đủ mẫu để giải
+            if (_filter.Count >= _settings.TargetSampleCount)
+                TrySolveAndCreateAnchor();
+        }
+
+        private void TickCalibrated(float deltaTime)
+        {
+            // Cập nhật ViewIssue khi không có kiểm tra đang chạy
+            if (_checkPhase == MarkerCheckPhase.Idle)
+                UpdateViewIssue(MarkerViewIssue.None);
+
+            bool qualityGood = _tracking.Status.Quality == TrackingQuality.Good;
+            bool anchorTracking = _arena.IsAnchorTracking;
+
+            // Kiểm tra điều kiện cần chuyển sang Suspended
+            bool shouldSuspend = false;
+            if (!qualityGood)
+            {
+                shouldSuspend = true;
+            }
+            else if (!anchorTracking)
+            {
+                _anchorLostTimer += deltaTime;
+                if (_anchorLostTimer >= _settings.AnchorLostConfirmSeconds)
+                    shouldSuspend = true;
+            }
+            else
+            {
+                _anchorLostTimer = 0f;
+            }
+
+            if (shouldSuspend)
+            {
+                _arena.SetReliable(false);
+                if (_checkPhase != MarkerCheckPhase.Idle)
+                    SetCheckIdle(CalibrationFailureReason.TrackingLost);
+                _anchorLostTimer = 0f;
+                _flow.ReportTrackingLost(); // Calibrated → Suspended
+                UpdateViewIssue(MarkerViewIssue.None);
+                MarkChanged();
+                RaisePhaseChanged(CalibrationPhase.Suspended);
+                return;
+            }
+
+            // Xử lý kiểm tra marker B nếu đang chạy
+            if (_checkPhase != MarkerCheckPhase.Idle)
+                TickCheck(deltaTime);
+        }
+
+        private void TickSuspended(float deltaTime)
+        {
+            UpdateViewIssue(MarkerViewIssue.None); // Không tìm kiếm gì khi đang mất theo dõi
+
+            bool qualityGood = _tracking.Status.Quality == TrackingQuality.Good;
+            bool anchorTracking = _arena.IsAnchorTracking;
+
+            if (qualityGood && anchorTracking)
+            {
+                // Phục hồi thắng hơn hết giờ trong cùng một tick
+                _arena.SetReliable(true);
+                _verificationSuggested = true;
+                _anchorLostTimer = 0f;
+                MarkChanged();
+                _flow.ReportTrackingRecovered(); // Suspended → Calibrated
+                RaisePhaseChanged(CalibrationPhase.Calibrated);
+            }
+            else
+            {
+                // Tích lũy bộ đếm thời gian phục hồi; tự động → NeedsRescan khi hết giờ
+                CalibrationPhase before = _flow.Phase;
+                _flow.Tick(deltaTime);
+                if (_flow.Phase == CalibrationPhase.NeedsRescan && before == CalibrationPhase.Suspended)
+                {
+                    _arena.Clear();
+                    _lastCheck = null;
+                    _verificationSuggested = false;
+                    MarkChanged();
+                    RaisePhaseChanged(CalibrationPhase.NeedsRescan);
+                }
+            }
+        }
+
+        // ── Lấy mẫu và tạo anchor ─────────────────────────────────────────
+
+        private void TrySolveAndCreateAnchor()
+        {
+            if (!_filter.TrySolve(out PoseSampleResult result))
+            {
+                _flow.ReportFailure(CalibrationFailureReason.SamplesTooNoisy);
+                UpdateViewIssue(MarkerViewIssue.None);
+                RaisePhaseChanged(CalibrationPhase.Failed);
+                return;
+            }
+
+            // Tạo anchor; callback có thể đến ngay trong lời gọi này (đồng bộ)
+            var anchorPose = new Pose(result.Position, Quaternion.AngleAxis(result.YawDegrees, Vector3.up));
+            CalibrationQuality capturedQuality = result.Quality;
+            int capturedGen = _anchorGeneration;
+            _waitingForAnchor = true;
+            UpdateViewIssue(MarkerViewIssue.None); // Không còn lấy mẫu trong lúc chờ
+            MarkChanged();
+
+            _anchors.Create(anchorPose, anchor =>
+            {
+                // Hủy nếu đã Reset/Dispose kể từ khi gọi Create
+                if (_disposed || _anchorGeneration != capturedGen)
+                {
+                    anchor?.Remove();
+                    return;
+                }
+
+                BeginChange();
+                try
+                {
+                    _waitingForAnchor = false;
+                    if (anchor == null)
+                    {
+                        _flow.ReportFailure(CalibrationFailureReason.AnchorCreationFailed);
+                        RaisePhaseChanged(CalibrationPhase.Failed);
+                    }
+                    else
+                    {
+                        _arena.SetOrigin(anchor);
+                        _quality = capturedQuality;
+                        _anchorLostTimer = 0f;
+                        _flow.ReportCalibrated(); // Sampling → Calibrated
+                        MarkChanged();
+                        RaisePhaseChanged(CalibrationPhase.Calibrated);
+                    }
+                }
+                finally { EndChange(); }
+            });
+        }
+
+        // ── Kiểm tra marker B ─────────────────────────────────────────────
+
+        private void TickCheck(float deltaTime)
+        {
+            // Tính từ lúc bắt đầu kiểm tra, gồm cả lúc lấy mẫu; chỉ báo hết giờ khi đang tìm
+            _checkSearchTimer += deltaTime;
+
+            bool usable = TryGetUsableMarkerPose(_settings.CheckMarkerName, out Pose markerPose, out MarkerViewIssue issue);
+            UpdateViewIssue(issue);
+
+            if (_checkPhase == MarkerCheckPhase.SearchingMarker)
+            {
+                if (usable)
+                {
+                    // Mẫu đầu tiên lấy ngay khi thấy marker
+                    _checkSampleTimer = 0f;
+                    _checkMarkerLostTimer = 0f;
+                    AddCheckSample(markerPose);
+                    _checkPhase = MarkerCheckPhase.Sampling;
+                    MarkChanged();
+                }
+                else if (_checkSearchTimer >= _settings.SearchTimeoutSeconds)
+                {
+                    SetCheckIdle(CalibrationFailureReason.MarkerNotFound);
+                    return;
+                }
+            }
+            else if (_checkPhase == MarkerCheckPhase.Sampling)
+            {
+                if (usable)
+                {
+                    _checkMarkerLostTimer = 0f;
+                    _checkSampleTimer += deltaTime;
+                    if (_checkFilter.Count < _settings.TargetSampleCount && _checkSampleTimer >= _settings.SampleIntervalSeconds)
+                    {
+                        _checkSampleTimer = 0f;
+                        AddCheckSample(markerPose);
+                        MarkChanged();
+                    }
+                }
+                else
+                {
+                    _checkMarkerLostTimer += deltaTime;
+                    if (_checkMarkerLostTimer >= _settings.MarkerLostConfirmSeconds)
+                    {
+                        // Mất marker: bỏ mẫu và tìm lại từ đầu trong kiểm tra
+                        _checkFilter.Clear();
+                        _checkSampleTimer = 0f;
+                        _checkMarkerLostTimer = 0f;
+                        _checkPhase = MarkerCheckPhase.SearchingMarker;
+                        MarkChanged();
+                        return;
+                    }
+                }
+
+                // Kiểm tra đủ mẫu để giải
+                if (_checkPhase == MarkerCheckPhase.Sampling && _checkFilter.Count >= _settings.TargetSampleCount)
+                    CompleteCheck();
+            }
+        }
+
+        // Chuyển mẫu marker B sang tọa độ sân và thêm vào bộ lọc kiểm tra
+        private void AddCheckSample(Pose markerWorldPose)
+        {
+            ArenaFrame frame = _arena.Frame;
+            Pose arenaPose = frame.WorldToArena(markerWorldPose);
+            float arenaYaw = ArenaFrame.HorizontalYaw(arenaPose.rotation);
+            _checkFilter.Add(arenaPose.position, arenaYaw);
+        }
+
+        private void CompleteCheck()
+        {
+            if (!_checkFilter.TrySolve(out PoseSampleResult result))
+            {
+                SetCheckIdle(CalibrationFailureReason.SamplesTooNoisy);
+                return;
+            }
+
+            _lastCheck = MarkerCheckResult.Compute(
+                result.Position, result.YawDegrees, _tapeDistance, result.Quality);
+            _checkPhase = MarkerCheckPhase.Idle;
+            _checkFailureReason = CalibrationFailureReason.None;
+
+            if (_lastCheck.Value.IsWithin(_settings.MaxCheckErrorMeters))
+                _verificationSuggested = false;
+
+            UpdateViewIssue(MarkerViewIssue.None); // Kiểm tra đã xong
+            MarkChanged();
+
+            var checkResult = _lastCheck.Value;
+            MarkerChecked?.Invoke(checkResult);
+            MarkChanged(); // Đảm bảo Changed phát sau MarkerChecked
+        }
+
+        // Đặt CheckPhase về Idle với lý do lỗi; không phát PhaseChanged (CheckPhase không phải pha chính)
+        private void SetCheckIdle(CalibrationFailureReason reason)
+        {
+            _checkFilter.Clear();
+            _checkPhase = MarkerCheckPhase.Idle;
+            _checkFailureReason = reason;
+            _checkSearchTimer = 0f;
+            _checkSampleTimer = 0f;
+            _checkMarkerLostTimer = 0f;
+            UpdateViewIssue(MarkerViewIssue.None);
+            MarkChanged();
+        }
+
+        // ── Kiểm tra điều kiện nhìn marker ────────────────────────────────
+
+        private bool TryGetUsableMarkerPose(string markerName, out Pose worldPose, out MarkerViewIssue issue)
+        {
+            worldPose = default;
+            issue = MarkerViewIssue.None;
+
+            if (_tracking.Status.Quality != TrackingQuality.Good)
+            {
+                issue = MarkerViewIssue.NotVisible;
+                return false;
+            }
+
+            if (!_markers.TryGetMarkerPose(markerName, out worldPose))
+            {
+                issue = MarkerViewIssue.NotVisible;
+                return false;
+            }
+
+            Vector3 cameraPos = _cameraWorldPose().position;
+            float dist = Vector3.Distance(cameraPos, worldPose.position);
+
+            if (dist > _settings.MaxDistanceMeters)
+            {
+                issue = MarkerViewIssue.TooFar;
+                return false;
+            }
+
+            if (dist < _settings.MinDistanceMeters)
+            {
+                issue = MarkerViewIssue.TooClose;
+                return false;
+            }
+
+            // Góc giữa pháp tuyến marker (pose.up) và hướng từ marker tới camera
+            Vector3 toCamera = (cameraPos - worldPose.position);
+            float lenSq = toCamera.x * toCamera.x + toCamera.y * toCamera.y + toCamera.z * toCamera.z;
+            if (lenSq > 0f) toCamera /= Mathf.Sqrt(lenSq);
+            Vector3 normal = worldPose.up; // rotation * Vector3.up
+            float cosAngle = Vector3.Dot(normal, toCamera);
+            float angleDeg = Mathf.Acos(Mathf.Clamp(cosAngle, -1f, 1f)) * Mathf.Rad2Deg;
+
+            if (angleDeg > _settings.MaxViewAngleDegrees)
+            {
+                issue = MarkerViewIssue.TooOblique;
+                return false;
+            }
+
+            return true;
+        }
+
+        // ── Quản lý sự kiện Changed ────────────────────────────────────────
+
+        private void BeginChange() => _changeDepth++;
+
+        private void EndChange()
+        {
+            _changeDepth--;
+            if (_changeDepth == 0 && _changePending && !_disposed)
+            {
+                _changePending = false;
+                Changed?.Invoke();
+            }
+        }
+
+        private void MarkChanged() => _changePending = true;
+
+        private void RaisePhaseChanged(CalibrationPhase phase)
+        {
+            PhaseChanged?.Invoke(phase);
+            MarkChanged();
+        }
+
+        private void UpdateViewIssue(MarkerViewIssue issue)
+        {
+            if (_viewIssue == issue) return;
+            _viewIssue = issue;
+            MarkChanged();
+        }
+    }
+}

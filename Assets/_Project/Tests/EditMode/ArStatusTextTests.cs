@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using ARLaserTag.Bootstrap;
 using ARLaserTag.Core;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace ARLaserTag.Tests.EditMode
 {
@@ -197,6 +199,30 @@ namespace ARLaserTag.Tests.EditMode
                 string text = ArStatusText.ForTracking(status);
                 Assert.IsTrue(seen.Add(text),
                     $"TrackingStatus {status} có cùng văn bản với trạng thái khác: \"{text}\"");
+            }
+        }
+
+        // ---------------------------------------------------------------------------
+        // Diagnostics – không phụ thuộc ngôn ngữ của máy
+        // ---------------------------------------------------------------------------
+
+        [Test]
+        [TestCase("vi-VN")]
+        [TestCase("en-US")]
+        [TestCase("ar-SA")]
+        public void Diagnostics_SameTextInEveryDeviceLanguage(string culture)
+        {
+            var previous = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo(culture);
+                Assert.AreEqual(
+                    "Vị trí: (0,12; -0,05; 1,67) m   Khung hình/giây: 30   Đồ họa: Vulkan",
+                    ArStatusText.Diagnostics(new Vector3(0.12f, -0.05f, 1.67f), 29.8f, "Vulkan"));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previous;
             }
         }
     }

@@ -5,6 +5,54 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — M2 phần A (chờ đo trên điện thoại thật)
+
+### Thêm mới
+
+#### Căn chỉnh sân bằng marker
+- Luồng căn chỉnh: quét marker A để đặt gốc và hướng sân, quét marker B để đo sai số thật so với thước dây.
+- `ARLaserTag.Core`: trạng thái căn chỉnh, `ArenaFrame` (đổi tọa độ thế giới ↔ sân), `CalibrationQuality`, `MarkerCheckResult` và các interface `IArenaCoordinateSystem`, `IArenaCalibrationService`, `IArPlaneService`.
+- `ARLaserTag.AR`: `CalibrationFlow`, `PoseSampleFilter`, `ArenaCalibration`, `ArenaCalibrationBehaviour`, `ArenaCoordinateSystem`, `ARMarkerTracker`, `ARAnchorProvider`, `ArPlaneDetector`, `CalibrationSettings`.
+- Gốc sân gắn với `ARAnchor` và được đọc lại mỗi khung hình. Mất theo dõi thì tọa độ sân bị đánh dấu không đáng tin cho tới khi phục hồi hoặc quét lại.
+- Giao diện: `CalibrationPanel`, `CalibrationText`. Màn hình ghi riêng độ dao động mẫu và sai số thật.
+- `MeasurementLog`: ghi từng lần đo marker B vào file CSV, chỉ có trong bản phát triển.
+
+#### Marker và công cụ
+- `ArenaMarker_A.png`, `ArenaMarker_B.png`, `ArenaMarkerLibrary.asset` và file in `Documentation/Print/arena-markers-a4.pdf`.
+- `Tools/generate_markers.py`: tạo và kiểm tra marker.
+- Menu **Tạo thư viện marker** và **Tạo phòng thử marker**.
+- Mục 12 của `BUILD_GUIDE.md`: cách in, dán và đo.
+
+### Sửa lỗi
+- Tắt `ARSessionManager` lúc đang kiểm tra hoặc cài dịch vụ AR làm lần chạy sau treo mãi ở bước kiểm tra. Việc kiểm tra và cài đặt nay luôn chạy hết nhờ `DetachedRoutine`.
+- Tắt `ARSessionManager` hoặc `ARTrackingMonitor` giữa chừng không báo ra ngoài và giữ trạng thái cũ (việc chuyển từ M1).
+- Dòng chẩn đoán hiển thị số theo ngôn ngữ của máy, nên dấu thập phân có thể lẫn với dấu ngăn cách tọa độ. Mọi số trên màn hình nay dùng dấu phẩy thập phân nhờ `UiNumberFormat`.
+- Marker chập chờn làm bộ đếm 30 giây chạy lại từ đầu, nên việc quét có thể không bao giờ dừng. Thời gian nay tính từ lúc bấm nút.
+
+### Thay đổi
+- `ARSmokeTest.unity` được tạo lại để thêm phần căn chỉnh.
+- Phần khởi tạo XR Simulation của test tách ra `XrSimulationFixture` để dùng chung.
+
+### Kết quả kiểm thử ngày 25/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Biên dịch | 0 lỗi, 0 cảnh báo C# |
+| Test EditMode | 614/614 đạt |
+| Test PlayMode bằng XR Simulation | 17/17 đạt |
+| Chất lượng marker theo `arcoreimg` | A 100/100, B 100/100 (Google khuyên từ 75) |
+| Build APK phát triển | Thành công, 0 lỗi, 7 cảnh báo (như M1); APK 75,3 MB |
+| Căn chỉnh trang nhớ 16 KB | `check-16kb.py` và `zipalign` đều đạt |
+| Máy ảo Pixel 9, Android 17, OpenGL ES 3 | Đạt: mở được, cảnh báo an toàn, đi tới bước cài dịch vụ ARCore. Không thử được phần căn chỉnh |
+| Điện thoại thật | **Chưa kiểm tra** |
+
+### Vấn đề đã biết
+- Chưa có số đo nào trên điện thoại thật. Các ngưỡng trong `CalibrationSettings.asset` vẫn là ước lượng, sẽ chỉnh sau phần B.
+- XR Simulation luôn báo theo dõi tốt, nên việc mất và phục hồi theo dõi mới được thử bằng bản giả.
+- Marker B phải nằm thẳng trước, sau, trái hoặc phải marker A và cùng chiều với A. Ứng dụng tự chọn hướng gần nhất, nên đặt B ở góc chéo sẽ cho ra sai số lớn.
+
+---
+
 ## [Chưa phát hành] — M1 (chờ kiểm tra trên điện thoại thật)
 
 ### Thêm mới

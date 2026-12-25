@@ -1,7 +1,7 @@
 // Các bài kiểm thử PlayMode chạy trong Editor với XR Simulation.
 // Yêu cầu: scene ARSmokeTest.unity đã tồn tại tại Assets/_Project/Scenes/.
 //
-// XR được khởi tạo thủ công để tránh phụ thuộc vào ProjectSettings.
+// XR được khởi tạo qua XrSimulationFixture dùng chung với ArenaCalibrationTests.
 // Mỗi bài kiểm thử độc lập: tải scene mới và dọn dẹp hoàn toàn sau khi xong.
 
 using System;
@@ -33,16 +33,8 @@ namespace ARLaserTag.Tests.PlayMode
         private const string ScenePath = "Assets/_Project/Scenes/ARSmokeTest.unity";
         private const float TimeoutSeconds = 15f;
 
-        // Trạng thái XR được thiết lập thủ công
-        private XRManagerSettings _xrManager;
-        private SimulationLoader _simulationLoader;
-        private bool _xrInitialized;
-        private bool _usesProjectLoader;
-
-#if UNITY_EDITOR
-        private XRGeneralSettings _savedXRGeneralSettings;
-        private bool _savedInitManagerOnStart;
-#endif
+        // Dùng XrSimulationFixture chung để tránh lặp code khởi tạo XR
+        private readonly XrSimulationFixture _fixture = new XrSimulationFixture();
 
         // ---------------------------------------------------------------------------
         // Thiết lập / dọn dẹp XR
@@ -51,92 +43,13 @@ namespace ARLaserTag.Tests.PlayMode
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            SetupXR();
+            _fixture.SetUp();
         }
 
         [OneTimeTearDown]
         public void OneTimeTearDown()
         {
-            TeardownXR();
-        }
-
-        private void SetupXR()
-        {
-#if UNITY_EDITOR
-            // Lưu trạng thái XRGeneralSettings hiện tại
-            _savedXRGeneralSettings = XRGeneralSettings.Instance;
-            if (_savedXRGeneralSettings != null)
-                _savedInitManagerOnStart = _savedXRGeneralSettings.InitManagerOnStart;
-
-            // Tắt tự khởi tạo để kiểm soát thủ công
-            if (_savedXRGeneralSettings != null)
-                _savedXRGeneralSettings.InitManagerOnStart = false;
-#endif
-
-            // Nếu project đã tự khởi tạo XR Simulation khi vào Play Mode thì dùng luôn,
-            // không tạo loader thứ hai.
-            var current = XRGeneralSettings.Instance;
-            if (current != null && current.Manager != null && current.Manager.activeLoader is SimulationLoader)
-            {
-                _usesProjectLoader = true;
-                return;
-            }
-
-            _xrManager = ScriptableObject.CreateInstance<XRManagerSettings>();
-            _simulationLoader = ScriptableObject.CreateInstance<SimulationLoader>();
-
-#pragma warning disable CS0618 // loaders đã deprecated nhưng là cách duy nhất không dùng AssetDatabase
-            _xrManager.loaders.Add(_simulationLoader);
-#pragma warning restore CS0618
-
-            _xrManager.InitializeLoaderSync();
-            if (_xrManager.activeLoader == null)
-                return; // LoadScene() sẽ báo FAIL rõ ràng
-
-            _xrManager.StartSubsystems();
-            _xrInitialized = true;
-
-#if UNITY_EDITOR
-            // Gắn manager vào XRGeneralSettings để ARSession có thể dùng
-            var generalSettings = ScriptableObject.CreateInstance<XRGeneralSettings>();
-            generalSettings.Manager = _xrManager;
-            generalSettings.InitManagerOnStart = false;
-            XRGeneralSettings.Instance = generalSettings;
-#endif
-        }
-
-        private void TeardownXR()
-        {
-            if (_xrInitialized)
-            {
-                _xrManager.StopSubsystems();
-                _xrManager.DeinitializeLoader();
-                _xrInitialized = false;
-            }
-
-            if (_xrManager != null)
-            {
-                UnityEngine.Object.DestroyImmediate(_xrManager);
-                _xrManager = null;
-            }
-
-            if (_simulationLoader != null)
-            {
-                UnityEngine.Object.DestroyImmediate(_simulationLoader);
-                _simulationLoader = null;
-            }
-
-#if UNITY_EDITOR
-            // Khôi phục XRGeneralSettings
-            if (XRGeneralSettings.Instance != null &&
-                XRGeneralSettings.Instance != _savedXRGeneralSettings)
-            {
-                UnityEngine.Object.DestroyImmediate(XRGeneralSettings.Instance);
-            }
-            XRGeneralSettings.Instance = _savedXRGeneralSettings;
-            if (_savedXRGeneralSettings != null)
-                _savedXRGeneralSettings.InitManagerOnStart = _savedInitManagerOnStart;
-#endif
+            _fixture.TearDown();
         }
 
         // ---------------------------------------------------------------------------
@@ -147,7 +60,7 @@ namespace ARLaserTag.Tests.PlayMode
         public IEnumerator LoadScene()
         {
             // Không khởi tạo được XR thì phải FAIL, không được bỏ qua: bỏ qua sẽ trông như đã đạt.
-            Assert.IsTrue(_usesProjectLoader || _xrInitialized, "XR Simulation không khởi tạo được");
+            Assert.IsTrue(_fixture.XrIsReady, "XR Simulation không khởi tạo được");
 
 #if UNITY_EDITOR
             var loadParams = new LoadSceneParameters(LoadSceneMode.Single);

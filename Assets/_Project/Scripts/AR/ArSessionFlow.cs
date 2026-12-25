@@ -93,6 +93,17 @@ namespace ARLaserTag.AR
             Fail(reason);
         }
 
+        /// <summary>
+        /// Dừng ngay lập tức: bất kỳ pha nào → NotStarted, lý do None.
+        /// Không phát sự kiện nếu đã ở NotStarted.
+        /// </summary>
+        public void Stop()
+        {
+            if (Phase == ArSessionPhase.NotStarted) return;
+            FailureReason = ArFailureReason.None;
+            Transition(ArSessionPhase.NotStarted);
+        }
+
         private void Fail(ArFailureReason reason)
         {
             FailureReason = reason;

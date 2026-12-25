@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f13b16cdb1acd174ea032ac15f0aeaf2, type: 3}
+  m_Name: CalibrationSettings
+  m_EditorClassIdentifier: ARLaserTag.AR::ARLaserTag.AR.CalibrationSettings
+  _originMarkerName: ArenaMarker_A
+  _checkMarkerName: ArenaMarker_B
+  _targetSampleCount: 30
+  _minUsedSampleCount: 15
+  _sampleIntervalSeconds: 0.1
+  _minDistanceMeters: 0.25
+  _maxDistanceMeters: 1.5
+  _maxViewAngleDegrees: 45
+  _outlierDistanceMeters: 0.03
+  _outlierYawDegrees: 5
+  _maxPositionSpreadMeters: 0.02
+  _maxYawSpreadDegrees: 1.5
+  _searchTimeoutSeconds: 30
+  _markerLostConfirmSeconds: 0.5
+  _anchorLostConfirmSeconds: 0.5
+  _recoveryTimeoutSeconds: 20
+  _maxCheckErrorMeters: 0.1
+  _defaultTapeDistanceMeters: 5
+  _minTapeDistanceMeters: 1
+  _maxTapeDistanceMeters: 8
+  _tapeDistanceStepMeters: 0.05
