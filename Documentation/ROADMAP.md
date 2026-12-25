@@ -2,7 +2,7 @@
 
 Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo. Ngày 25/12/2026 Developer đã duyệt trước toàn bộ các milestone, nên không phải chờ duyệt từng bước.
 
-**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 và phần A của M2, M3, M4, M5, M6 đã xong phần code và kiểm thử trên máy tính. Tất cả đang chờ điện thoại thật.
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 và phần A của M2, M3, M4, M5, M6, M7 đã xong phần code và kiểm thử trên máy tính. Tất cả đang chờ điện thoại thật.
 
 ---
 
@@ -176,7 +176,12 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## M7 — Hoàn thiện chế độ Luyện Tập Bắn Súng
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** PHẦN A XONG, CHỜ PHẦN B (kế hoạch: `M7_PLAN.md`)
+
+| Phần | Nội dung | Trạng thái |
+|---|---|---|
+| A | Năm loại mục tiêu, boss, điểm theo loại, kiểm thử trên máy tính, APK | `PLAYMODE TESTED` |
+| B | Độ khó, an toàn khi có đạn bay tới, FPS khi có boss trên điện thoại thật | CHƯA BẮT ĐẦU |
 
 **Mục tiêu:** Chơi trọn vẹn chế độ đơn người từ mở ứng dụng đến kết quả.
 

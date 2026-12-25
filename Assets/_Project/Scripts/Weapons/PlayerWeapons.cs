@@ -40,10 +40,14 @@ namespace ARLaserTag.Weapons
         /// <summary>Âm lượng tiếng súng, từ 0 tới 1.</summary>
         public float SoundVolume { set => _audio.MasterVolume = value; }
 
+        /// <summary>Hiệu ứng và âm thanh dùng chung trong sân, để boss không cần bộ riêng.</summary>
+        public ShotEffects Effects => _effects;
+        public WeaponAudio Audio => _audio;
+
         /// <summary>Vừa bắn ra một phát.</summary>
         public event Action ShotFired;
 
-        /// <summary>Một phát bắn vừa làm ít nhất một mục tiêu mất máu.</summary>
+        /// <summary>Một phát bắn vừa trúng ít nhất một mục tiêu, kể cả khi bị khiên chặn.</summary>
         public event Action<HitSummary> TargetHit;
 
         public void Setup(IArenaCoordinateSystem arena, Camera playerCamera)
@@ -96,7 +100,8 @@ namespace ARLaserTag.Weapons
             if (shots > 0 || _projectiles.Active.Count > 0)
             {
                 Physics.SyncTransforms();
-                _projectiles.Step(Time.deltaTime, _settings.HitMask, arena);
+                // Đạn đang bay đứng yên khi đếm ngược lại, để phát trúng lúc đó không bị mất điểm.
+                if (!Locked) _projectiles.Step(Time.deltaTime, _settings.HitMask, arena);
                 for (int i = 0; i < shots; i++) Fire(weapon.Definition, arena);
                 ShowProjectiles(arena);
             }
@@ -157,7 +162,7 @@ namespace ARLaserTag.Weapons
 
         private void Report(in HitSummary summary, Vector3 point, WeaponDefinition weapon)
         {
-            if (summary.Hits == 0) return;
+            if (summary.Hits == 0 && summary.Blocked == 0) return;
             if (summary.Kills > 0)
             {
                 _effects.PlayBreak(point, weapon.EffectColor);
@@ -165,7 +170,7 @@ namespace ARLaserTag.Weapons
             }
             else
             {
-                _audio.Play(_audio.Sounds.TargetHit);
+                _audio.Play(summary.Hits > 0 ? _audio.Sounds.TargetHit : _audio.Sounds.ShieldHit);
             }
             TargetHit?.Invoke(summary);
         }
@@ -178,7 +183,7 @@ namespace ARLaserTag.Weapons
                 ProjectileSystem.Projectile p = _projectiles.Active[i];
                 float offsetRatio = Mathf.Clamp01(1f - p.Travelled / _settings.MuzzleConvergeMeters);
                 float previous = p.Travelled - p.Weapon.ProjectileSpeed * Time.deltaTime;
-                bool leaveTrail = Mathf.Floor(p.Travelled / _settings.TrailStepMeters)
+                bool leaveTrail = !Locked && Mathf.Floor(p.Travelled / _settings.TrailStepMeters)
                     > Mathf.Floor(previous / _settings.TrailStepMeters);
                 _effects.SetProjectile(i, arena.ArenaToWorld(p.Position + p.MuzzleOffset * offsetRatio),
                     p.Weapon.ProjectileRadiusMeters, p.Weapon.EffectColor, leaveTrail);

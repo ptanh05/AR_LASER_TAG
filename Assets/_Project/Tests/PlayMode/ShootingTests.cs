@@ -132,7 +132,7 @@ namespace ARLaserTag.Tests.PlayMode
             yield return ShootOnce();
             yield return null;
             Assert.Less(Weapon.Ammo, Weapon.Definition.MagazineSize);
-            foreach (PracticeTarget t in _view.Targets) Assert.AreEqual(100f, t.CurrentHealth);
+            foreach (PracticeTarget t in _view.Targets) Assert.AreEqual(t.Settings.MaxHealth, t.CurrentHealth);
         }
 
         [UnityTest]

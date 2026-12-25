@@ -14,7 +14,7 @@ namespace ARLaserTag.Weapons
         public float Volume => _volume;
     }
 
-    /// <summary>Các âm thanh dùng chung cho mọi súng.</summary>
+    /// <summary>Các âm thanh dùng chung cho mọi súng và cho boss.</summary>
     [CreateAssetMenu(menuName = "AR Laser Tag/Âm thanh súng", fileName = "WeaponSounds")]
     public sealed class WeaponSounds : ScriptableObject
     {
@@ -27,6 +27,15 @@ namespace ARLaserTag.Weapons
         [SerializeField] private Sound _targetHit;
         [SerializeField] private Sound _targetBreak;
 
+        [Header("Boss")]
+        [SerializeField] private Sound _shieldHit;
+        [SerializeField] private Sound _bossAlarm;
+        [SerializeField] private Sound _bossShield;
+        [SerializeField] private Sound _bossShot;
+        [SerializeField] private Sound _bossBreak;
+        [Tooltip("Cầu năng lượng vừa chạm tới người chơi.")]
+        [SerializeField] private Sound _playerHit;
+
         [Tooltip("Cao độ mỗi lần phát lệch ngẫu nhiên trong khoảng này, để bắn liên tục không nghe như máy.")]
         [SerializeField, Range(0f, 0.2f)] private float _pitchJitter = 0.04f;
 
@@ -36,6 +45,12 @@ namespace ARLaserTag.Weapons
         public Sound Impact => _impact;
         public Sound TargetHit => _targetHit;
         public Sound TargetBreak => _targetBreak;
+        public Sound ShieldHit => _shieldHit;
+        public Sound BossAlarm => _bossAlarm;
+        public Sound BossShield => _bossShield;
+        public Sound BossShot => _bossShot;
+        public Sound BossBreak => _bossBreak;
+        public Sound PlayerHit => _playerHit;
         public float PitchJitter => _pitchJitter;
     }
 }

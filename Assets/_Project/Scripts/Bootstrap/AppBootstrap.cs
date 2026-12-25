@@ -32,6 +32,8 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] ArenaView _arenaView;
         [SerializeField] ArenaBoundaryMonitor _boundaryMonitor;
         [SerializeField] ArenaSetupPanel _arenaSetupPanel;
+        [SerializeField] BossEncounter _boss;
+        [SerializeField] BossPresenter _bossPresenter;
         [SerializeField] PlayerWeapons _weapons;
         [SerializeField] ShootingHud _shootingHud;
 
@@ -78,7 +80,7 @@ namespace ARLaserTag.Bootstrap
             foreach (LocalizedLabel label in _canvas.GetComponentsInChildren<LocalizedLabel>(true))
                 label.Apply(_context.Texts);
 
-            _match = new MatchController(_weapons, _arenaView, _matchSettings);
+            _match = new MatchController(_weapons, _arenaView, _boss, _matchSettings);
             _match.CountdownChanged += OnCountdownChanged;
             _match.Finished += OnMatchFinished;
             _weapons.TargetHit += OnTargetHit;
@@ -177,6 +179,8 @@ namespace ARLaserTag.Bootstrap
 
             _weapons.Setup(_calibration.Arena, _arCamera);
             _shootingHud.Setup(_weapons, _calibration.Calibration);
+            _boss.Setup(_arCamera.transform);
+            _bossPresenter.Setup(_haptics, _arCamera);
 
             _calibrationPanel.ContinueRequested += () => Show(AppScreen.ArenaSetup);
             _arenaSetupPanel.MarkerRequested += () => Show(AppScreen.Calibration);
@@ -274,6 +278,7 @@ namespace ARLaserTag.Bootstrap
         void BeginMatch()
         {
             _match.Begin(_mode, _context.LoadoutFor(_mode));
+            _shootingHud.ClearMessages();
             ShowMatch();
         }
 

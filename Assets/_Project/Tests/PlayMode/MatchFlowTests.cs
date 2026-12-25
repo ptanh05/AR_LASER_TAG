@@ -14,72 +14,12 @@ using UnityEngine.TestTools;
 
 namespace ARLaserTag.Tests.PlayMode
 {
-    /// <summary>Một ván tính giờ từ đầu tới bảng kết quả, cùng tạm dừng, chơi lại và bỏ ván.</summary>
+    /// <summary>Một ván tính giờ có boss từ đầu tới bảng kết quả, cùng tạm dừng, chơi lại và bỏ ván.</summary>
     [TestFixture]
-    public class MatchFlowTests : ArenaPlayTestBase
+    public class MatchFlowTests : MatchPlayTestBase
     {
-        private const int k_CenterTarget = 2;
-        private const float k_CountdownTimeout = 6f;
-        private const float k_MatchTimeout = 30f;
-
-        private ShootingHud _hud;
-        private PlayerWeapons _weapons;
-        private PracticeTarget _target;
-
-        private PlayerDataService Saved() => new PlayerDataService(new SaveStore(SaveFolder));
-
-        private string HudText(string name) => _hud.GetComponentsInChildren<TMP_Text>(true).Single(t => t.name == name).text;
-
-        private bool CountdownShown() => IsShown(_hud.GetComponentsInChildren<TMP_Text>(true).Single(t => t.name == "CountdownText"));
-
-        private static bool ResultShows(string text) =>
-            MenuDriver.Menu.Current.GetComponentsInChildren<TMP_Text>(false).Any(t => t.text == text);
-
-        private static void PressBack() => FindInScene<AppBootstrap>().SendMessage("HandleBack");
-
-        private IEnumerator StartMatch()
-        {
-            yield return CalibrateAndOpenSetup("timed_60");
-            _hud = FindInScene<ShootingHud>();
-            _weapons = FindInScene<PlayerWeapons>();
-            _target = _view.Targets[k_CenterTarget];
-            Vector3 toOrigin = ArenaToWorld(Vector3.zero) - _target.BoardPosition;
-            toOrigin.y = 0f;
-            Vector3 eye = _target.BoardPosition + toOrigin.normalized * 2f;
-            yield return SetCameraWorldPose(eye, Quaternion.LookRotation(_target.BoardPosition - eye));
-            Click(_setupPanel, "Xác nhận sân");
-            yield return null;
-            Click(_setupPanel, "Bắt đầu tập bắn");
-            yield return null;
-        }
-
-        private IEnumerator WaitForCountdown()
-        {
-            Assert.IsTrue(CountdownShown(), "[ARLT] Phải đếm ngược trước khi được bắn.");
-            Assert.IsFalse(_weapons.CanShoot);
-            yield return WaitUntilOrFail(() => _weapons.CanShoot, k_CountdownTimeout, "Đếm ngược phải kết thúc");
-            yield return null;
-            Assert.IsFalse(CountdownShown());
-        }
-
-        private IEnumerator KillTarget()
-        {
-            Finger.Press(_hud, "FireButton");
-            yield return WaitUntilOrFail(() => !_target.IsAlive, k_CountdownTimeout, "Mục tiêu phải bị hạ");
-            Finger.Release();
-            yield return null;
-        }
-
-        // Chạy nhanh cho hết giờ; MatchController tự trả tốc độ về 1.
-        private static IEnumerator RunOutTheClock()
-        {
-            Time.timeScale = 20f;
-            yield return WaitUntilOrFail(() => MenuDriver.Screen == "Result", k_MatchTimeout, "Hết giờ phải hiện kết quả");
-            Assert.AreEqual(1f, Time.timeScale);
-        }
-
         [UnityTest]
-        [Timeout(180000)]
+        [Timeout(240000)]
         public IEnumerator TimedMatch_FromCountdownToLeaderboard_ThenAgain()
         {
             yield return StartMatch();
@@ -96,17 +36,29 @@ namespace ARLaserTag.Tests.PlayMode
             yield return WaitForCountdown();
 
             yield return KillTarget();
-            Assert.AreNotEqual("0", HudText("ScoreText"));
+            Assert.AreEqual(200, Score(), "[ARLT] 100 máu cộng 100 điểm hạ mục tiêu.");
             var problems = new List<string>(UiInspection.Problems(_hud));
+
+            // Đánh boss tới khi hạ được, rồi mục tiêu thường trở lại.
+            yield return WaitForBoss();
+            problems.AddRange(UiInspection.Problems(_hud));
+            yield return ShootAt(() => _boss.Boss.Center, () => _boss.Brain == null, 24f, "Bắn trúng đều thì phải hạ được boss");
+            Assert.IsTrue(HudShows("DefeatedBanner"));
+            problems.AddRange(UiInspection.Problems(_hud));
+            foreach (PracticeTarget t in _view.Targets) Assert.IsTrue(t.gameObject.activeInHierarchy);
+            int beforeEnd = Score();
+            Assert.Greater(beforeEnd, 600);
+            Debug.Log($"[ARLT] Hạ boss khi còn {HudText("TimeText")}, {beforeEnd} điểm.");
             yield return RunOutTheClock();
             yield return new WaitForSecondsRealtime(0.3f);
             problems.AddRange(UiInspection.Problems(MenuDriver.Menu.Current));
             Assert.IsNull(FindVisibleContent(_hud));
 
             int score = Saved().BestScore("timed_60");
-            Assert.GreaterOrEqual(score, 200, "[ARLT] 100 máu cộng 100 điểm hạ mục tiêu.");
+            Assert.AreEqual(beforeEnd, score);
+            Assert.IsTrue(ResultShows("Đã hạ"));
             Assert.AreEqual(1, Saved().Stats.matches);
-            Assert.AreEqual(1, Saved().Stats.kills);
+            Assert.GreaterOrEqual(Saved().Stats.kills, 2);
             Assert.AreEqual(60f, Saved().Stats.playSeconds, 0.01f);
             Assert.IsTrue(ResultShows(score.ToString("N0", TextCatalog.Numbers)));
             Assert.IsTrue(ResultShows("Kỷ lục đầu tiên của bạn!"));
@@ -123,6 +75,7 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.IsTrue(_target.IsAlive);
             yield return WaitForCountdown();
             yield return RunOutTheClock();
+            Assert.IsTrue(ResultShows("Chưa hạ"));
             Assert.AreEqual(2, Saved().Stats.matches);
             Assert.AreEqual(1, Saved().Records("timed_60").Count, "[ARLT] Ván không điểm không vào bảng.");
             PressBack();

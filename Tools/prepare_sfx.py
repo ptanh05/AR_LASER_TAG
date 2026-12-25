@@ -31,6 +31,14 @@ SOUNDS = {
     "SFX_TargetBreak": (0.7, -15, [("explosionCrunch_002", 1.6, 0.8, 0), ("impactMetal_003", 1.4, 1.0, 0)]),
     "SFX_ReloadStart": (0.32, -21, [("impactMetal_004", 1.3, 1.0, 0), ("doorOpen_001", 0.4, 0.3, 0.02)]),
     "SFX_ReloadEnd": (0.35, -19, [("impactMetal_000", 1.7, 1.0, 0.0), ("laserRetro_004", 0.7, 0.18, 0.05)]),
+    "SFX_ShieldHit": (0.28, -18, [("laserRetro_000", 1.7, 0.8, 0), ("impactMetal_001", 2.4, 1.0, 0), ("forceField_001", 3.0, 0.2, 0)]),
+    "SFX_BossAlarm": (1.5, -15, [("laserRetro_004", 0.45, 1.0, 0), ("laserRetro_004", 0.45, 1.0, 0.45),
+                                 ("laserRetro_004", 0.45, 1.0, 0.9), ("spaceEngineLow_001", 1.6, 0.5, 0)]),
+    "SFX_BossShield": (0.7, -17, [("laserRetro_003", 0.5, 0.8, 0), ("doorClose_001", 1.0, 0.8, 0), ("forceField_003", 2.5, 0.25, 0)]),
+    "SFX_BossShot": (0.6, -16, [("laserLarge_003", 0.8, 1.0, 0), ("slime_000", 1.0, 0.3, 0)]),
+    "SFX_BossBreak": (2.2, -12, [("explosionCrunch_004", 0.7, 1.0, 0), ("explosionCrunch_001", 0.9, 0.9, 0.18),
+                                 ("impactMetal_003", 0.8, 0.6, 0.3)]),
+    "SFX_PlayerHit": (0.45, -14, [("laserRetro_002", 0.55, 0.9, 0), ("explosionCrunch_002", 1.8, 0.8, 0)]),
     "SFX_Switch": (0.28, -22, [("doorOpen_002", 0.42, 0.45, 0), ("impactMetal_002", 1.9, 1.0, 0.09)]),
 }
 

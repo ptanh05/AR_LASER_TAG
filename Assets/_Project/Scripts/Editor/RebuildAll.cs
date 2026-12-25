@@ -12,6 +12,7 @@ namespace ARLaserTag.Editor
             ProjectConfigurator.ConfigureAll();
             WeaponArtBuilder.Rebuild();
             ArenaArtBuilder.Rebuild();
+            TargetArtBuilder.Rebuild();
             SmokeTestSceneBuilder.Build();
         }
     }

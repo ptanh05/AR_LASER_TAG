@@ -14,7 +14,6 @@ namespace ARLaserTag.Gameplay
     {
         [SerializeField] private ArenaLayoutSettings _settings;
         [SerializeField] private TargetLayout _targetLayout;
-        [SerializeField] private PracticeTarget _targetPrefab;
 
         [Header("Đối tượng trong scene")]
         [SerializeField] private Transform _arenaRoot;
@@ -31,11 +30,19 @@ namespace ARLaserTag.Gameplay
 
         private readonly List<PracticeTarget> _targets = new List<PracticeTarget>();
         private IArenaCoordinateSystem _arena;
+        private float _motionSeconds;
 
         public ArenaLayoutSettings Settings => _settings;
         public ArenaSetupFlow Flow { get; private set; }
         public Transform ArenaRoot => _arenaRoot;
+
+        /// <summary>Cha của mọi thứ để bắn; ẩn khi chưa xác nhận sân.</summary>
+        public Transform TargetsRoot => _targetsRoot;
+
         public IReadOnlyList<PracticeTarget> Targets => _targets;
+
+        /// <summary>Một mục tiêu vừa bị hạ, kèm số điểm của nó.</summary>
+        public event Action<int> TargetKilled;
 
         /// <summary>Gọi một lần trước khi phiên AR bắt đầu.</summary>
         public void Setup(IArenaCoordinateSystem arena, ArenaSetupFlow flow)
@@ -44,18 +51,46 @@ namespace ARLaserTag.Gameplay
             _arena = arena ?? throw new ArgumentNullException(nameof(arena));
             Flow = flow ?? throw new ArgumentNullException(nameof(flow));
 
-            foreach (TargetLayout.Spot _ in _targetLayout.Spots)
-                _targets.Add(Instantiate(_targetPrefab, _targetsRoot));
+            foreach (TargetLayout.Spot spot in _targetLayout.Spots)
+            {
+                PracticeTarget target = Instantiate(spot.Prefab, _targetsRoot);
+                target.Killed += points => TargetKilled?.Invoke(points);
+                _targets.Add(target);
+            }
 
             Flow.Changed += ApplyLayout;
             _arenaRoot.gameObject.SetActive(false);
             ApplyLayout();
         }
 
-        /// <summary>Mọi mục tiêu đầy máu và hiện lại ngay.</summary>
+        /// <summary>Vị trí trong tọa độ sân, theo kích thước sân hiện tại.</summary>
+        public TargetPlacement Place(TargetLayout.Spot spot) =>
+            ArenaLayout.Place(Flow.Size, spot, _settings.TargetMarginMeters);
+
+        /// <summary>Mọi mục tiêu về vị trí gốc, đầy máu và hiện lại ngay.</summary>
         public void RestoreTargets()
         {
+            _motionSeconds = 0f;
             foreach (PracticeTarget target in _targets) target.Restore();
+            PlaceTargets();
+        }
+
+        /// <summary>Cho mục tiêu di chuyển; chỉ gọi khi ván đang chạy.</summary>
+        public void Tick(float deltaTime)
+        {
+            _motionSeconds += deltaTime;
+            PlaceTargets();
+        }
+
+        /// <summary>Rút các mục tiêu thường để nhường sân cho boss, hoặc đưa chúng trở lại với đầy máu.</summary>
+        public void SetTargetsWithdrawn(bool withdrawn)
+        {
+            foreach (PracticeTarget target in _targets)
+            {
+                if (target == null) continue;
+                if (!withdrawn) target.Restore();
+                target.gameObject.SetActive(!withdrawn);
+            }
         }
 
         private void OnDestroy()
@@ -99,8 +134,16 @@ namespace ARLaserTag.Gameplay
             }
 
             _targetsRoot.gameObject.SetActive(Flow.Step == ArenaSetupStep.Confirmed);
+            PlaceTargets();
+        }
+
+        private void PlaceTargets()
+        {
             for (int i = 0; i < _targets.Count; i++)
-                _targets[i].Place(ArenaLayout.Place(size, _targetLayout.Spots[i], _settings.TargetMarginMeters));
+            {
+                TargetMotion motion = _targets[i].Settings.Motion;
+                _targets[i].Place(Place(motion.At(_targetLayout.Spots[i], _motionSeconds)), motion.IsVisible(_motionSeconds));
+            }
         }
 
         // Bề dày và bề cao của cạnh lấy từ scene; chỉ chiều dài thay đổi theo kích thước sân.

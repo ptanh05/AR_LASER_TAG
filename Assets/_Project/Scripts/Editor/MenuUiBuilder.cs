@@ -733,7 +733,7 @@ namespace ARLaserTag.Editor
 
             RectTransform stats = BuildRect("Stats", panel);
             Fill(stats, new Vector2(0f, 1f), Vector2.one, 40f, -620f, 40f, 464f);
-            TMP_Text kills = Stat("result.kills", 0), accuracy = Stat("result.accuracy", 1), shots = Stat("result.hits", 2);
+            TMP_Text kills = Stat("result.kills", 0), accuracy = Stat("result.accuracy", 1), shots = Stat("result.hits", 2), boss = Stat("result.boss", 3);
 
             RectTransform buttons = BuildRect("Buttons", panel);
             Fill(buttons, Vector2.zero, new Vector2(1f, 0f), 40f, 40f, 40f, -40f - 150f);
@@ -742,14 +742,14 @@ namespace ARLaserTag.Editor
             Button home = Cell("result.home", "home", CellColor, Color.white, "HomeButton", 2);
             return Finish<ResultScreen>(root,
                 ("_overlay", true), ("_modeText", mode), ("_scoreText", score), ("_rankText", rank), ("_killsText", kills),
-                ("_accuracyText", accuracy), ("_shotsText", shots), ("_againButton", again),
+                ("_accuracyText", accuracy), ("_shotsText", shots), ("_bossText", boss), ("_againButton", again),
                 ("_leaderboardButton", leaderboard), ("_homeButton", home));
 
             TMP_Text Stat(string key, int index)
             {
                 Image cell = BuildPanel(key, stats, CellColor);
-                PlaceInGrid(cell.rectTransform, index, 3, 1, k_Gap);
-                TextMeshProUGUI value = BuildText("Value", cell.transform, 56f, Color.white);
+                PlaceInGrid(cell.rectTransform, index, 4, 1, k_Gap);
+                TextMeshProUGUI value = BuildText("Value", cell.transform, 52f, Color.white);
                 value.font = TitleFont;
                 Fill(value.rectTransform, new Vector2(0f, 0.38f), Vector2.one);
                 Fill(BuildLabel(key, cell.transform, 28f, MutedTextColor).rectTransform, Vector2.zero, new Vector2(1f, 0.42f));

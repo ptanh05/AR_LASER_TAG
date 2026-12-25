@@ -67,6 +67,10 @@ def shapes():
     glow = np.clip(1 - np.hypot(x, y), 0, 1) ** 2 * 255
     save(white(Image.fromarray(glow.astype(np.uint8), "L"), 256), "UI_Glow")
 
+    # Viền đậm ở mép, trong dần vào giữa, dùng khi người chơi trúng đạn.
+    edge = np.clip((np.maximum(np.abs(x), np.abs(y)) * 0.6 + np.hypot(x, y) * 0.4 - 0.55) / 0.6, 0, 1) ** 1.5 * 255
+    save(white(Image.fromarray(edge.astype(np.uint8), "L"), 256), "UI_Vignette")
+
 
 def background():
     w, h = 1600, 1000

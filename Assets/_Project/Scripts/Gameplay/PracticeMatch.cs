@@ -36,6 +36,7 @@ namespace ARLaserTag.Gameplay
         public int ShotsFired { get; private set; }
         public int ShotsHit { get; private set; }
         public int Kills { get; private set; }
+        public bool BossDefeated { get; private set; }
 
         /// <summary>Phần trăm phát trúng, từ 0 tới 1.</summary>
         public float Accuracy => ShotsFired > 0 ? Mathf.Clamp01((float)ShotsHit / ShotsFired) : 0f;
@@ -77,18 +78,36 @@ namespace ARLaserTag.Gameplay
         }
 
         /// <summary>Một phát bắn vừa trúng; đạn nổ trúng nhiều mục tiêu vẫn là một phát.</summary>
-        public void OnHit(int kills, float damage)
+        public void OnHit(float damage)
         {
             if (Phase != MatchPhase.Playing) return;
             ShotsHit++;
             _damage += damage;
-            for (int i = 0; i < kills; i++)
-            {
-                Kills++;
-                _streak++;
-                _streakRemaining = _settings.StreakSeconds;
-                _killPoints += _settings.PointsPerKill * Multiplier;
-            }
+        }
+
+        /// <summary>Một mục tiêu vừa bị hạ. Điểm được nhân theo chuỗi hạ liên tiếp.</summary>
+        public void OnKill(int points)
+        {
+            if (Phase != MatchPhase.Playing) return;
+            Kills++;
+            _streak++;
+            _streakRemaining = _settings.StreakSeconds;
+            _killPoints += points * Multiplier;
+        }
+
+        public void OnBossDefeated(int points)
+        {
+            if (Phase != MatchPhase.Playing) return;
+            OnKill(points);
+            BossDefeated = true;
+        }
+
+        /// <summary>Người chơi vừa trúng đạn: mất chuỗi và mất điểm, nhưng điểm không xuống dưới 0.</summary>
+        public void OnPlayerHit(int penalty)
+        {
+            if (Phase != MatchPhase.Playing) return;
+            _streak = 0;
+            _killPoints -= Mathf.Min(penalty, Score);
         }
     }
 }

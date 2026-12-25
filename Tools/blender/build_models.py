@@ -510,6 +510,58 @@ def boss():
     return parts, sockets
 
 
+def floating_orb():
+    """Mục tiêu nổi: lõi sáng trong hai vành quay, bán kính khoảng 0,17 m."""
+    core = Part("Body")
+    core.ball((0, 0, 0), 0.085, glow(CYAN), 28, 14)
+    for k in range(6):
+        a = math.tau * k / 6
+        core.box((math.cos(a) * 0.09, 0, -math.sin(a) * 0.09), (0.022, 0.05, 0.03), DARK, 0.004, rot=(0, math.degrees(a), 0))
+    for y in SIDES:
+        core.cyl((0, y * 0.07, 0), (0, y * 0.1, 0), 0.045, MID, 24, chamfer=0.008)
+        core.cyl((0, y * 0.095, 0), (0, y * 0.106, 0), 0.02, glow(PURPLE), 16, chamfer=0.003)
+    outer = Part("Ring")
+    outer.tube((0, -0.013, 0), (0, 0.013, 0), 0.17, 0.148, MID, 40, 0.005)
+    outer.torus((0, 0.014, 0), (0, 1, 0), 0.159, 0.004, glow(PURPLE), 40, 6)
+    outer.torus((0, -0.014, 0), (0, 1, 0), 0.159, 0.004, glow(PURPLE), 40, 6)
+    for k in range(4):
+        a = math.tau * k / 4
+        outer.box((math.cos(a) * 0.16, 0, -math.sin(a) * 0.16), (0.034, 0.042, 0.05), WHITE, 0.006, rot=(0, math.degrees(a), 0))
+    return [core, outer], {}
+
+
+def hologram():
+    """Nửa người máy cao khoảng 0,66 m, tâm ở ngực. Vẽ bằng shader hình chiếu nên không cần chi tiết màu."""
+    look = glow(CYAN)
+    body = Part("Body")
+    body.ball((0, 0.215, 0), 0.09, look, 24, 14, 1.2)
+    body.box((0, 0.215, 0.07), (0.12, 0.035, 0.05), look, 0.01)
+    body.cyl((0, 0.08, 0), (0, 0.14, 0), 0.04, look, 20)
+    chest = [(-0.13, 0.09), (0.13, 0.09), (0.19, 0.03), (0.1, -0.16), (-0.1, -0.16), (-0.19, 0.03)]
+    body.plate(chest, 0.15, look, 0.02)
+    body.cyl((0, 0, 0.07), (0, 0, 0.095), 0.045, look, 28, chamfer=0.006)
+    body.box((0, -0.205, 0), (0.15, 0.06, 0.11), look, 0.015)
+    body.cyl((0, -0.33, 0), (0, -0.25, 0), 0.02, look, 24, r1=0.07)
+    for side in SIDES:
+        body.ball((side * 0.225, 0.045, 0), 0.062, look, 20, 12)
+        body.cyl((side * 0.24, 0.0, 0), (side * 0.255, -0.17, 0.01), 0.038, look, 18, r1=0.03, chamfer=0.006)
+    return [body], {}
+
+
+def boss_orb():
+    """Cầu năng lượng của boss: lõi cam và gai tối để không lẫn với mục tiêu nổi."""
+    body = Part("Body")
+    body.ball((0, 0, 0), 0.085, glow(ORANGE), 24, 12)
+    for axis in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
+        body.torus((0, 0, 0), axis, 0.088, 0.007, DARK, 28, 6)
+    for x in SIDES:
+        for y in SIDES:
+            for z in SIDES:
+                near, far = 0.075 / math.sqrt(3), 0.15 / math.sqrt(3)
+                body.cyl((x * near, y * near, z * near), (x * far, y * far, z * far), 0.022, glow("#FF3B30"), 8, r1=0.002)
+    return [body], {}
+
+
 CATALOG = {
     "SM_Weapon_LaserPistol": (laser_pistol, "Weapons", 6000, 0.03, 1.3),
     "SM_Weapon_LaserRifle": (laser_rifle, "Weapons", 6000, 0.03, 0.95),
@@ -520,6 +572,9 @@ CATALOG = {
     "SM_Target_Board": (practice_board, "Targets", 4000, 0.05, 0.9),
     "SM_Target_Drone": (drone, "Targets", 6000, 0.06, 0.8),
     "SM_Target_Boss": (boss, "Targets", 12000, 0.14, 0.9),
+    "SM_Target_Orb": (floating_orb, "Targets", 4000, 0.05, 0.9),
+    "SM_Target_Hologram": (hologram, "Targets", 4000, 0.05, 0.9),
+    "SM_Target_BossOrb": (boss_orb, "Targets", 3000, 0.05, 0.9),
 }
 
 

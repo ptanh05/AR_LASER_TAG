@@ -335,6 +335,9 @@ namespace ARLaserTag.Editor
             // ---- 15c. Súng và hiệu ứng bắn ----
             var weapons = BuildPlayerWeapons();
 
+            // ---- 15d. Boss ----
+            (BossEncounter boss, BossPresenter bossPresenter) = BuildBoss(arenaView, weapons, shootingHud);
+
             // ---- 16. App Bootstrap ----
             var bootstrapGo = new GameObject("App Bootstrap");
             var bootstrap   = bootstrapGo.AddComponent<AppBootstrap>();
@@ -350,6 +353,8 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_arenaView",           arenaView);
                 SetObjectProp(so, "_boundaryMonitor",     boundaryMonitor);
                 SetObjectProp(so, "_arenaSetupPanel",     arenaSetupPanel);
+                SetObjectProp(so, "_boss",                boss);
+                SetObjectProp(so, "_bossPresenter",       bossPresenter);
                 SetObjectProp(so, "_weapons",             weapons);
                 SetObjectProp(so, "_shootingHud",         shootingHud);
                 SetObjectProp(so, "_menu",                menu);
@@ -404,6 +409,29 @@ namespace ARLaserTag.Editor
             return weapons;
         }
 
+        static (BossEncounter, BossPresenter) BuildBoss(ArenaView arenaView, PlayerWeapons weapons, ShootingHud hud)
+        {
+            var go = new GameObject("Boss Encounter");
+            var boss = go.AddComponent<BossEncounter>();
+            {
+                var so = new SerializedObject(boss);
+                SetObjectProp(so, "_settings",   TargetArtBuilder.GetBossSettings());
+                SetObjectProp(so, "_arena",      arenaView);
+                SetObjectProp(so, "_bossPrefab", TargetArtBuilder.BossPrefab);
+                SetObjectProp(so, "_orbPrefab",  TargetArtBuilder.BossOrbPrefab);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            var presenter = go.AddComponent<BossPresenter>();
+            {
+                var so = new SerializedObject(presenter);
+                SetObjectProp(so, "_boss",    boss);
+                SetObjectProp(so, "_weapons", weapons);
+                SetObjectProp(so, "_hud",     hud.GetComponentInChildren<UI.BossHud>(true));
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            return (boss, presenter);
+        }
+
         // -------------------------------------------------------------------------
         // Xây dựng sân chơi
         // -------------------------------------------------------------------------
@@ -424,8 +452,7 @@ namespace ARLaserTag.Editor
 
             var so = new SerializedObject(view);
             SetObjectProp(so, "_settings",     ArenaArtBuilder.GetOrCreateSettings());
-            SetObjectProp(so, "_targetLayout", ArenaArtBuilder.GetOrCreateTargetLayout());
-            SetObjectProp(so, "_targetPrefab", ArenaArtBuilder.GetOrCreateTargetPrefab());
+            SetObjectProp(so, "_targetLayout", TargetArtBuilder.Layout);
             SetObjectProp(so, "_arenaRoot",    root);
             SetObjectProp(so, "_targetsRoot",  targets);
             SetObjectProp(so, "_nearEdge",     ArenaArtBuilder.CreateBlock("Near Edge", root, edgeScale, edge));

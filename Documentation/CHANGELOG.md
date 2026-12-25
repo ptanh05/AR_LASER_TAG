@@ -5,6 +5,41 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — M7 phần A (chờ thử trên điện thoại thật)
+
+### Thêm mới
+- Bốn loại mục tiêu mới: bia trượt, quả cầu bay lên xuống, drone bay lượn, hình chiếu lúc hiện lúc tắt. Mỗi loại có máu và điểm riêng.
+- Boss xuất hiện ở nửa sau của ván tính giờ: bật khiên theo chu kỳ, bắn cầu năng lượng bay chậm, bắn nhanh hơn khi còn dưới nửa máu. Hạ boss được 500 điểm.
+- Bắn vỡ cầu năng lượng được 25 điểm; để nó chạm tới thì mất 25 điểm và mất chuỗi nhân điểm.
+- Thanh máu boss, thông báo boss tới và boss bị hạ, mũi tên chỉ mối nguy ngoài khung hình, chớp đỏ khi trúng đạn.
+- Bảng kết quả cho biết đã hạ được boss hay chưa.
+- Ba mô hình 3D, shader hình chiếu và sáu âm thanh.
+- Menu **Dựng lại mục tiêu và boss**; mục 17 của `BUILD_GUIDE.md`.
+
+### Thay đổi
+- Điểm hạ mục tiêu tính theo từng loại, không còn 100 điểm cho mọi loại.
+- Dải cảnh báo biên sân thấp và mỏng hơn để không che thanh máu boss.
+- `ARSmokeTest.unity`, `Drone.prefab` và `Boss.prefab` được tạo lại.
+
+### Kết quả kiểm thử ngày 26/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Biên dịch | 0 lỗi, 0 cảnh báo C# |
+| Test EditMode | 802/802 đạt |
+| Test PlayMode bằng XR Simulation | 61/61 đạt, gồm một ván 1 phút từ đếm ngược, hạ boss, tới bảng xếp hạng |
+| Giao diện | Đã xem ảnh chụp mục tiêu, boss và bảng kết quả ở 2400×1080 và 1600×1200 |
+| Build APK phát triển | Thành công, 0 lỗi; APK 75,4 MB |
+| Căn chỉnh trang nhớ 16 KB | `check-16kb.py` và `zipalign` đều đạt |
+| Máy ảo Pixel 9, OpenGL ES 3 | Đạt: mở ứng dụng, Bảng xếp hạng, nút Back. Không thử được phần AR, nên chưa thấy boss chạy trên Android |
+| Điện thoại thật | **Chưa kiểm tra** |
+
+### Vấn đề đã biết
+- Độ khó mới tính trên giấy và thử bằng test tự động, chưa có người chơi thật.
+- Sáu âm thanh mới chưa ai nghe duyệt.
+
+---
+
 ## [Chưa phát hành] — M6 phần A (chờ thử trên điện thoại thật)
 
 ### Thêm mới

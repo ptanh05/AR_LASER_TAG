@@ -525,4 +525,23 @@ Chỉnh thời gian ván, điểm và nhân điểm: `Assets/_Project/Scriptable
 
 ---
 
-*Cập nhật lần cuối: M6 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+## 17. Thử mục tiêu và boss (M7, phần B)
+
+Chuẩn bị như mục 14, dọn sạch đồ vật và chừa ít nhất 1 m trống quanh sân. Chơi ba ván Luyện tập 1 phút, rồi ghi lại:
+
+| Mục | Cần ghi lại |
+|---|---|
+| An toàn | Khi cầu năng lượng bay tới, người chơi đứng yên bắn hay giật lùi, có bước ra khỏi sân không |
+| Độ khó của boss | Hạ được boss mấy lần trong ba ván, lúc hạ còn bao nhiêu giây |
+| Năm loại mục tiêu | Loại nào quá dễ, quá khó hoặc khó nhìn |
+| Hình chiếu và khiên | Nhìn rõ khi nền là tường sáng và khi nền tối không |
+| Mũi tên | Có chỉ đúng hướng boss và cầu năng lượng ngoài khung hình không |
+| Chớp đỏ | Có gây khó chịu mắt không |
+| FPS khi có boss | Từ 30 trở lên (đọc ở thanh trạng thái) |
+| Điểm cao | Tắt hẳn ứng dụng rồi mở lại, điểm cao vẫn đúng |
+
+Chỉnh boss: `ScriptableObjects/Targets/BossSettings.asset`. Chỉnh từng loại mục tiêu: các file khác trong cùng thư mục. Chỉnh vị trí và chuyển động: `PracticeTargetLayout.asset`. Chỉnh lúc boss tới: `MatchSettings.asset`. Tất cả nằm trong `Assets/_Project/`.
+
+---
+
+*Cập nhật lần cuối: M7 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

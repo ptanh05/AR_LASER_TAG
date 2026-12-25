@@ -31,6 +31,10 @@ namespace ARLaserTag.Tests.EditMode
             Assert.AreEqual(120f, _settings.FindMode("timed_120").DurationSeconds);
             Assert.AreEqual(180f, _settings.FindMode("timed_180").DurationSeconds);
             Assert.IsFalse(_settings.FindMode("free").IsTimed);
+            Assert.AreEqual(25f, _settings.FindMode("timed_60").BossSeconds);
+            Assert.AreEqual(45f, _settings.FindMode("timed_120").BossSeconds);
+            Assert.AreEqual(60f, _settings.FindMode("timed_180").BossSeconds);
+            Assert.IsFalse(_settings.FindMode("free").HasBoss);
             Assert.AreSame(_settings.DefaultMode, _settings.FindMode("không có"));
         }
 
@@ -56,7 +60,7 @@ namespace ARLaserTag.Tests.EditMode
         {
             PracticeMatch match = NewMatch();
             match.OnShot();
-            match.OnHit(1, 50f);
+            match.OnHit(50f);
             Assert.AreEqual(0, match.Score);
             Assert.AreEqual(0, match.ShotsFired);
 
@@ -66,7 +70,7 @@ namespace ARLaserTag.Tests.EditMode
             Assert.AreEqual(60f, match.Elapsed);
             Assert.AreEqual(0f, match.TimeRemaining);
             match.OnShot();
-            match.OnHit(1, 50f);
+            match.OnHit(50f);
             Assert.AreEqual(0, match.Score);
         }
 
@@ -75,25 +79,63 @@ namespace ARLaserTag.Tests.EditMode
         {
             PracticeMatch match = Started();
             match.OnShot();
-            match.OnHit(0, 18f);
+            match.OnHit(18f);
             Assert.AreEqual(18, match.Score);
             Assert.AreEqual(1, match.Multiplier);
 
-            match.OnHit(1, 82f);
+            match.OnKill(100);
+            match.OnHit(82f);
             Assert.AreEqual(100 + 100, match.Score);
             match.Tick(3.9f);
-            match.OnHit(1, 0f);
+            match.OnKill(100);
             Assert.AreEqual(2, match.Multiplier);
             Assert.AreEqual(200 + 200, match.Score);
-            match.OnHit(2, 0f);
+            match.OnKill(150);
+            match.OnKill(150);
             Assert.AreEqual(3, match.Multiplier, "Hệ số không vượt quá 3.");
-            Assert.AreEqual(400 + 600, match.Score);
+            Assert.AreEqual(400 + 900, match.Score);
 
             match.Tick(4.1f);
             Assert.AreEqual(1, match.Multiplier);
-            match.OnHit(1, 0f);
-            Assert.AreEqual(1100, match.Score);
+            match.OnKill(100);
+            Assert.AreEqual(1400, match.Score);
             Assert.AreEqual(5, match.Kills);
+        }
+
+        [Test]
+        public void PlayerHit_TakesPointsAndStreak_NeverBelowZero()
+        {
+            PracticeMatch match = Started();
+            match.OnPlayerHit(25);
+            Assert.AreEqual(0, match.Score);
+            match.OnHit(10f);
+            match.OnPlayerHit(25);
+            Assert.AreEqual(0, match.Score);
+            match.OnHit(40f);
+            Assert.AreEqual(40, match.Score, "Điểm mới không được bù cho phần phạt đã bỏ qua.");
+
+            match.OnKill(100);
+            match.OnKill(100);
+            Assert.AreEqual(2, match.Multiplier);
+            match.OnPlayerHit(25);
+            Assert.AreEqual(1, match.Multiplier);
+            Assert.AreEqual(40 + 300 - 25, match.Score);
+        }
+
+        [Test]
+        public void BossDefeat_IsAKillWithItsOwnPoints_OnlyWhilePlaying()
+        {
+            PracticeMatch match = Started();
+            match.OnBossDefeated(500);
+            Assert.IsTrue(match.BossDefeated);
+            Assert.AreEqual(500, match.Score);
+            Assert.AreEqual(1, match.Kills);
+
+            PracticeMatch late = Started();
+            late.Tick(1000f);
+            late.OnBossDefeated(500);
+            Assert.IsFalse(late.BossDefeated);
+            Assert.AreEqual(0, late.Score);
         }
 
         [Test]
@@ -102,9 +144,9 @@ namespace ARLaserTag.Tests.EditMode
             PracticeMatch match = Started();
             Assert.AreEqual(0f, match.Accuracy);
             for (int i = 0; i < 4; i++) match.OnShot();
-            match.OnHit(0, 1f);
+            match.OnHit(1f);
             Assert.AreEqual(0.25f, match.Accuracy);
-            for (int i = 0; i < 9; i++) match.OnHit(0, 1f);
+            for (int i = 0; i < 9; i++) match.OnHit(1f);
             Assert.AreEqual(1f, match.Accuracy);
         }
 
@@ -113,7 +155,7 @@ namespace ARLaserTag.Tests.EditMode
         {
             PracticeMatch match = Started();
             match.Tick(10f);
-            match.OnHit(1, 0f);
+            match.OnKill(100);
             match.RestartCountdown();
             Assert.AreEqual(3, match.CountdownNumber);
             match.Tick(2f);

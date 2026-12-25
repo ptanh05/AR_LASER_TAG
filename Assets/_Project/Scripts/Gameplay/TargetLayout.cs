@@ -19,22 +19,19 @@ namespace ARLaserTag.Gameplay
 
             [Min(0f)] public float HeightMeters;
 
-            public Spot(float across, float along, float heightMeters)
+            [Tooltip("Loại mục tiêu đặt ở đây. Boss không dùng ô này.")]
+            public PracticeTarget Prefab;
+
+            public Spot(float across, float along, float heightMeters, PracticeTarget prefab = null)
             {
                 Across = across;
                 Along = along;
                 HeightMeters = heightMeters;
+                Prefab = prefab;
             }
         }
 
-        [SerializeField] private Spot[] _spots =
-        {
-            new Spot(0f, 0.5f, 1.3f),
-            new Spot(0.2f, 1f, 1.6f),
-            new Spot(0.5f, 0.65f, 1f),
-            new Spot(0.8f, 1f, 1.4f),
-            new Spot(1f, 0.5f, 1.7f)
-        };
+        [SerializeField] private Spot[] _spots = { };
 
         public IReadOnlyList<Spot> Spots => _spots;
     }

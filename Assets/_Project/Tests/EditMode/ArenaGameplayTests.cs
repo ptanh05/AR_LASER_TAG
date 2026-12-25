@@ -51,8 +51,10 @@ namespace ARLaserTag.Tests.EditMode
             foreach (ArenaSize size in AllowedSizes())
             {
                 sizes++;
-                foreach (TargetLayout.Spot spot in _layout.Spots)
+                foreach (TargetLayout.Spot home in _layout.Spots)
+                for (int step = 0; step < 40; step++)
                 {
+                    TargetLayout.Spot spot = home.Prefab.Settings.Motion.At(home, step * 0.7f);
                     TargetPlacement p = ArenaLayout.Place(size, spot, _settings.TargetMarginMeters);
                     string where = $"{size.Width}×{size.Length} m, mục tiêu {p.Position}";
                     Assert.GreaterOrEqual(ArenaLayout.DistanceInside(size, p.Position),
@@ -68,14 +70,91 @@ namespace ARLaserTag.Tests.EditMode
         public void Targets_DoNotOverlap_AtSmallestSize()
         {
             var size = new ArenaSize(_settings.MinWidthMeters, _settings.MinLengthMeters);
-            var positions = new List<Vector3>();
+            var spots = _layout.Spots;
+            var positions = new Vector3[spots.Count];
+            // Các chu kỳ khác nhau nên phải xét đủ lâu mới gặp hết những lúc gần nhau nhất.
+            for (float seconds = 0f; seconds < 600f; seconds += 0.1f)
+                for (int i = 0; i < spots.Count; i++)
+                {
+                    TargetLayout.Spot spot = spots[i].Prefab.Settings.Motion.At(spots[i], seconds);
+                    positions[i] = ArenaLayout.Place(size, spot, _settings.TargetMarginMeters).Position;
+                    for (int j = 0; j < i; j++)
+                    {
+                        bool boards = IsBoard(spots[i]) && IsBoard(spots[j]);
+                        Assert.Greater(Vector3.Distance(positions[i], positions[j]), boards ? 0.6f : 0.5f,
+                            $"{spots[i].Prefab.name} chạm {spots[j].Prefab.name} ở giây {seconds:F1}");
+                    }
+                }
+        }
+
+        private static bool IsBoard(TargetLayout.Spot spot) => spot.Prefab.name is "PracticeTarget" or "SlidingBoard";
+
+        [Test]
+        public void Targets_AreFiveKinds_WithOwnHealthPointsAndMotion()
+        {
+            var kinds = new HashSet<PracticeTargetSettings>();
             foreach (TargetLayout.Spot spot in _layout.Spots)
             {
-                Vector3 p = ArenaLayout.Place(size, spot, _settings.TargetMarginMeters).Position;
-                foreach (Vector3 other in positions)
-                    Assert.Greater(Vector3.Distance(p, other), 0.6f, "Hai tấm bia bán kính 0,3 m không được chạm nhau");
-                positions.Add(p);
+                PracticeTargetSettings settings = spot.Prefab.Settings;
+                Assert.IsTrue(kinds.Add(settings), $"{spot.Prefab.name} dùng chung thông số");
+                Assert.Greater(settings.MaxHealth, 0f);
+                Assert.Greater(settings.Points, 0);
+                Assert.AreEqual(1, spot.Prefab.GetComponentsInChildren<Collider>(true).Length,
+                    $"{spot.Prefab.name}: nhiều vùng trúng đạn sẽ làm vụ nổ tính sát thương nhiều lần");
+                foreach (Transform part in spot.Prefab.GetComponentsInChildren<Transform>(true))
+                    Assert.AreEqual(spot.Prefab.gameObject.layer, part.gameObject.layer, part.name);
             }
+            Assert.AreEqual(5, kinds.Count);
+        }
+
+        [TestCase(TargetMotionKind.None)]
+        [TestCase(TargetMotionKind.Slide)]
+        [TestCase(TargetMotionKind.Fly)]
+        [TestCase(TargetMotionKind.Jump)]
+        public void Motion_StartsAtHome_StaysWithinAmplitude(TargetMotionKind kind)
+        {
+            var home = new TargetLayout.Spot(0.5f, 0.5f, 1.5f);
+            var motion = new TargetMotion
+            {
+                Kind = kind, Across = 0.2f, Along = 0.1f, HeightMeters = 0.3f, PeriodSeconds = 4f, HiddenSeconds = 1f
+            };
+            TargetLayout.Spot start = motion.At(home, 0f);
+            Assert.AreEqual(home.Across, start.Across, k_Eps);
+            Assert.AreEqual(home.Along, start.Along, k_Eps);
+            Assert.AreEqual(home.HeightMeters, start.HeightMeters, k_Eps);
+
+            float farthest = 0f;
+            for (float t = 0f; t < 30f; t += 0.05f)
+            {
+                TargetLayout.Spot spot = motion.At(home, t);
+                Assert.LessOrEqual(Mathf.Abs(spot.Across - 0.5f), 0.2f + k_Eps);
+                Assert.LessOrEqual(Mathf.Abs(spot.Along - 0.5f), 0.1f + k_Eps);
+                Assert.LessOrEqual(Mathf.Abs(spot.HeightMeters - 1.5f), 0.3f + k_Eps);
+                farthest = Mathf.Max(farthest, Mathf.Abs(spot.Across - 0.5f));
+            }
+            Assert.AreEqual(kind == TargetMotionKind.None ? 0f : 0.2f, farthest, 0.01f);
+        }
+
+        [Test]
+        public void Jump_MovesOnlyWhileHidden()
+        {
+            var home = new TargetLayout.Spot(0.5f, 0.5f, 1.5f);
+            var motion = new TargetMotion { Kind = TargetMotionKind.Jump, Along = 0.2f, PeriodSeconds = 4.2f, HiddenSeconds = 1.2f };
+            float last = motion.At(home, 0f).Along;
+            int moves = 0;
+            for (float t = 0.02f; t < 40f; t += 0.02f)
+            {
+                float along = motion.At(home, t).Along;
+                if (!Mathf.Approximately(along, last))
+                {
+                    moves++;
+                    Assert.IsFalse(motion.IsVisible(t - 0.03f), $"Đang hiện mà nhảy ở giây {t:F2}");
+                }
+                last = along;
+            }
+            Assert.AreEqual(9, moves);
+            Assert.IsTrue(motion.IsVisible(2.9f));
+            Assert.IsFalse(motion.IsVisible(3.1f));
         }
 
         [Test]
@@ -219,9 +298,24 @@ namespace ARLaserTag.Tests.EditMode
         [Test]
         public void TargetPrefab_FiveTargetsStayUnderTriangleBudget()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/PracticeTarget.prefab");
-            Assert.IsNotNull(prefab);
+            var targets = new List<GameObject>();
+            foreach (TargetLayout.Spot spot in _layout.Spots) targets.Add(spot.Prefab.gameObject);
+            Assert.Less(CountTriangles(targets), 25000);
+        }
+
+        [Test]
+        public void Boss_WithAllItsOrbs_StaysUnderTriangleBudget()
+        {
+            var boss = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Targets/Boss.prefab");
+            var orb = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Targets/BossOrb.prefab");
+            Assert.AreEqual(1, orb.GetComponentsInChildren<Collider>(true).Length);
+            Assert.Less(CountTriangles(new[] { boss, orb, orb, orb, orb }), 25000);
+        }
+
+        private static long CountTriangles(IEnumerable<GameObject> prefabs)
+        {
             long indices = 0;
+            foreach (GameObject prefab in prefabs)
             foreach (MeshFilter filter in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
                 Assert.IsNotNull(filter.sharedMesh, filter.name);
@@ -230,9 +324,10 @@ namespace ARLaserTag.Tests.EditMode
                 var renderer = filter.GetComponent<MeshRenderer>();
                 Assert.AreEqual(mesh.subMeshCount, renderer.sharedMaterials.Length, filter.name);
                 foreach (Material material in renderer.sharedMaterials)
-                    Assert.That(material.shader.name, Is.EqualTo("Universal Render Pipeline/Unlit").Or.EqualTo("ARLaserTag/Neon Model"));
+                    Assert.That(material.shader.name, Is.EqualTo("Universal Render Pipeline/Unlit").Or.EqualTo("ARLaserTag/Neon Model")
+                        .Or.EqualTo("ARLaserTag/Hologram"));
             }
-            Assert.Less(indices / 3 * _layout.Spots.Count, 20000);
+            return indices / 3;
         }
     }
 }

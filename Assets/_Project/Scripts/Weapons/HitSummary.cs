@@ -9,8 +9,12 @@ namespace ARLaserTag.Weapons
         public int Kills { get; private set; }
         public float Damage { get; private set; }
 
+        /// <summary>Số mục tiêu đã trúng nhưng được khiên che.</summary>
+        public int Blocked { get; private set; }
+
         public void Add(in DamageResult result)
         {
+            if (result.Blocked) Blocked++;
             if (!result.HasEffect) return;
             Hits++;
             Damage += result.Applied;

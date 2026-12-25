@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace ARLaserTag.Editor
 {
     /// <summary>
-    /// Dựng bằng code các asset hiển thị sân: vật liệu, mesh, prefab mục tiêu và cấu hình mặc định.
+    /// Dựng bằng code các asset hiển thị sân: vật liệu, mesh, prefab tấm bia và cấu hình mặc định.
     /// Hình tấm bia lấy từ mô hình của M5; mesh dựng ở đây chỉ còn làm vùng trúng đạn.
     /// Không dùng tài nguyên bên ngoài nên không phát sinh giấy phép.
     /// </summary>
@@ -19,7 +19,6 @@ namespace ARLaserTag.Editor
         private const string k_TargetPrefabPath = k_PrefabDir + "/PracticeTarget.prefab";
         private const string k_SettingsPath = "Assets/_Project/ScriptableObjects/ArenaLayoutSettings.asset";
         private const string k_TargetSettingsPath = "Assets/_Project/ScriptableObjects/PracticeTargetSettings.asset";
-        private const string k_LayoutPath = "Assets/_Project/ScriptableObjects/PracticeTargetLayout.asset";
 
         // Đủ tròn khi nhìn từ 1 m mà cả năm mục tiêu vẫn dưới 5.000 tam giác.
         private const int k_Segments = 32;
@@ -42,7 +41,6 @@ namespace ARLaserTag.Editor
         {
             BuildTargetPrefab();
             GetOrCreateSettings();
-            GetOrCreateTargetLayout();
             AssetDatabase.SaveAssets();
             Debug.Log("[ARLT] Đã dựng asset sân.");
         }
@@ -56,9 +54,6 @@ namespace ARLaserTag.Editor
         public static ArenaLayoutSettings GetOrCreateSettings() =>
             GetOrCreateScriptableObject<ArenaLayoutSettings>(k_SettingsPath);
 
-        public static TargetLayout GetOrCreateTargetLayout() =>
-            GetOrCreateScriptableObject<TargetLayout>(k_LayoutPath);
-
         /// <summary>Tạo một khối đặc không có collider.</summary>
         public static Transform CreateBlock(string name, Transform parent, Vector3 scale, Material material)
         {
@@ -69,16 +64,17 @@ namespace ARLaserTag.Editor
 
         // ── Prefab mục tiêu ──────────────────────────────────────────────────
 
-        private static PracticeTarget BuildTargetPrefab()
+        private static PracticeTarget BuildTargetPrefab() => BuildBoardPrefab(k_TargetPrefabPath, EdgeMaterial,
+            GetOrCreateScriptableObject<PracticeTargetSettings>(k_TargetSettingsPath));
+
+        /// <summary>Tấm bia có cột và vòng sàn; màu vòng sàn cho biết bia đứng yên hay di chuyển.</summary>
+        internal static PracticeTarget BuildBoardPrefab(string path, Material ringMaterial, PracticeTargetSettings settings)
         {
-            EnsureFolder(k_PrefabDir);
-            Material cyan = EdgeMaterial;
-            Material purple = PostMaterial;
-            Material dark = GetOrCreateMaterial("ArenaDark", s_Dark);
+            EnsureFolder(path.Substring(0, path.LastIndexOf('/')));
             Mesh hitMesh = SaveMesh("TargetBoard", BuildBoardMesh());
             Mesh ringMesh = SaveMesh("FloorRing", BuildFloorRingMesh(0.25f, 0.3f));
 
-            var root = new GameObject("PracticeTarget");
+            var root = new GameObject(System.IO.Path.GetFileNameWithoutExtension(path));
             try
             {
                 Transform board = new GameObject("Board").transform;
@@ -87,30 +83,14 @@ namespace ARLaserTag.Editor
                 hitbox.convex = true;
                 hitbox.sharedMesh = hitMesh;
                 Transform visual = WeaponArtBuilder.PlaceModel("SM_Target_Board", "Visual", board);
-                Transform pole = CreateBlock("Pole", root.transform, new Vector3(0.02f, 1f, 0.02f), purple);
+                Transform pole = CreateBlock("Pole", root.transform, new Vector3(0.02f, 1f, 0.02f), PostMaterial);
                 pole.localPosition = new Vector3(0f, 0f, -0.02f);
-                Transform ring = CreateMeshObject("FloorRing", root.transform, ringMesh, cyan);
+                Transform ring = CreateMeshObject("FloorRing", root.transform, ringMesh, ringMaterial);
                 ring.localPosition = new Vector3(0f, 0.005f, 0f);
 
-                // Thanh máu dài đúng 1 đơn vị trước khi thu nhỏ; phần tô dày hơn nền để hai mặt đều thấy.
-                Transform bar = new GameObject("HealthBar").transform;
-                bar.SetParent(board, false);
-                bar.localPosition = new Vector3(0f, 0.38f, 0f);
-                bar.localScale = new Vector3(0.45f, 1f, 1f);
-                CreateBlock("Back", bar, new Vector3(1.04f, 0.05f, 0.01f), dark);
-                Transform fill = CreateBlock("Fill", bar, new Vector3(1f, 0.03f, 0.016f), cyan);
-
-                var so = new SerializedObject(root.AddComponent<PracticeTarget>());
-                so.FindProperty("_settings").objectReferenceValue =
-                    GetOrCreateScriptableObject<PracticeTargetSettings>(k_TargetSettingsPath);
-                so.FindProperty("_board").objectReferenceValue = board;
-                so.FindProperty("_boardVisual").objectReferenceValue = visual;
-                so.FindProperty("_healthBar").objectReferenceValue = bar.gameObject;
-                so.FindProperty("_healthFill").objectReferenceValue = fill;
-                so.FindProperty("_pole").objectReferenceValue = pole;
-                so.ApplyModifiedPropertiesWithoutUndo();
-
-                return PrefabUtility.SaveAsPrefabAsset(root, k_TargetPrefabPath).GetComponent<PracticeTarget>();
+                (Transform bar, Transform fill) = BuildHealthBar(board, 0.38f);
+                WireTarget(root, settings, board, visual, bar, fill, pole);
+                return PrefabUtility.SaveAsPrefabAsset(root, path).GetComponent<PracticeTarget>();
             }
             finally
             {
@@ -118,7 +98,32 @@ namespace ARLaserTag.Editor
             }
         }
 
-        private static Transform CreateMeshObject(
+        internal static (Transform bar, Transform fill) BuildHealthBar(Transform parent, float height)
+        {
+            // Thanh máu dài đúng 1 đơn vị trước khi thu nhỏ; phần tô dày hơn nền để hai mặt đều thấy.
+            Transform bar = new GameObject("HealthBar").transform;
+            bar.SetParent(parent, false);
+            bar.localPosition = new Vector3(0f, height, 0f);
+            bar.localScale = new Vector3(0.45f, 1f, 1f);
+            CreateBlock("Back", bar, new Vector3(1.04f, 0.05f, 0.01f), GetOrCreateMaterial("ArenaDark", s_Dark));
+            return (bar, CreateBlock("Fill", bar, new Vector3(1f, 0.03f, 0.016f), EdgeMaterial));
+        }
+
+        internal static void WireTarget(
+            GameObject root, PracticeTargetSettings settings, Transform body, Transform visual,
+            Transform bar, Transform fill, Transform pole)
+        {
+            var so = new SerializedObject(root.AddComponent<PracticeTarget>());
+            so.FindProperty("_settings").objectReferenceValue = settings;
+            so.FindProperty("_board").objectReferenceValue = body;
+            so.FindProperty("_boardVisual").objectReferenceValue = visual;
+            so.FindProperty("_healthBar").objectReferenceValue = bar.gameObject;
+            so.FindProperty("_healthFill").objectReferenceValue = fill;
+            so.FindProperty("_pole").objectReferenceValue = pole;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        internal static Transform CreateMeshObject(
             string name, Transform parent, Mesh mesh, params Material[] materials)
         {
             var go = new GameObject(name);

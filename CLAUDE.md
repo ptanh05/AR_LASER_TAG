@@ -160,7 +160,8 @@ AR Laser Tag → Tạo scene thử AR          # SmokeTestSceneBuilder.Build(); 
 AR Laser Tag → Tạo thư viện marker       # ArenaMarkerLibraryBuilder.BuildFromMenu()
 AR Laser Tag → Tạo phòng thử marker      # MarkerRoomBuilder.Build(); dùng cho test PlayMode, không vào APK
 AR Laser Tag → Dựng lại asset sân         # ArenaArtBuilder.Rebuild(); mesh, vật liệu, prefab mục tiêu
-AR Laser Tag → Dựng lại asset súng        # WeaponArtBuilder.Rebuild(); prefab súng, drone, boss, hiệu ứng
+AR Laser Tag → Dựng lại asset súng        # WeaponArtBuilder.Rebuild(); prefab súng, hiệu ứng
+AR Laser Tag → Dựng lại mục tiêu và boss  # TargetArtBuilder.Rebuild(); prefab và thông số từng loại mục tiêu, boss
 AR Laser Tag → Dựng lại tất cả           # RebuildAll.Run(); đúng thứ tự phụ thuộc, batch mode cần thêm -forceRebuildScene
 AR Laser Tag → Build APK thử             # AndroidBuilder.BuildDevelopmentApk()
 ```

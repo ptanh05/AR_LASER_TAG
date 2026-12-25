@@ -13,7 +13,7 @@ namespace ARLaserTag.Editor
     internal static class ArPanelsBuilder
     {
         private const float k_StatusBarWidth = 1200f;
-        private const float k_BannerTop      = 200f; // ngay dưới thanh trạng thái hai dòng
+        private const float k_BannerTop      = 250f; // dưới thanh trạng thái hai dòng và thanh máu boss
 
         internal static SessionStatusPanel BuildSessionStatusPanel(Transform parent)
         {
@@ -123,7 +123,7 @@ namespace ARLaserTag.Editor
             // Dải cảnh báo biên nằm ngay dưới thanh trạng thái, hiện độc lập với phần nội dung.
             Image bannerImg = BuildPanel("BoundaryBanner", panelRoot.transform, Color.white);
             GameObject bannerGo = bannerImg.gameObject;
-            Place(bannerImg.rectTransform, TopCenter, new Vector2(0f, -k_BannerTop), new Vector2(k_StatusBarWidth, 130f));
+            Place(bannerImg.rectTransform, TopCenter, new Vector2(0f, -k_BannerTop), new Vector2(k_StatusBarWidth, 96f));
             var bannerTmp = BuildText("BoundaryText", bannerGo.transform, 40f, Color.white);
             bannerTmp.fontStyle = FontStyles.Bold;
             Inset(bannerTmp.rectTransform, 24f, 8f, 24f, 8f);
@@ -246,6 +246,7 @@ namespace ARLaserTag.Editor
             SetFullStretch(reloadFill);
             reloadFill.anchorMax = new Vector2(0f, 1f);
 
+            BossHud boss = BuildBossHud(content, canvas);
             MatchHud match = BuildMatchHud(content);
 
             // Thông báo khi mất theo dõi, ngay dưới giữa màn hình.
@@ -264,7 +265,7 @@ namespace ARLaserTag.Editor
                 ("_content", content.gameObject), ("_crosshair", crosshair), ("_hitMarks", hitMarks),
                 ("_fireButton", fire.GetComponent<HoldButton>()), ("_reloadButton", reload.GetComponent<Button>()),
                 ("_previousButton", previous), ("_nextButton", next), ("_weaponText", weaponText),
-                ("_ammoText", ammoText), ("_reloadFill", reloadFill), ("_pauseButton", pause), ("_match", match),
+                ("_ammoText", ammoText), ("_reloadFill", reloadFill), ("_pauseButton", pause), ("_match", match), ("_boss", boss),
                 ("_layout", mirror), ("_message", message.gameObject), ("_messageText", messageText));
             return hud;
         }
@@ -297,6 +298,61 @@ namespace ARLaserTag.Editor
             var hud = root.gameObject.AddComponent<MatchHud>();
             Wire(hud, ("_timeText", time), ("_scoreText", score), ("_multiplierText", multiplier), ("_countdownText", countdown));
             return hud;
+        }
+
+        private static BossHud BuildBossHud(Transform parent, Transform canvas)
+        {
+            Transform root = BuildRect("BossHud", parent);
+
+            // Phủ cả phần ngoài vùng an toàn, và nằm dưới mọi bảng.
+            Image flash = BuildImage("HitFlash", canvas, UiSprite("UI_Vignette"), new Color(1f, 0.16f, 0.12f));
+            flash.preserveAspect = false;
+            flash.enabled = false;
+            flash.transform.SetAsFirstSibling();
+
+            // Ngay dưới đồng hồ: tên, thanh máu và trạng thái khiên.
+            Image bar = BuildPanel("BossBar", root, BarColor);
+            Place(bar.rectTransform, TopCenter, new Vector2(0f, -156f), new Vector2(760f, 84f));
+            TextMeshProUGUI bossName = BuildLabel("boss.name", bar.transform, 34f, FireColor);
+            bossName.font = TitleFont;
+            Fill(bossName.rectTransform, Vector2.zero, new Vector2(0f, 1f), 20f, 0f, -150f);
+            Image track = BuildMark("Track", bar.transform, Vector2.zero, Vector2.zero, 0f, TrackColor);
+            Fill(track.rectTransform, Vector2.zero, Vector2.one, 160f, 26f, 24f, 26f);
+            Image fill = BuildMark("Fill", track.transform, Vector2.zero, Vector2.zero, 0f, FireColor);
+            SetFullStretch(fill.rectTransform);
+            TextMeshProUGUI shield = BuildLabel("boss.shield", track.transform, 26f, Color.white);
+            SetFullStretch(shield.rectTransform);
+
+            GameObject arrived = Banner("ArrivedBanner", "boss.arrived", FireColor);
+            GameObject defeated = Banner("DefeatedBanner", "boss.defeated", AccentColor);
+
+            Image arrow = BuildImage("ThreatArrow", root, Icon("right"), FireColor);
+            Place(arrow.rectTransform, Center, Vector2.zero, new Vector2(110f, 110f));
+
+            // Cùng chỗ với hệ số nhân, vì trúng đạn thì hệ số nhân mất.
+            TextMeshProUGUI penalty = BuildText("PenaltyText", root, 64f, new Color(1f, 0.35f, 0.3f));
+            penalty.font = TitleFont;
+            penalty.alignment = TextAlignmentOptions.Left;
+            Place(penalty.rectTransform, TopCenter, new Vector2(410f, -44f), new Vector2(140f, 80f));
+
+            foreach (GameObject hidden in new[] { bar.gameObject, arrived, defeated, arrow.gameObject, penalty.gameObject })
+                hidden.SetActive(false);
+
+            var hud = root.gameObject.AddComponent<BossHud>();
+            Wire(hud,
+                ("_bar", bar.gameObject), ("_fill", fill.rectTransform), ("_fillGraphic", fill), ("_shieldLabel", shield.gameObject),
+                ("_arrivedBanner", arrived), ("_defeatedBanner", defeated), ("_arrow", arrow.rectTransform),
+                ("_flash", flash), ("_penaltyText", penalty));
+            return hud;
+
+            GameObject Banner(string name, string key, Color color)
+            {
+                Image panel = BuildPanel(name, root, PanelColor);
+                // Dưới dải cảnh báo biên, vì boss hay tới lúc người chơi đang lùi sát biên.
+                Place(panel.rectTransform, TopCenter, new Vector2(0f, -k_BannerTop - 104f), new Vector2(720f, 92f));
+                Fill(BuildTitle(key, panel.transform, 60f, color).rectTransform, Vector2.zero, Vector2.one);
+                return panel.gameObject;
+            }
         }
 
         // ---------------------------------------------------------------------

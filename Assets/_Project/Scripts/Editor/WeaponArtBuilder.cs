@@ -19,7 +19,6 @@ namespace ARLaserTag.Editor
         private const string k_EffectDir = "Assets/_Project/Art/Effects";
         private const string k_AudioDir = "Assets/_Project/Audio/Weapons";
         private const string k_WeaponPrefabDir = "Assets/_Project/Prefabs/Weapons";
-        private const string k_TargetPrefabDir = "Assets/_Project/Prefabs/Targets";
         private const string k_EffectsPrefabPath = "Assets/_Project/Prefabs/ShotEffects.prefab";
         private const string k_PresentationDir = "Assets/_Project/ScriptableObjects/Weapons";
         private const string k_SoundsPath = "Assets/_Project/ScriptableObjects/WeaponSounds.asset";
@@ -35,8 +34,6 @@ namespace ARLaserTag.Editor
             ConfigureAudio();
             ConfigureSprites();
             BuildWeapons();
-            BuildEnemyPrefab("Drone");
-            BuildEnemyPrefab("Boss");
             BuildEffectsPrefab();
             GetOrCreateSounds();
             AssetDatabase.SaveAssets();
@@ -205,20 +202,6 @@ namespace ARLaserTag.Editor
             }
         }
 
-        // Chỉ có hình; luật chơi của drone và boss thuộc M7.
-        private static void BuildEnemyPrefab(string file)
-        {
-            GameObject root = InstantiateModel($"Targets/SM_Target_{file}");
-            try
-            {
-                SavePrefab(root, k_TargetPrefabDir, file);
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(root);
-            }
-        }
-
         private static GameObject InstantiateModel(string model)
         {
             string path = $"{k_ModelDir}/{model}.fbx";
@@ -246,9 +229,6 @@ namespace ARLaserTag.Editor
 
         public static WeaponSounds GetOrCreateSounds()
         {
-            var existing = AssetDatabase.LoadAssetAtPath<WeaponSounds>(k_SoundsPath);
-            if (existing != null) return existing;
-
             var sounds = ArenaArtBuilder.GetOrCreateScriptableObject<WeaponSounds>(k_SoundsPath);
             var so = new SerializedObject(sounds);
             SetSound(so, "_switch", "SFX_Switch", 0.7f);
@@ -257,12 +237,20 @@ namespace ARLaserTag.Editor
             SetSound(so, "_impact", "SFX_Impact", 0.7f);
             SetSound(so, "_targetHit", "SFX_TargetHit", 0.8f);
             SetSound(so, "_targetBreak", "SFX_TargetBreak", 1f);
+            SetSound(so, "_shieldHit", "SFX_ShieldHit", 0.7f);
+            SetSound(so, "_bossAlarm", "SFX_BossAlarm", 0.9f);
+            SetSound(so, "_bossShield", "SFX_BossShield", 0.8f);
+            SetSound(so, "_bossShot", "SFX_BossShot", 0.9f);
+            SetSound(so, "_bossBreak", "SFX_BossBreak", 1f);
+            SetSound(so, "_playerHit", "SFX_PlayerHit", 0.9f);
             so.ApplyModifiedPropertiesWithoutUndo();
             return sounds;
         }
 
+        // Chỉ điền ô còn trống, để giữ âm thanh và âm lượng đã chỉnh trong Inspector.
         private static void SetSound(SerializedObject so, string property, string clip, float volume)
         {
+            if (so.FindProperty(property).FindPropertyRelative("_clip").objectReferenceValue != null) return;
             var asset = AssetDatabase.LoadAssetAtPath<AudioClip>($"{k_AudioDir}/{clip}.wav");
             if (asset == null) throw new FileNotFoundException("[ARLT] Thiếu âm thanh, hãy chạy Tools/prepare_sfx.py.", clip);
             so.FindProperty(property).FindPropertyRelative("_clip").objectReferenceValue = asset;
@@ -408,7 +396,7 @@ namespace ARLaserTag.Editor
 
         // ── Tiện ích ─────────────────────────────────────────────────────────
 
-        private static Material GetOrCreateMaterial(string path, string shaderName)
+        internal static Material GetOrCreateMaterial(string path, string shaderName)
         {
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (existing != null) return existing;
@@ -421,7 +409,7 @@ namespace ARLaserTag.Editor
             return material;
         }
 
-        private static GameObject SavePrefab(GameObject root, string folder, string file)
+        internal static GameObject SavePrefab(GameObject root, string folder, string file)
         {
             ArenaArtBuilder.EnsureFolder(folder);
             return PrefabUtility.SaveAsPrefabAsset(root, $"{folder}/{file}.prefab");

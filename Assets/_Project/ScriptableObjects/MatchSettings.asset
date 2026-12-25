@@ -15,15 +15,18 @@ MonoBehaviour:
   _modes:
   - _id: timed_60
     _durationSeconds: 60
+    _bossSeconds: 25
   - _id: timed_120
     _durationSeconds: 120
+    _bossSeconds: 45
   - _id: timed_180
     _durationSeconds: 180
+    _bossSeconds: 60
   - _id: free
     _durationSeconds: 0
+    _bossSeconds: 0
   _defaultMode: 0
   _countdownSeconds: 3
   _pointsPerDamage: 1
-  _pointsPerKill: 100
   _streakSeconds: 4
   _maxMultiplier: 3

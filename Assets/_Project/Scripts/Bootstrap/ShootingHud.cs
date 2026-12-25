@@ -19,6 +19,8 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private Graphic[] _hitMarks;
         [SerializeField] private Color _hitColor = Color.white;
         [SerializeField] private Color _killColor = new Color(1f, 0.54f, 0f);
+        [Tooltip("Trúng nhưng bị khiên chặn.")]
+        [SerializeField] private Color _blockedColor = new Color(0.72f, 0.45f, 1f);
         [SerializeField, Min(0.01f)] private float _hitMarkSeconds = 0.18f;
 
         [Header("Súng")]
@@ -33,6 +35,7 @@ namespace ARLaserTag.Bootstrap
         [Header("Khác")]
         [SerializeField] private Button _pauseButton;
         [SerializeField] private MatchHud _match;
+        [SerializeField] private BossHud _boss;
         [SerializeField] private MirroredLayout _layout;
         [SerializeField] private GameObject _message;
         [SerializeField] private TMP_Text _messageText;
@@ -72,6 +75,9 @@ namespace ARLaserTag.Bootstrap
         }
 
         public void SetMatch(PracticeMatch match) => _match.Show(match);
+
+        /// <summary>Xóa thông báo còn lại của ván trước.</summary>
+        public void ClearMessages() => _boss.Clear();
 
         /// <summary>Đặt nút bắn bên trái cho người thuận tay trái.</summary>
         public void SetLeftHanded(bool leftHanded) => _layout.SetMirrored(leftHanded);
@@ -122,7 +128,7 @@ namespace ARLaserTag.Bootstrap
 
         private void OnTargetHit(HitSummary summary)
         {
-            Color color = summary.Kills > 0 ? _killColor : _hitColor;
+            Color color = summary.Kills > 0 ? _killColor : summary.Hits > 0 ? _hitColor : _blockedColor;
             foreach (Graphic mark in _hitMarks) mark.color = color;
             ShowHitMarks(_hitMarkSeconds);
         }

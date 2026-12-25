@@ -39,7 +39,11 @@ namespace ARLaserTag.Tests.EditMode
         [TestCase("Targets/SM_Target_Board", 4000)]
         [TestCase("Targets/SM_Target_Drone", 6000)]
         [TestCase("Targets/SM_Target_Boss", 12000)]
-        public void Model_ImportsUpright_WithinTriangleBudget_WithPaintedColors(string file, int maxTriangles)
+        [TestCase("Targets/SM_Target_Orb", 4000)]
+        [TestCase("Targets/SM_Target_Hologram", 4000, false)]
+        [TestCase("Targets/SM_Target_BossOrb", 3000)]
+        public void Model_ImportsUpright_WithinTriangleBudget_WithPaintedColors(
+            string file, int maxTriangles, bool usesModelShader = true)
         {
             var model = Load<GameObject>($"{k_Models}{file}.fbx");
             foreach (Transform t in model.GetComponentsInChildren<Transform>())
@@ -73,6 +77,8 @@ namespace ARLaserTag.Tests.EditMode
                 }
             }
             Assert.LessOrEqual(triangles, maxTriangles);
+            // Hình chiếu dùng shader riêng, không đọc phần phát sáng và kim loại của mô hình.
+            if (!usesModelShader) return;
             Assert.IsTrue(glows && dull, "Phải có cả phần phát sáng và phần không.");
             Assert.IsTrue(metallic, "Phải có phần kim loại.");
             Assert.IsTrue(shaded, "Kênh alpha phải mang bóng tiếp xúc.");
@@ -115,6 +121,7 @@ namespace ARLaserTag.Tests.EditMode
 
         [TestCase("ARLaserTag/Neon Model")]
         [TestCase("ARLaserTag/Neon Glow")]
+        [TestCase("ARLaserTag/Hologram")]
         public void Shader_Compiles(string name)
         {
             Shader shader = Shader.Find(name);
@@ -159,8 +166,15 @@ namespace ARLaserTag.Tests.EditMode
         public void SharedSounds_AreAllPresent()
         {
             var s = Load<WeaponSounds>("Assets/_Project/ScriptableObjects/WeaponSounds.asset");
-            foreach (Sound sound in new[] { s.Switch, s.ReloadStart, s.ReloadEnd, s.Impact, s.TargetHit, s.TargetBreak })
+            foreach (Sound sound in new[]
+                     {
+                         s.Switch, s.ReloadStart, s.ReloadEnd, s.Impact, s.TargetHit, s.TargetBreak,
+                         s.ShieldHit, s.BossAlarm, s.BossShield, s.BossShot, s.BossBreak, s.PlayerHit
+                     })
+            {
                 Assert.IsNotNull(sound.Clip);
+                Assert.Greater(sound.Volume, 0f);
+            }
         }
 
         [Test]

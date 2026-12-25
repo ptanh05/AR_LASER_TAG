@@ -29,13 +29,13 @@ mode.best = Điểm cao: {0:N0}
 mode.no_best = Chưa có điểm
 mode.unranked = Không ghi điểm
 mode.timed_60.name = Đấu 1 phút
-mode.timed_60.desc = Ván ngắn. Hạ mục tiêu liên tiếp để nhân điểm.
+mode.timed_60.desc = Ván ngắn. Boss xuất hiện khi còn 25 giây.
 mode.timed_120.name = Đấu 2 phút
-mode.timed_120.desc = Ván chuẩn, đủ thời gian đổi súng và nạp năng lượng.
+mode.timed_120.desc = Ván chuẩn. Boss xuất hiện khi còn 45 giây.
 mode.timed_180.name = Đấu 3 phút
-mode.timed_180.desc = Ván dài, thử sức bền và độ chính xác.
+mode.timed_180.desc = Ván dài. Boss xuất hiện khi còn 60 giây.
 mode.free.name = Tập tự do
-mode.free.desc = Không giới hạn thời gian, dùng được cả sáu khẩu súng.
+mode.free.desc = Không giới hạn thời gian, đủ sáu khẩu súng, không có boss.
 
 loadout.title = CHỌN VŨ KHÍ
 loadout.hint = Chọn ô súng chính hoặc súng phụ, rồi chọn khẩu muốn mang.
@@ -104,10 +104,18 @@ result.no_rank = Chưa vào bảng xếp hạng  ·  Kỷ lục: {0:N0}
 result.kills = Mục tiêu hạ
 result.accuracy = Độ chính xác
 result.hits = Phát trúng
+result.boss = Boss
+result.boss_defeated = Đã hạ
+result.boss_alive = Chưa hạ
 result.shots = {0:N0} / {1:N0}
 result.again = Chơi lại
 result.leaderboard = Bảng xếp hạng
 result.home = Trang chủ
+
+boss.name = BOSS
+boss.shield = ĐANG BẬT KHIÊN
+boss.arrived = BOSS XUẤT HIỆN
+boss.defeated = ĐÃ HẠ BOSS
 
 dialog.quit.title = Thoát game?
 dialog.quit.body = Hồ sơ và điểm cao đã được lưu.

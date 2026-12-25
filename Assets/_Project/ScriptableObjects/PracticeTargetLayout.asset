@@ -14,17 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: ARLaserTag.Gameplay::ARLaserTag.Gameplay.TargetLayout
   _spots:
   - Across: 0
-    Along: 0.5
-    HeightMeters: 1.3
-  - Across: 0.2
+    Along: 0.3
+    HeightMeters: 1.4
+    Prefab: {fileID: 6863210694495566973, guid: 8defc120c65b5c4488bb7333d36c341a, type: 3}
+  - Across: 0.15
     Along: 1
-    HeightMeters: 1.6
+    HeightMeters: 1.8
+    Prefab: {fileID: 2569157265512621581, guid: 24e2d04d141c6cf4986897be064c5cb1, type: 3}
   - Across: 0.5
     Along: 0.65
     HeightMeters: 1
+    Prefab: {fileID: 4284354120417150345, guid: 24099916c0732d245a80425424cbfe4a, type: 3}
   - Across: 0.8
-    Along: 1
-    HeightMeters: 1.4
+    Along: 0.9
+    HeightMeters: 1.75
+    Prefab: {fileID: 3661270357397840666, guid: 44a3877a13241444e8215952d990a0bb, type: 3}
   - Across: 1
-    Along: 0.5
-    HeightMeters: 1.7
+    Along: 0.25
+    HeightMeters: 1.3
+    Prefab: {fileID: 8015320199569339910, guid: dfacf859f8252f940bf616b60e65a6e4, type: 3}

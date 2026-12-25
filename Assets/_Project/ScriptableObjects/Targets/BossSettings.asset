@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a4168551a13076488fd3dca6baa9354, type: 3}
+  m_Name: BossSettings
+  m_EditorClassIdentifier: ARLaserTag.Gameplay::ARLaserTag.Gameplay.BossSettings
+  _maxHealth: 450
+  _points: 500
+  _spot:
+    Across: 0.5
+    Along: 1
+    HeightMeters: 1.5
+    Prefab: {fileID: 0}
+  _motion:
+    Kind: 2
+    Across: 0.3
+    Along: 0
+    HeightMeters: 0.12
+    PeriodSeconds: 8
+    HiddenSeconds: 0
+  _enterSeconds: 2.5
+  _enterHeightMeters: 1.2
+  _exposedSeconds: 6
+  _shieldedSeconds: 3
+  _fireSeconds: 2.6
+  _enragedFireSeconds: 1.6
+  _enragedHealthRatio: 0.5
+  _maxOrbs: 4
+  _orbHealth: 10
+  _orbPoints: 25
+  _orbPenalty: 25
+  _orbSpeed: 1.1
+  _orbReachMeters: 0.45

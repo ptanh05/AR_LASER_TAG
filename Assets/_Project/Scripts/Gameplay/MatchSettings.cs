@@ -12,16 +12,21 @@ namespace ARLaserTag.Gameplay
         [SerializeField] private string _id = "";
         [Tooltip("0 là không giới hạn: không đếm ngược, dùng mọi súng, không ghi điểm.")]
         [SerializeField, Min(0f)] private float _durationSeconds;
+        [Tooltip("Boss xuất hiện khi ván còn chừng này giây; 0 là không có boss.")]
+        [SerializeField, Min(0f)] private float _bossSeconds;
 
-        public MatchMode(string id, float durationSeconds)
+        public MatchMode(string id, float durationSeconds, float bossSeconds = 0f)
         {
             _id = id;
             _durationSeconds = durationSeconds;
+            _bossSeconds = bossSeconds;
         }
 
         public string Id => _id;
         public float DurationSeconds => _durationSeconds;
         public bool IsTimed => _durationSeconds > 0f;
+        public float BossSeconds => _bossSeconds;
+        public bool HasBoss => IsTimed && _bossSeconds > 0f;
     }
 
     /// <summary>Các chế độ luyện tập và cách tính điểm.</summary>
@@ -30,9 +35,9 @@ namespace ARLaserTag.Gameplay
     {
         [SerializeField] private MatchMode[] _modes =
         {
-            new MatchMode("timed_60", 60f),
-            new MatchMode("timed_120", 120f),
-            new MatchMode("timed_180", 180f),
+            new MatchMode("timed_60", 60f, 25f),
+            new MatchMode("timed_120", 120f, 45f),
+            new MatchMode("timed_180", 180f, 60f),
             new MatchMode("free", 0f)
         };
         [SerializeField, Min(0)] private int _defaultMode;
@@ -40,7 +45,6 @@ namespace ARLaserTag.Gameplay
 
         [Header("Điểm")]
         [SerializeField, Min(0f)] private float _pointsPerDamage = 1f;
-        [SerializeField, Min(0)] private int _pointsPerKill = 100;
         [Tooltip("Hạ mục tiêu tiếp theo trong khoảng này thì điểm hạ được nhân lên.")]
         [SerializeField, Min(0f)] private float _streakSeconds = 4f;
         [SerializeField, Min(1)] private int _maxMultiplier = 3;
@@ -49,7 +53,6 @@ namespace ARLaserTag.Gameplay
         public MatchMode DefaultMode => _modes[Mathf.Clamp(_defaultMode, 0, _modes.Length - 1)];
         public float CountdownSeconds => _countdownSeconds;
         public float PointsPerDamage => _pointsPerDamage;
-        public int PointsPerKill => _pointsPerKill;
         public float StreakSeconds => _streakSeconds;
         public int MaxMultiplier => _maxMultiplier;
 

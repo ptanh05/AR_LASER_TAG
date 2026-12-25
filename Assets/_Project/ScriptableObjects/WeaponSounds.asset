@@ -30,4 +30,22 @@ MonoBehaviour:
   _targetBreak:
     _clip: {fileID: 8300000, guid: d1b1cdca7464b2f4ebc3730bbb660372, type: 3}
     _volume: 1
+  _shieldHit:
+    _clip: {fileID: 8300000, guid: 72bd77d09ae18da4b9bd8f9eb34f4cf5, type: 3}
+    _volume: 0.7
+  _bossAlarm:
+    _clip: {fileID: 8300000, guid: ab65b5ab983a2ed4ab5dde1a944fff4f, type: 3}
+    _volume: 0.9
+  _bossShield:
+    _clip: {fileID: 8300000, guid: 2db17db38dbe0d14d8e98582963f2e90, type: 3}
+    _volume: 0.8
+  _bossShot:
+    _clip: {fileID: 8300000, guid: bbc667bcd255b2146a9aa0fdf2b7230a, type: 3}
+    _volume: 0.9
+  _bossBreak:
+    _clip: {fileID: 8300000, guid: affff96d7bb841840a2861210a6f0249, type: 3}
+    _volume: 1
+  _playerHit:
+    _clip: {fileID: 8300000, guid: f4f54580b4ca4124abcc6e86b6ab5994, type: 3}
+    _volume: 0.9
   _pitchJitter: 0.04

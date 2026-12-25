@@ -40,7 +40,7 @@ Không có.
 |---|---|---|---|---|
 | `Assets/_Project/Models/Weapons/SM_Weapon_*.fbx` (6 file) | Mô hình sáu súng, 3.240 đến 5.986 tam giác | `Tools/blender/build_models.py`; file nguồn ở `ArtSource/Blender/` | Prefab trong `Prefabs/Weapons/` | Có |
 | `Assets/_Project/Models/Targets/SM_Target_Board.fbx` | Mô hình bia, 3.808 tam giác | Như trên | `PracticeTarget.prefab` | Có |
-| `Assets/_Project/Models/Targets/SM_Target_Drone.fbx`, `SM_Target_Boss.fbx` | Mô hình drone (5.680) và boss (11.822 tam giác) | Như trên | `Prefabs/Targets/`, chờ luật chơi ở M7 | Không |
+| `Assets/_Project/Models/Targets/SM_Target_Drone.fbx`, `SM_Target_Boss.fbx` | Mô hình drone (5.680) và boss (11.822 tam giác) | Như trên | `Prefabs/Targets/`, có luật chơi từ M7 | Có |
 | `Assets/_Project/Art/Shaders/` | Shader mô hình và shader phát sáng | Viết tay | Mọi mô hình, mọi hiệu ứng | Có |
 | `Assets/_Project/Art/Effects/T_FX_Beam.png` | Hình dải sáng của tia laser | Tạo bằng code | Tia laser | Có |
 | `Assets/_Project/Art/WeaponIcons/` (6 ảnh) | Biểu tượng súng | Kết xuất từ mô hình bằng `build_models.py` | Đã dùng ở Kho vũ khí, Chọn vũ khí và giao diện bắn | Có |
@@ -110,4 +110,27 @@ Bản giấy phép nằm cạnh file.
 
 ---
 
-*Cập nhật lần cuối: M6 (26/12/2026).*
+## Mục tiêu và boss (M7)
+
+Không tải thêm gì từ ngoài.
+
+| Asset trong `Assets/_Project/` | Tạo bằng | Giấy phép | Dùng ở đâu | Có trong APK |
+|---|---|---|---|---|
+| `Models/Targets/SM_Target_Orb.fbx`, `SM_Target_Hologram.fbx`, `SM_Target_BossOrb.fbx` (2.962, 2.296 và 1.832 tam giác) | `Tools/blender/build_models.py`; file nguồn ở `ArtSource/Blender/` | Của project | Mục tiêu nổi, hình chiếu, cầu năng lượng của boss | Có |
+| `Art/Shaders/Hologram.shader`, `Art/Targets/` (2 vật liệu) | Viết tay; vật liệu tạo bằng `TargetArtBuilder` | Của project | Hình chiếu và khiên của boss | Có |
+| `Art/UI/UI_Vignette.png` | `Tools/make_ui_art.py` | Của project | Chớp đỏ ở viền màn hình khi trúng đạn | Có |
+
+Sáu âm thanh trộn thêm từ bộ **Sci-Fi Sounds** của Kenney (CC0 1.0) đã ghi ở phần M5, nằm trong `Audio/Weapons/`:
+
+| File | File gốc |
+|---|---|
+| `SFX_ShieldHit` | `laserRetro_000`, `impactMetal_001`, `forceField_001` |
+| `SFX_BossAlarm` | `laserRetro_004`, `spaceEngineLow_001` |
+| `SFX_BossShield` | `laserRetro_003`, `doorClose_001`, `forceField_003` |
+| `SFX_BossShot` | `laserLarge_003`, `slime_000` |
+| `SFX_BossBreak` | `explosionCrunch_004`, `explosionCrunch_001`, `impactMetal_003` |
+| `SFX_PlayerHit` | `laserRetro_002`, `explosionCrunch_002` |
+
+---
+
+*Cập nhật lần cuối: M7 (26/12/2026).*

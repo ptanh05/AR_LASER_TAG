@@ -13,6 +13,7 @@ namespace ARLaserTag.UI
         [SerializeField] private TMP_Text _killsText;
         [SerializeField] private TMP_Text _accuracyText;
         [SerializeField] private TMP_Text _shotsText;
+        [SerializeField] private TMP_Text _bossText;
         [SerializeField] private Button _againButton;
         [SerializeField] private Button _leaderboardButton;
         [SerializeField] private Button _homeButton;
@@ -34,6 +35,7 @@ namespace ARLaserTag.UI
             _killsText.text = match.Kills.ToString("N0", TextCatalog.Numbers);
             _accuracyText.text = Texts.Format("format.percent", match.Accuracy * 100f);
             _shotsText.text = Texts.Format("result.shots", match.ShotsHit, match.ShotsFired);
+            _bossText.text = Texts.Get(match.BossDefeated ? "result.boss_defeated" : "result.boss_alive");
         }
     }
 }
