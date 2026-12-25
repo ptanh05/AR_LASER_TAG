@@ -1,0 +1,30 @@
+{
+    "name": "ARLaserTag.Tests.EditMode",
+    "rootNamespace": "ARLaserTag.Tests.EditMode",
+    "references": [
+        "ARLaserTag.Core",
+        "ARLaserTag.AR",
+        "ARLaserTag.Utilities",
+        "ARLaserTag.Bootstrap",
+        "Unity.XR.ARFoundation",
+        "Unity.XR.ARSubsystems",
+        "Unity.XR.Management",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

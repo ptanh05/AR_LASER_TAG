@@ -1,0 +1,6 @@
+{
+    "name": "ARLaserTag.AR",
+    "rootNamespace": "ARLaserTag.AR",
+    "references": ["ARLaserTag.Core", "ARLaserTag.Utilities", "Unity.XR.ARFoundation", "Unity.XR.ARSubsystems"],
+    "autoReferenced": false
+}

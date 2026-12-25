@@ -1,0 +1,271 @@
+# Lộ trình triển khai — AR Laser Tag
+
+Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo và chờ phê duyệt trước khi sang milestone tiếp theo.
+
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 đã xong phần code và kiểm thử trên máy tính, đang chờ kiểm tra trên điện thoại thật.
+
+---
+
+## Trạng thái kiểm thử
+
+| Trạng thái | Bằng chứng cần có |
+|---|---|
+| `IMPLEMENTED` | Code đã viết |
+| `COMPILED` | Unity biên dịch, Console 0 lỗi, 0 cảnh báo |
+| `UNIT TESTED` | Test EditMode chạy và đạt |
+| `PLAYMODE TESTED` | Test PlayMode hoặc XR Simulation chạy và đạt |
+| `DEVICE VERIFIED` | Chạy trên điện thoại thật; phải có ảnh, video hoặc log |
+| `PRODUCTION READY` | Đạt cả hiệu năng, ổn định và nghiệm thu milestone |
+
+---
+
+## M0 — Kiểm tra chỉ đọc
+
+**Trạng thái:** HOÀN THÀNH — được phê duyệt ngày 25/12/2026
+
+**Mục tiêu:** Đọc toàn bộ project và môi trường, lập báo cáo kiểm tra.
+
+**Tiêu chí nghiệm thu:** Báo cáo `M0_PROJECT_AUDIT.md` được phê duyệt.
+
+**Phạm vi M0:** Chỉ đọc. Không cài package, không tải asset, không tạo hoặc sửa scene, không viết gameplay code, không chạy build. File duy nhất tạo ra là báo cáo.
+
+---
+
+## M1 — AR Foundation và build Android
+
+**Trạng thái:** ĐANG THỰC HIỆN (bắt đầu 25/12/2026) — chờ kiểm tra trên điện thoại thật
+
+**Mức kiểm thử đã đạt:** `PLAYMODE TESTED` (XR Simulation). Chưa `DEVICE VERIFIED`. Máy ảo chỉ xác nhận được giao diện và nhánh báo lỗi; xem mục 7.1 của `BUILD_GUIDE.md`.
+
+**Mục tiêu:** Một APK chạy trên điện thoại thật, hiển thị hình camera và theo dõi vị trí.
+
+**Các bước kỹ thuật:**
+1. Cài Unity 6000.3.31f1 kèm module Android; tạo project URP mới tại `C:\Workspace\ARLaserTag`.
+2. Khởi tạo Git repository trên máy, cấu hình `.gitignore` và Git LFS.
+3. Cài AR Foundation 6.3.5 và ARCore 6.3.5 qua Package Manager.
+4. Chuyển sang nền tảng Android; đặt API tối thiểu 29, API mục tiêu 36; bật AR Required; khóa hướng màn hình.
+5. Thêm `ARBackgroundRendererFeature` và `ARCommandBufferSupportRendererFeature` vào `Mobile_Renderer`.
+6. Chạy `ProjectConfigurator.ConfigureAll()`.
+7. Chạy `SmokeTestSceneBuilder.Build()` để tạo scene thử.
+8. Build APK phát triển bằng `AndroidBuilder.BuildDevelopmentApk()`.
+9. Cài APK lên điện thoại qua USB; đọc logcat lọc theo `[ARLT]`.
+10. Kiểm tra căn chỉnh trang nhớ 16 KB bằng `Tools/check-16kb.py`.
+
+**Tiêu chí nghiệm thu:**
+- APK cài được lên điện thoại (không lỗi khi cài).
+- Ứng dụng mở, hiện cảnh báo an toàn bằng tiếng Việt.
+- Người dùng chấp nhận, ứng dụng xin quyền camera.
+- Sau khi cấp quyền, hiển thị hình camera thật và trạng thái theo dõi AR bằng tiếng Việt.
+- Khi di chuyển điện thoại, trạng thái cập nhật đúng (Đang khởi tạo → Theo dõi tốt).
+- Log `[ARLT]` xuất hiện đúng lúc thay đổi trạng thái (không log mỗi frame).
+- Console Unity 0 lỗi, 0 cảnh báo khi biên dịch.
+
+**Kế hoạch kiểm thử:**
+
+| Bước | Trạng thái đạt được |
+|---|---|
+| Unity biên dịch, Console 0 lỗi | COMPILED |
+| Test EditMode cho logic trạng thái phiên AR | UNIT TESTED |
+| Chạy scene với XR Simulation trong Editor | PLAYMODE TESTED |
+| Cài APK, thấy camera, di chuyển và quan sát theo dõi, lưu log | DEVICE VERIFIED |
+
+**Rủi ro M1:**
+- `GameActivity` không tương thích ARCore → thử chuyển sang `Activity`.
+- Camera đen trên Vulkan → thử OpenGLES3.
+- Điện thoại không có trong danh sách hỗ trợ ARCore → không làm gì được.
+- Lỗi Gradle khi build → xem log và cập nhật cấu hình Gradle.
+
+---
+
+## M2 — Theo dõi, mặt phẳng, căn chỉnh marker
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Mục tiêu:** Phát hiện mặt phẳng; quét marker để lấy gốc tọa độ sân; đo và ghi nhận sai số.
+
+**Tiêu chí nghiệm thu:**
+- Có bảng sai số đo bằng thước (vị trí và góc xoay tại cự ly tối thiểu 5 m).
+- Mất theo dõi AR được phát hiện và phục hồi đúng cách.
+- Marker A4 được nhận diện ổn định ở khoảng cách và góc hợp lý.
+
+**Việc chuyển từ M1:** khi `ARSessionManager` hoặc `ARTrackingMonitor` bị tắt giữa chừng, trạng thái cũ vẫn giữ nguyên và không có sự kiện báo ra ngoài. M1 không tắt hai component này nên chưa gây lỗi; M2 cần xử lý nếu có màn hình thoát AR.
+
+---
+
+## M3 — Đặt sân và mục tiêu
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Mục tiêu:** Người chơi đặt sân đấu bằng marker; mục tiêu ở đúng vị trí khi đi quanh.
+
+**Tiêu chí nghiệm thu:**
+- Mục tiêu giữ nguyên vị trí trong hệ tọa độ sân khi người chơi đi quanh.
+- Đo được độ trôi (drift) của tọa độ theo thời gian.
+
+---
+
+## M4 — Bắn và trúng đạn
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Mục tiêu:** Hai cơ chế bắn hoạt động; nạp đạn và đổi súng; unit test đầy đủ.
+
+**Tiêu chí nghiệm thu:**
+- Raycast và đạn bay đều hoạt động và trúng đúng mục tiêu.
+- Nạp đạn hoạt động đúng thời gian.
+- Đổi súng hoạt động.
+- Unit test cho sát thương và cơ chế đạn chạy và đạt.
+
+---
+
+## M5 — 6 súng, animation, VFX, âm thanh
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Mục tiêu:** Đủ 6 khẩu súng có model, animation, VFX và âm thanh; có mẫu bia, drone và boss.
+
+**Tiêu chí nghiệm thu:**
+- Đủ 6 súng trong project và chạy được trên điện thoại thật.
+- Mỗi súng đúng ngân sách đồ họa (< 6.000 tam giác, 1–2 material, texture ≤ 1024).
+- Có mẫu bia, drone và boss; giấy phép đã ghi vào `ASSET_INVENTORY.md`.
+- Animation, VFX và âm thanh bắn/nạp đạn không làm tụt dưới 30 FPS.
+
+---
+
+## M6 — 16 màn hình giao diện, nhạc nền
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Mục tiêu:** Đủ 16 màn hình UI; tiếng Việt không lỗi font; nhạc nền có giấy phép.
+
+**Tiêu chí nghiệm thu:**
+- Mọi nút bấm có chức năng hoặc không hiển thị (không có nút chết).
+- Tiếng Việt có dấu hiển thị đúng trên mọi màn hình.
+- Nhạc nền có giấy phép rõ ràng (CC0 hoặc tương đương), ghi vào `ASSET_INVENTORY.md`, và chỉnh được âm lượng.
+
+---
+
+## M7 — Hoàn thiện chế độ Luyện Tập Bắn Súng
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Mục tiêu:** Chơi trọn vẹn chế độ đơn người từ mở ứng dụng đến kết quả.
+
+**Tiêu chí nghiệm thu:**
+- Chơi hết một phiên Luyện Tập Bắn Súng mà không có lỗi.
+- Có boss xuất hiện và hành vi đúng thiết kế.
+- Điểm được tính và hiển thị đúng.
+- Điểm cao được lưu và hiển thị khi mở lại (lưu cục bộ).
+
+---
+
+## M8 — Kiến trúc multiplayer
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Phụ thuộc:** Tài khoản Photon; hai điện thoại thật.
+
+**Mục tiêu:** Hai máy vào chung phòng và thấy vị trí của nhau.
+
+**Tiêu chí nghiệm thu:**
+- Hai điện thoại vào chung phòng Fusion và thấy vị trí nhau trong hệ tọa độ sân đấu.
+- Vị trí được đồng bộ với độ trễ chấp nhận được trong mạng LAN.
+
+---
+
+## M9 — Chế độ Đấu Tự Do
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Phụ thuộc:** M8 hoàn thành; hai điện thoại thật.
+
+**Mục tiêu:** Trận nhiều người hoàn chỉnh; xác thực trúng đạn; kết nối lại được.
+
+**Tiêu chí nghiệm thu:**
+- Trận Đấu Tự Do nhiều người chơi hoàn chỉnh từ đầu đến cuối không có lỗi.
+- Trúng đạn được xác thực phía server (Cloud Code hoặc host, tuỳ kiến trúc).
+- Mất kết nối và kết nối lại hoạt động không mất trận.
+
+---
+
+## M10 — Backend
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Phụ thuộc:** Liên kết Unity Dashboard; tài khoản UGS.
+
+**Mục tiêu:** Đăng nhập, lưu trữ điểm và xếp hạng; client bị sửa không ghi được điểm giả.
+
+**Tiêu chí nghiệm thu:**
+- Đăng nhập hoạt động (Unity Authentication).
+- Điểm và tiến trình được lưu và tải lại đúng.
+- Bảng xếp hạng hiển thị đúng.
+- Client bị sửa không thể ghi điểm giả trực tiếp (Cloud Code chặn).
+
+---
+
+## M11 — Chế độ Đấu Theo Đội và Sinh Tồn Đồng Đội
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Mục tiêu:** Hai chế độ chơi nhóm hoàn chỉnh.
+
+**Tiêu chí nghiệm thu (nghiệm thu riêng từng chế độ):**
+
+*Đấu Theo Đội:*
+- Chơi hết một trận Đấu Theo Đội không có lỗi.
+- Đội thắng được xác định đúng.
+- Kết quả trận được lưu và hiển thị đúng.
+
+*Sinh Tồn Đồng Đội:*
+- Chơi hết một trận Sinh Tồn Đồng Đội không có lỗi.
+- Đếm đúng số người còn sống.
+- Điều kiện thua (tất cả người trong đội đã chết) kích hoạt đúng lúc và kết thúc trận.
+
+---
+
+## M12 — Tối ưu và kiểm thử
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Mục tiêu:** Đạt FPS mục tiêu ổn định; không quá nhiệt sau 15 phút.
+
+**Tiêu chí nghiệm thu:**
+- Đạt 60 FPS trên máy khá và 30 FPS trên máy yếu (đo bằng Unity Profiler trên thiết bị).
+- Phiên chơi 15 phút không tụt FPS do nhiệt.
+- Có số liệu profiling (draw call, tam giác, bộ nhớ) ghi vào tài liệu.
+
+---
+
+## M13 — Bản phát hành thử
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Phụ thuộc:** Tài khoản Google Play Console (25 USD); trang chính sách quyền riêng tư công khai.
+
+**Mục tiêu:** AAB ký hợp lệ, sẵn sàng cho closed test.
+
+**Tiêu chí nghiệm thu:**
+- File AAB ký với Play App Signing.
+- Vượt kiểm tra trang nhớ 16 KB (tất cả `.so` đạt `2**14`).
+- Đủ hồ sơ: Data safety form, phân loại IARC, chính sách quyền riêng tư.
+- Closed test được tạo và ít nhất một người thử cài được.
+
+---
+
+## M14 — Google Play
+
+**Trạng thái:** CHƯA BẮT ĐẦU
+
+**Phụ thuộc:** M13 hoàn thành; 12 người thử liên tục 14 ngày.
+
+**Mục tiêu:** Ứng dụng được phát hành trên Google Play.
+
+**Tiêu chí nghiệm thu:**
+- Đủ 12 người thử trong 14 ngày (yêu cầu tài khoản cá nhân mới).
+- Ứng dụng vượt qua quá trình duyệt của Google Play.
+- Ứng dụng có thể tải về từ Google Play Store.
+
+---
+
+*Tài liệu này được cập nhật sau mỗi milestone. Không chỉnh sửa trực tiếp — cập nhật qua báo cáo milestone.*

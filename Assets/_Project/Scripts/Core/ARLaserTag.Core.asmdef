@@ -1,0 +1,6 @@
+{
+    "name": "ARLaserTag.Core",
+    "rootNamespace": "ARLaserTag.Core",
+    "references": [],
+    "autoReferenced": false
+}

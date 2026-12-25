@@ -1,0 +1,40 @@
+{
+    "name": "ARLaserTag.Editor",
+    "rootNamespace": "ARLaserTag.Editor",
+    "references": [
+        "ARLaserTag.Core",
+        "ARLaserTag.Utilities",
+        "ARLaserTag.AR",
+        "ARLaserTag.Bootstrap",
+        "Unity.XR.ARFoundation",
+        "Unity.XR.ARFoundation.Editor",
+        "Unity.XR.ARSubsystems",
+        "Unity.XR.ARSubsystems.Editor",
+        "Unity.XR.ARCore",
+        "Unity.XR.ARCore.Editor",
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor",
+        "Unity.XR.CoreUtils",
+        "Unity.XR.CoreUtils.Editor",
+        "Unity.XR.Simulation",
+        "Unity.XR.Simulation.Editor",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "Unity.TextMeshPro.Editor",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.Editor",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

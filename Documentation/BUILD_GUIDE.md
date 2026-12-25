@@ -1,0 +1,353 @@
+# Hướng dẫn build — AR Laser Tag
+
+Hướng dẫn này mô tả các bước từ khi mở project đến khi cài APK lên điện thoại và đọc log.
+
+---
+
+## 1. Mở project
+
+1. Mở **Unity Hub**.
+2. Chọn **Open → Add project from disk**.
+3. Trỏ đến `C:\Workspace\ARLaserTag`.
+4. Chọn editor **6000.3.31f1** (xem mục 2 để cài nếu chưa có).
+5. Chờ Unity import asset và biên dịch script lần đầu (có thể mất vài phút).
+6. Kiểm tra Console: không được có lỗi.
+
+---
+
+## 2. Cài Unity 6000.3.31f1 và module Android
+
+### 2.1 Cài Editor
+
+1. Mở **Unity Hub → Installs → Install Editor**.
+2. Tìm phiên bản **6000.3.31f1 (LTS)**.
+   - Nếu không thấy: chọn **Archive** → tải từ trang Unity Archive.
+3. Trong bước chọn module, bắt buộc tích:
+   - **Android Build Support**
+   - **Android SDK & NDK Tools** (xem mục 2.2 nếu muốn dùng lại SDK của 6000.4)
+   - **OpenJDK**
+4. Nhấn **Install** và chờ hoàn thành.
+
+### 2.2 Dùng lại SDK, NDK và JDK của Unity 6000.4.7f1
+
+Trên máy đang phát triển, Unity 6000.3.31f1 chỉ cài phần Android Build Support, **không** cài SDK, NDK và OpenJDK riêng. Ba bộ công cụ này lấy từ bản Unity 6000.4.7f1 đã có sẵn:
+
+| Công cụ | Đường dẫn (bên trong `C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\`) | Phiên bản |
+|---|---|---|
+| Android SDK | `SDK` | Platform 34, 35, 36; build-tools 36.0.0 |
+| Android NDK | `NDK` | 27.2.12479018 |
+| JDK | `OpenJDK` | 17.0.9 |
+
+- **Build từ dòng lệnh:** truyền ba đường dẫn này bằng tham số (xem mục 6.2). Không cần sửa Preferences.
+- **Build từ menu Unity:** vào **Edit → Preferences → External Tools**, bỏ tích mục "Installed with Unity" của JDK, SDK, NDK rồi điền ba đường dẫn trên.
+
+> Unity lưu các đường dẫn này theo tài khoản Windows, dùng chung cho mọi bản Unity 6. Nếu gỡ bản 6000.4.7f1 thì phải cài SDK, NDK, OpenJDK cho bản 6000.3 qua Unity Hub.
+
+### 2.3 Thêm `adb` vào PATH (một lần)
+
+`adb` là công cụ nói chuyện với điện thoại, nằm sẵn trong bộ SDK ở trên. Các lệnh `adb` trong tài liệu này chỉ chạy được sau khi Windows biết chỗ của nó:
+
+1. Mở menu Start, gõ **environment variables**, chọn **Edit environment variables for your account**.
+2. Chọn dòng **Path** → **Edit** → **New**, dán đường dẫn:
+   ```
+   C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools
+   ```
+3. Nhấn **OK**, đóng cửa sổ lệnh đang mở rồi mở lại. Gõ `adb version` để kiểm tra.
+
+> Máy đã cài Android Studio thì có thể dùng `%LOCALAPPDATA%\Android\Sdk\platform-tools`. Chỉ thêm một trong hai, vì hai bản `adb` khác phiên bản chạy cùng lúc sẽ ngắt kết nối của nhau.
+
+---
+
+## 3. Kết nối điện thoại thật
+
+### 3.1 Bằng cáp USB
+
+> Thực hiện một lần trên mỗi điện thoại mới.
+
+1. Vào **Cài đặt → Thông tin điện thoại**.
+2. Nhấn vào **Số phiên bản** (Build number) **7 lần liên tiếp** cho đến khi thấy thông báo "Bạn là developer".
+3. Quay lại **Cài đặt → Tùy chọn nhà phát triển** (Developer options).
+4. Bật **USB debugging**.
+5. Kết nối điện thoại với máy tính qua cáp USB; chấp nhận hộp thoại "Cho phép USB debugging" trên điện thoại.
+6. Kiểm tra kết nối: `adb devices` phải hiện serial number của điện thoại.
+
+### 3.2 Bằng Wi-Fi, không cần cáp (Android 11 trở lên)
+
+1. Điện thoại và máy tính dùng chung một mạng Wi-Fi.
+2. Trên điện thoại: **Tùy chọn nhà phát triển → Gỡ lỗi qua Wi-Fi** (Wireless debugging), bật lên rồi chạm vào dòng chữ để mở màn hình ghép nối.
+3. Ghép nối theo một trong hai cách:
+   - **Có Android Studio:** **Device Manager → Pair Devices Using Wi-Fi**, quét mã QR hoặc nhập mã 6 số.
+   - **Chỉ có `adb`:** trên điện thoại chọn **Ghép nối thiết bị bằng mã ghép nối**, rồi gõ hai lệnh dưới đây. Địa chỉ và cổng lấy từ màn hình điện thoại; cổng ghép nối và cổng kết nối là hai số khác nhau.
+     ```
+     adb pair <địa chỉ IP>:<cổng ghép nối>
+     adb connect <địa chỉ IP>:<cổng kết nối>
+     ```
+4. Chỉ cần ghép nối một lần; sau đó `adb devices` thấy điện thoại như khi cắm cáp.
+
+Nguồn: [Run apps on a hardware device](https://developer.android.com/studio/run/device).
+
+### 3.3 Không kết nối được bằng cả hai cách
+
+Gửi file APK sang điện thoại rồi mở để cài. AR vẫn chạy bình thường nhưng không đọc được log trên máy tính.
+
+> Kiểm tra model điện thoại trong [danh sách thiết bị hỗ trợ ARCore](https://developers.google.com/ar/devices) trước khi tiến hành build.
+
+---
+
+## 4. Cấu hình project (bắt buộc, chỉ làm một lần)
+
+Chạy menu **AR Laser Tag → Cấu hình project** trong Unity Editor.
+
+Thao tác này gọi `ProjectConfigurator.ConfigureAll()` và tự động thực hiện:
+- Đặt tên công ty, tên ứng dụng, phiên bản và Application ID.
+- Đặt Android API tối thiểu = 29, API mục tiêu = 36.
+- Đặt Scripting Backend = IL2CPP, Architecture = ARM64, Application Entry Point = GameActivity.
+- Đặt Graphics API theo thứ tự: Vulkan, OpenGLES3.
+- Khóa màn hình nằm ngang (Landscape Left).
+- Chỉ dùng Input System mới.
+- XR Management: ARCore cho Android (AR Required, Depth Optional); XR Simulation cho chạy thử trong Editor.
+- Thêm `ARBackgroundRendererFeature` vào `Mobile_Renderer` và `PC_Renderer`.
+- Thêm `ARCommandBufferSupportRendererFeature` vào `Mobile_Renderer` (cần cho Vulkan).
+- Đặt Depth Priming Mode của renderer là Disabled (cần cho XR Simulation).
+
+Mỗi mục đều được đọc lại sau khi đặt; nếu không khớp, hàm báo lỗi và dừng.
+
+Hàm này **idempotent**: chạy nhiều lần không gây hại. Nếu ném exception, kiểm tra Console để biết nguyên nhân.
+
+**Chạy từ dòng lệnh (batch mode):**
+```
+"C:\Program Files\Unity\Hub\Editor\6000.3.31f1\Editor\Unity.exe" ^
+  -batchmode -nographics -buildTarget Android ^
+  -projectPath "C:\Workspace\ARLaserTag" ^
+  -executeMethod ARLaserTag.Editor.ProjectConfigurator.ConfigureAll ^
+  -logFile logs\configure.log ^
+  -quit
+```
+
+---
+
+## 5. Tạo scene thử AR
+
+Chạy menu **AR Laser Tag → Tạo scene thử AR** trong Unity Editor.
+
+Thao tác này gọi `SmokeTestSceneBuilder.Build()` và tự động tạo:
+- `Assets/_Project/Scenes/ARSmokeTest.unity` (scene thử tối giản).
+- `Assets/_Project/ScriptableObjects/ArTrackingSettings.asset` (cài đặt tracking).
+- `Assets/_Project/Art/Fonts/ARLaserTag_Vi.asset` (font có đủ chữ tiếng Việt, tạo từ LiberationSans).
+- Đặt scene này là scene duy nhất được bật trong Build Settings.
+
+Nếu scene đã tồn tại, menu hỏi xác nhận trước khi ghi đè. Ở batch mode, hàm báo lỗi và dừng, trừ khi thêm tham số `-forceRebuildScene`.
+
+**Scene ARSmokeTest gồm:**
+- Cảnh báo an toàn AR (xuất hiện đầu tiên, người dùng phải chấp nhận).
+- Yêu cầu quyền camera.
+- Hình camera AR thật (sau khi được cấp quyền).
+- Dòng trạng thái theo dõi AR bằng tiếng Việt.
+- Dòng chẩn đoán: vị trí camera (m, 2 chữ số thập phân), FPS, graphics API.
+- Nút "Thử lại" (chỉ khi thất bại và có thể thử lại).
+- Nút "Mở Cài đặt" (chỉ khi quyền camera bị chặn vĩnh viễn).
+
+---
+
+## 6. Build APK phát triển
+
+### 6.1 Build từ menu Unity
+
+Chạy menu **AR Laser Tag → Build APK thử**.
+
+Thao tác này gọi `AndroidBuilder.BuildDevelopmentApk()`. APK được lưu tại:
+```
+Builds\Android\ARLaserTag-dev.apk
+```
+
+Nếu build thất bại, hàm ném exception và Unity hiện lỗi trong Console.
+
+### 6.2 Build từ dòng lệnh
+
+```
+"C:\Program Files\Unity\Hub\Editor\6000.3.31f1\Editor\Unity.exe" ^
+  -batchmode -nographics -buildTarget Android ^
+  -projectPath "C:\Workspace\ARLaserTag" ^
+  -executeMethod ARLaserTag.Editor.AndroidBuilder.BuildDevelopmentApk ^
+  -androidSdkRoot "C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK" ^
+  -androidNdkRoot "C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\NDK" ^
+  -androidJdkRoot "C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK" ^
+  -logFile logs\build.log ^
+  -quit
+```
+
+Đóng project trong Unity Editor trước khi chạy: mỗi project chỉ mở được trong một Unity tại một thời điểm.
+
+Dùng `-buildOutput <đường dẫn file .apk>` để lưu APK ở chỗ khác.
+
+### 6.3 Yêu cầu build
+
+- Phải chạy `ConfigureAll()` ít nhất một lần trước khi build.
+- Lần đầu cần internet để Gradle tải thư viện Android.
+- Lần build đầu trên máy này mất khoảng 4 phút (231 giây, đo ngày 25/12/2026). Các lần sau nhanh hơn nhờ cache trong `Library/`.
+
+---
+
+## 7. Cài APK lên điện thoại
+
+```
+adb install -r Builds\Android\ARLaserTag-dev.apk
+```
+
+- `-r`: ghi đè bản cũ nếu đã cài.
+- Nếu có nhiều thiết bị: thêm `-s <serial>` để chỉ định đúng máy (`adb devices` để xem serial).
+
+**Khởi chạy từ dòng lệnh (tùy chọn):**
+```
+adb shell am start -n com.arlasertag.prototype/com.unity3d.player.UnityPlayerGameActivity
+```
+
+Thay `UnityPlayerGameActivity` bằng `UnityPlayerActivity` nếu chuyển sang `Activity` (xem mục 11).
+
+### 7.1 Chạy trên máy ảo Android Studio
+
+Máy ảo chỉ dùng để xem giao diện và các nhánh báo lỗi. **Không kiểm tra được AR trên máy ảo**, vì ARCore cho máy ảo chỉ hỗ trợ app x86 ([nguồn](https://developers.google.com/ar/develop/java/emulator)), còn APK của dự án là ARM64.
+
+Trên máy ảo phải mở ứng dụng bằng lệnh dưới đây để dùng OpenGL ES 3:
+
+```
+adb -s emulator-5554 install -r Builds\Android\ARLaserTag-dev.apk
+adb -s emulator-5554 shell "am start -n com.arlasertag.prototype/com.unity3d.player.UnityPlayerGameActivity -e unity '-force-gles30'"
+```
+
+Nếu chạm vào biểu tượng ứng dụng như bình thường, bản Development sẽ dùng Vulkan và **bị sập sau vài giây**. Lỗi `SIGSEGV` nằm trong trình điều khiển Vulkan của máy ảo (`vulkan.ranchu.so`, hàm `vkSetDebugUtilsObjectName`), không nằm trong code của dự án. Vulkan trên điện thoại thật chưa được kiểm tra.
+
+| Kiểm tra trên máy ảo Pixel 9, Android 17 (API 37), 25/12/2026 | Kết quả |
+|---|---|
+| Cài APK | Đạt |
+| Chạy trên hệ điều hành dùng trang nhớ 16 KB | Đạt (máy ảo này dùng trang nhớ 16 KB) |
+| Mở bằng Vulkan | Sập do trình điều khiển máy ảo |
+| Mở bằng OpenGL ES 3 | Đạt |
+| Cảnh báo an toàn, tiếng Việt đủ dấu, màn hình ngang | Đạt |
+| Thiếu dịch vụ ARCore → mở CH Play để cài | Đạt |
+| Bỏ qua việc cài → báo lỗi tiếng Việt và hiện nút "Thử lại" | Đạt |
+| Nút "Thử lại" chạy lại từ đầu | Đạt |
+| Ra màn hình chính rồi quay lại, tắt rồi mở màn hình | Đạt |
+| Hộp thoại xin quyền camera | Chưa kiểm tra được (chỉ hiện sau khi có dịch vụ ARCore) |
+| Hình camera AR, theo dõi chuyển động | Không kiểm tra được trên máy ảo |
+
+---
+
+## 8. Đọc log từ điện thoại
+
+Mọi sự kiện quan trọng của ứng dụng được ghi với prefix `[ARLT]`.
+
+**Lọc log theo prefix:**
+```
+adb logcat -s Unity | findstr /C:"[ARLT]"
+```
+
+**Xem tất cả log Unity:**
+```
+adb logcat -s Unity
+```
+
+**Lưu log ra file:**
+```
+adb logcat -s Unity | findstr /C:"[ARLT]" > logs\device.log
+```
+
+**Các dòng log cần thấy khi mọi thứ hoạt động đúng:**
+```
+[ARLT] Pha thay đổi: CheckingSupport (lý do: None)
+[ARLT] Pha thay đổi: InstallingServices (lý do: None)      (chỉ khi cần cài dịch vụ ARCore)
+[ARLT] Pha thay đổi: RequestingCameraPermission (lý do: None)
+[ARLT] Pha thay đổi: Starting (lý do: None)
+[ARLT] Pha thay đổi: Running (lý do: None)
+[ARLT] Tracking thay đổi: Lost/Initializing
+[ARLT] Tracking thay đổi: Good/None
+```
+
+---
+
+## 9. Danh sách kiểm tra M1 trên thiết bị thật
+
+Ghi kết quả vào bảng sau sau khi chạy thử trên điện thoại:
+
+| # | Kiểm tra | Kết quả | Ngày | Ghi chú |
+|---|---|---|---|---|
+| 1 | APK cài được, không lỗi khi cài | | | |
+| 2 | Ứng dụng mở không crash | | | |
+| 3 | Cảnh báo an toàn hiển thị bằng tiếng Việt có dấu | | | |
+| 4 | Nhấn chấp nhận cảnh báo → ứng dụng xin quyền camera | | | |
+| 5 | Từ chối quyền → hiện thông báo cần quyền camera và nút "Thử lại"; từ chối hẳn → hiện nút "Mở Cài đặt" | | | |
+| 6 | Cấp quyền → thấy hình camera thật (không đen) | | | |
+| 7 | Trạng thái tracking hiển thị bằng tiếng Việt | | | |
+| 8 | Tracking chuyển từ "Đang làm quen với không gian…" sang "Theo dõi chuyển động tốt" | | | |
+| 9 | Dòng chẩn đoán hiển thị vị trí, FPS, graphics API | | | |
+| 10 | FPS > 20 (không bị giật nặng) | | | |
+| 11 | Log `[ARLT]` xuất hiện đúng lúc, không log mỗi frame | | | |
+| 12 | Nút "Thử lại" hoạt động khi có lỗi | | | |
+| 13 | Nút "Mở Cài đặt" mở đúng trang cài đặt của ứng dụng; cấp quyền rồi quay lại thì AR tự chạy tiếp | | | |
+| 14 | Để yên 3 phút khi AR đang chạy: màn hình không tự tắt | | | |
+
+---
+
+## 10. Kiểm tra trang nhớ 16 KB
+
+Từ 01/02/2027, bản cập nhật trên Google Play không hỗ trợ trang nhớ 16 KB sẽ không phát hành được. Kiểm tra ngay từ bản build M1.
+
+```
+python -I Tools\check-16kb.py Builds\Android\ARLaserTag-dev.apk
+```
+
+Script sẽ liệt kê từng file `.so` trong APK và cho biết có đạt căn chỉnh 16 KB hay không.
+
+**Đối chiếu bằng công cụ của Google (nếu cần):**
+```
+"C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\build-tools\36.0.0\zipalign.exe" -c -P 16 -v 4 Builds\Android\ARLaserTag-dev.apk
+```
+
+Dòng cuối phải là `Verification successful`. Lệnh này chỉ kiểm tra vị trí file trong APK; phần bên trong từng file `.so` do script Python ở trên kiểm tra.
+
+> Unity 6 đã hỗ trợ 16 KB. Rủi ro nằm ở thư viện `.so` của bên thứ ba (ARCore, Photon). Nếu có thư viện không đạt, cần cập nhật lên phiên bản mới hoặc thay thế.
+
+---
+
+## 11. Xử lý sự cố thường gặp
+
+### Camera hiển thị màu đen
+
+- **Nguyên nhân phổ biến:** lỗi Vulkan trên một số máy.
+- **Cách thử:** vào **Player Settings → Graphics APIs**, chuyển OpenGLES3 lên trên Vulkan.
+- Nếu ổn với OpenGLES3: ghi nhận vào báo cáo M1 để xử lý dần.
+
+### Thiết bị không hỗ trợ
+
+- Ứng dụng hiện thông báo "Thiết bị này không hỗ trợ AR".
+- Kiểm tra model máy trong [danh sách hỗ trợ ARCore](https://developers.google.com/ar/devices).
+- Máy không có trong danh sách thì không chạy được AR; phải dùng máy khác.
+
+### Google Play Services for AR chưa cài
+
+- Ứng dụng sẽ hỏi người dùng cài ARCore từ Google Play.
+- Dòng "Đang cài đặt dịch vụ ARCore…" hiển thị trong lúc chờ.
+- Sau khi cài xong, trạng thái chuyển sang xin quyền camera tự động.
+
+### Lỗi Gradle khi build
+
+- Xem log tại `logs\build.log`, tìm dòng `BUILD FAILED`.
+- Lỗi `Could not find SDK` → kiểm tra lại đường dẫn SDK trong Preferences.
+- Lỗi `Minimum target SDK` → đảm bảo API tối thiểu đặt là 29.
+- Lỗi về AGP version → thường do package ARCore không phù hợp; kiểm tra lại phiên bản.
+
+### GameActivity không tương thích ARCore
+
+- **Triệu chứng:** crash ngay khi mở, hoặc camera không hoạt động.
+- **Cách thử:** vào **Player Settings → Android → Application Entry Point**, chuyển từ `GameActivity` sang `Activity`.
+- Build lại và thử trên máy.
+
+### Quyền camera bị chặn hẳn
+
+- Trên các bản Android mới, nếu người dùng từ chối 2 lần, hệ thống không cho hỏi lại.
+- Ứng dụng phải hiện nút "Mở Cài đặt" để người dùng vào Settings cấp thủ công.
+- Hành vi này đã được xử lý trong `ARSessionManager` và `SessionStatusPanel`.
+
+---
+
+*Cập nhật lần cuối: M1 (25/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

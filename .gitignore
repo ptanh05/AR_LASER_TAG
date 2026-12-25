@@ -72,3 +72,6 @@ Profiling/
 # Packages/          -> phải commit (manifest.json, packages-lock.json)
 # ProjectSettings/   -> phải commit
 # Assets/            -> phải commit
+
+# Thư mục tạm khi Unity build Android
+/.utmp/
