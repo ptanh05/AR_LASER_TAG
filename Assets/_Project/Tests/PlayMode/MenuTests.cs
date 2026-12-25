@@ -59,6 +59,7 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.AreEqual(MusicTrack.Menu, FindInScene<MusicPlayer>().Track);
             Assert.IsTrue(FindInScene<MusicPlayer>().GetComponentsInChildren<AudioSource>().Any(s => s.isPlaying));
             Assert.AreEqual(ArSessionPhase.NotStarted, FindInScene<ARSessionManager>().Phase, "[ARLT] Ở menu chưa được mở camera.");
+            Assert.AreEqual(60, Application.targetFrameRate, "[ARLT] Menu phải chạy 60 khung hình mỗi giây.");
         }
 
         [UnityTest]
@@ -83,6 +84,16 @@ namespace ARLaserTag.Tests.PlayMode
             yield return MenuDriver.TapTo("LicensesButton", "Licenses");
             yield return CheckScreen(problems);
             yield return MenuDriver.TapTo("BackButton", "Settings");
+            yield return MenuDriver.TapTo("PrivacyButton", "Privacy");
+            yield return CheckScreen(problems);
+            LinkButton[] links = MenuDriver.Menu.Current.GetComponentsInChildren<LinkButton>();
+            Assert.AreEqual(2, links.Length);
+            foreach (LinkButton link in links)
+            {
+                StringAssert.StartsWith("https://", link.Url);
+                Assert.GreaterOrEqual(ListenerCount(link.GetComponent<Button>().onClick), 2, $"[ARLT] {link.name} không mở trang web.");
+            }
+            yield return MenuDriver.TapTo("BackButton", "Settings");
             yield return MenuDriver.TapTo("BackButton", "Home");
 
             yield return MenuDriver.TapTo("PracticeButton", "ModeSelect");
@@ -91,6 +102,8 @@ namespace ARLaserTag.Tests.PlayMode
             yield return CheckScreen(problems);
             yield return MenuDriver.TapTo("StartButton", "SafetyWarningPanel");
             yield return CheckScreen(problems);
+            yield return MenuDriver.TapTo("PrivacyButton", "Privacy");
+            yield return MenuDriver.TapTo("BackButton", "SafetyWarningPanel");
             yield return MenuDriver.TapTo("BackButton", "Loadout");
             yield return MenuDriver.TapTo("BackButton", "ModeSelect");
             yield return MenuDriver.TapTo("BackButton", "Home");
@@ -148,8 +161,8 @@ namespace ARLaserTag.Tests.PlayMode
             foreach (Button button in canvas.GetComponentsInChildren<Button>(true))
             {
                 buttons++;
-                // Nút quay lại chỉ được nối khi màn hình mở lần đầu; bài mở từng màn hình đã bấm nó.
-                if (button.name == "BackButton") continue;
+                // Nút quay lại và nút mở trang web chỉ được nối khi màn hình mở lần đầu; bài mở từng màn hình đã kiểm tra chúng.
+                if (button.name == "BackButton" || button.GetComponent<LinkButton>() != null) continue;
                 bool clicks = button.GetComponentInParent<ShootingHud>(true) == null;
                 if (ListenerCount(button.onClick) < (clicks ? 2 : 1)) idle.Add(button.name);
             }

@@ -76,6 +76,19 @@ namespace ARLaserTag.Player
             }
         }
 
+        /// <summary>Xóa bản giữ lại của file hỏng, vì trong đó có thể còn tên và điểm cũ.</summary>
+        public void DeleteCorruptCopy()
+        {
+            try
+            {
+                File.Delete(CorruptCopyPath);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"[ARLT] Không xóa được {CorruptCopyPath}: {e.Message}");
+            }
+        }
+
         private static PlayerData Parse(string json)
         {
             try

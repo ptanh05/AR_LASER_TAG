@@ -22,6 +22,7 @@ namespace ARLaserTag.Editor
     {
         private const string k_AvatarSetPath = "Assets/_Project/ScriptableObjects/AvatarSet.asset";
         private const string k_LicensePath   = "Assets/_Project/Localization/licenses.txt";
+        private const string k_PrivacyPath   = "Assets/_Project/Localization/privacy.txt";
         private const string k_AudioDir      = "Assets/_Project/Audio";
 
         private const float k_Margin = 24f;
@@ -57,6 +58,7 @@ namespace ARLaserTag.Editor
                 ("_result", BuildResult(area)),
                 ("_settings", BuildSettings(area)),
                 ("_licenses", BuildLicenses(area)),
+                ("_privacy", BuildPrivacy(area)),
                 ("_dialog", BuildDialog(area)));
             return flow;
         }
@@ -575,13 +577,15 @@ namespace ARLaserTag.Editor
             Toggle diagnostics = ToggleRow("settings.diagnostics", "DiagnosticsToggle", 3);
             Button licenses = BuildMenuButton("settings.licenses", grid, "information", CellColor, Color.white, "LicensesButton");
             PlaceInGrid((RectTransform)licenses.transform, 5, 2, 4, k_Gap);
+            Button privacy = BuildMenuButton("settings.privacy", grid, "locked", CellColor, Color.white, "PrivacyButton");
+            PlaceInGrid((RectTransform)privacy.transform, 6, 2, 4, k_Gap);
             Button reset = BuildMenuButton("settings.reset", grid, "trashcan", new Color(0.4f, 0.06f, 0.12f, 0.95f), Color.white, "ResetButton");
             PlaceInGrid((RectTransform)reset.transform, 7, 2, 4, k_Gap);
 
             return Finish<SettingsScreen>(root,
                 ("_backButton", back), ("_musicSlider", music), ("_musicText", musicText), ("_soundSlider", sound),
                 ("_soundText", soundText), ("_hapticsToggle", haptics), ("_leftHandedToggle", leftHanded),
-                ("_diagnosticsToggle", diagnostics), ("_licensesButton", licenses), ("_resetButton", reset),
+                ("_diagnosticsToggle", diagnostics), ("_licensesButton", licenses), ("_privacyButton", privacy), ("_resetButton", reset),
                 ("_versionText", version));
 
             (Slider, TMP_Text) SliderRow(string key, string icon, int cell)
@@ -642,8 +646,36 @@ namespace ARLaserTag.Editor
 
         private static UiScreen BuildLicenses(Transform area)
         {
-            RectTransform root = BuildScreen("Licenses", area);
-            Button back = BuildHeader(root, "licenses.title");
+            (RectTransform root, Button back, _) = BuildDocument("Licenses", area, "licenses.title", k_LicensePath);
+            return Finish<UiScreen>(root, ("_backButton", back));
+        }
+
+        // Google yêu cầu ứng dụng dùng ARCore dẫn tới hai trang này.
+        private static UiScreen BuildPrivacy(Transform area)
+        {
+            (RectTransform root, Button back, RectTransform column) = BuildDocument("Privacy", area, "privacy.title", k_PrivacyPath);
+            const float height = 140f;
+            column.offsetMin += new Vector2(0f, height + k_Gap);
+            RectTransform links = BuildRect("Links", root);
+            Fill(links, Vector2.zero, new Vector2(1f, 0f), k_Margin, k_Margin, k_Margin, -k_Margin - height);
+            Link("privacy.arcore", "ArCoreLink", "https://play.google.com/store/apps/details?id=com.google.ar.core", 0);
+            Link("privacy.google", "GooglePrivacyLink", "https://policies.google.com/privacy", 1);
+            return Finish<UiScreen>(root, ("_backButton", back));
+
+            void Link(string key, string name, string url, int cell)
+            {
+                Button button = BuildMenuButton(key, links, "right", CellColor, Color.white, name);
+                PlaceInGrid((RectTransform)button.transform, cell, 2, 1, k_Gap);
+                Wire(button.gameObject.AddComponent<LinkButton>(), ("_url", url));
+            }
+        }
+
+        /// <summary>Trang chữ dài kéo lên xuống được.</summary>
+        private static (RectTransform root, Button back, RectTransform column) BuildDocument(
+            string name, Transform area, string titleKey, string textPath)
+        {
+            RectTransform root = BuildScreen(name, area);
+            Button back = BuildHeader(root, titleKey);
             RectTransform column = BuildColumn("Column", root, 0f, 1f);
             RectTransform viewport = BuildRect("Viewport", column);
             Inset(viewport, 32f, 24f, 32f, 24f);
@@ -653,7 +685,7 @@ namespace ARLaserTag.Editor
 
             TextMeshProUGUI text = BuildText("Text", viewport, 28f, MutedTextColor);
             text.alignment = TextAlignmentOptions.TopLeft;
-            text.text      = Load<TextAsset>(k_LicensePath).text.Replace("\r", "");
+            text.text      = Load<TextAsset>(textPath).text.Replace("\r", "");
             Fill(text.rectTransform, new Vector2(0f, 1f), Vector2.one);
             text.rectTransform.pivot = TopCenter;
             text.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -663,7 +695,7 @@ namespace ARLaserTag.Editor
             scroll.content    = text.rectTransform;
             scroll.horizontal = false;
             scroll.scrollSensitivity = 40f;
-            return Finish<UiScreen>(root, ("_backButton", back));
+            return (root, back, column);
         }
 
         // ---------------------------------------------------------------------
@@ -684,13 +716,19 @@ namespace ARLaserTag.Editor
             TextMeshProUGUI body = BuildLabel("safety.body", panel.transform, 38f, Color.white);
             body.alignment   = TextAlignmentOptions.Left;
             body.lineSpacing = 18f;
-            Inset(body.rectTransform, 64f, 200f, 64f, 160f);
+            Inset(body.rectTransform, 64f, 290f, 64f, 150f);
+            TextMeshProUGUI arcore = BuildLabel("safety.arcore", panel.transform, 26f, MutedTextColor);
+            arcore.alignment = TextAlignmentOptions.BottomLeft;
+            Fill(arcore.rectTransform, Vector2.zero, new Vector2(1f, 0f), 64f, 204f, 64f, -284f);
 
             Button accept = BuildMenuButton("safety.accept", panel.transform, "checkmark", FireColor, ButtonTextColor, "AcceptButton");
             Place((RectTransform)accept.transform, BottomRight, new Vector2(-40f, 40f), new Vector2(620f, 150f));
             Button back = BuildMenuButton("common.back", panel.transform, "left", CellColor, Color.white, "BackButton");
-            Place((RectTransform)back.transform, BottomLeft, new Vector2(40f, 40f), new Vector2(420f, 150f));
-            return Finish<SafetyWarningPanel>(root, ("_backButton", back), ("_acceptButton", accept));
+            Place((RectTransform)back.transform, BottomLeft, new Vector2(40f, 40f), new Vector2(380f, 150f));
+            Button privacy = BuildMenuButton("safety.privacy", panel.transform, "locked", CellColor, Color.white, "PrivacyButton");
+            Place((RectTransform)privacy.transform, BottomLeft, new Vector2(40f + 380f + k_Gap, 40f), new Vector2(380f, 150f));
+            return Finish<SafetyWarningPanel>(root,
+                ("_backButton", back), ("_acceptButton", accept), ("_privacyButton", privacy));
         }
 
         private static PauseScreen BuildPause(Transform area)

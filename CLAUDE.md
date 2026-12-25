@@ -164,6 +164,8 @@ AR Laser Tag → Dựng lại asset súng        # WeaponArtBuilder.Rebuild(); p
 AR Laser Tag → Dựng lại mục tiêu và boss  # TargetArtBuilder.Rebuild(); prefab và thông số từng loại mục tiêu, boss
 AR Laser Tag → Dựng lại tất cả           # RebuildAll.Run(); đúng thứ tự phụ thuộc, batch mode cần thêm -forceRebuildScene
 AR Laser Tag → Build APK thử             # AndroidBuilder.BuildDevelopmentApk()
+AR Laser Tag → Build APK phát hành       # AndroidBuilder.BuildReleaseApk(); khóa ký: mục 18 của BUILD_GUIDE.md
+AR Laser Tag → Build AAB cho Google Play # AndroidBuilder.BuildReleaseBundle()
 ```
 
 ### Tạo và kiểm tra marker
@@ -211,4 +213,5 @@ python -I Tools\check-16kb.py Builds\Android\ARLaserTag-dev.apk
 - Không log mỗi frame, không cấp phát bộ nhớ mỗi frame.
 - Nếu camera bị đen trên Vulkan, thử OpenGLES3 trước khi điều tra sâu hơn.
 - Trên máy ảo Android phải mở ứng dụng với `-force-gles30` (mục 7.1 của `Documentation/BUILD_GUIDE.md`); máy ảo không kiểm tra được AR.
+- `ReleaseManifest` bỏ quyền `INTERNET` khỏi bản phát hành. Làm M8 thì phải bỏ lớp này và viết lại chính sách quyền riêng tư.
 - Nếu ARCore lỗi với `GameActivity`, thử chuyển sang `Activity` trong Player Settings.

@@ -144,6 +144,7 @@ namespace ARLaserTag.Player
         public void ResetAll()
         {
             _data = new PlayerData();
+            _store.DeleteCorruptCopy();
             SaveAndNotify();
         }
 

@@ -77,13 +77,19 @@ settings.haptics = Rung khi hạ mục tiêu
 settings.left_handed = Bố cục tay trái
 settings.diagnostics = Hiện thông số kỹ thuật
 settings.licenses = Giấy phép
+settings.privacy = Quyền riêng tư
 settings.reset = Xóa dữ liệu
 settings.version = Phiên bản {0}
 
 licenses.title = GIẤY PHÉP
+privacy.title = QUYỀN RIÊNG TƯ
+privacy.arcore = Dịch vụ AR của Google
+privacy.google = Chính sách của Google
 
 safety.title = CẢNH BÁO AN TOÀN
 safety.body = • Nhìn xung quanh và dọn dẹp không gian trước khi chơi.\n• Giữ khoảng cách ít nhất <b>1 mét</b> với những người xung quanh.\n• <b>Không chạy</b> trong khi đang chơi.\n• Tránh cầu thang, lòng đường và vỉa hè đông người.\n• Trẻ em phải có <b>người lớn đi kèm và giám sát</b>.\n• Dừng ngay và ngồi xuống nếu bạn cảm thấy <b>chóng mặt</b> hoặc buồn nôn.
+safety.arcore = Ứng dụng này chạy trên Dịch vụ Google Play cho thực tế tăng cường (ARCore), do Google cung cấp và tuân theo Chính sách quyền riêng tư của Google. Hình ảnh camera chỉ được xử lý trên điện thoại của bạn.
+safety.privacy = Riêng tư
 safety.accept = Đã hiểu, bắt đầu
 
 pause.title = TẠM DỪNG

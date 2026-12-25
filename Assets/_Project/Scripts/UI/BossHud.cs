@@ -132,8 +132,10 @@ namespace ARLaserTag.UI
             Vector3 player = _camera.transform.position;
             float nearest = float.MaxValue;
             Vector2 direction = default;
-            foreach (BossOrb orb in _boss.Orbs)
+            // foreach qua IReadOnlyList cấp phát bộ nhớ mỗi khung hình.
+            for (int i = 0; i < _boss.Orbs.Count; i++)
             {
+                BossOrb orb = _boss.Orbs[i];
                 if (!orb.IsFlying) continue;
                 Vector3 position = orb.transform.position;
                 float distance = (position - player).sqrMagnitude;

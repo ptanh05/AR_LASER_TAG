@@ -201,5 +201,17 @@ namespace ARLaserTag.Tests.EditMode
             Assert.AreEqual(0, again.Stats.matches);
             Assert.AreEqual(0, again.BestScore("timed_60"));
         }
+
+        [Test]
+        public void ResetAll_AlsoDeletesTheCopyOfABrokenSave()
+        {
+            WriteSave("{ \"name\": \"Ai đó\"");
+            LogAssert.Expect(LogType.Warning, new Regex("bị hỏng"));
+            PlayerDataService player = Open();
+            string copy = new SaveStore(_folder).CorruptCopyPath;
+            Assert.IsTrue(File.Exists(copy));
+            player.ResetAll();
+            Assert.IsFalse(File.Exists(copy));
+        }
     }
 }

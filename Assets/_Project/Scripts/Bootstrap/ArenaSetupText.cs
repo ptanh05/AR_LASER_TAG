@@ -36,7 +36,7 @@ namespace ARLaserTag.Bootstrap
                 case BoundaryZone.NearEdge:
                     return "Sắp ra khỏi sân";
                 case BoundaryZone.Outside:
-                    return "Bạn đang ở ngoài sân! Hãy dừng lại và quay vào trong.";
+                    return "Bạn đã ra ngoài sân! Dừng lại và quay vào trong.";
                 default:
                     return null;
             }

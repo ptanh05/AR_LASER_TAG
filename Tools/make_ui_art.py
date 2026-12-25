@@ -186,10 +186,22 @@ def avatar(index, head, visor, color):
     save(im.resize((256, 256), Image.LANCZOS), f"Avatars/Avatar_{index}")
 
 
+def lock():
+    """Ổ khóa cùng cỡ và cùng lề với bộ biểu tượng Kenney."""
+    im = Image.new("L", (100 * S, 100 * S), 0)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([34 * S, 18 * S, 66 * S, 74 * S], 16 * S, outline=255, width=8 * S)
+    d.rectangle([24 * S, 46 * S, 76 * S, 84 * S], fill=255)
+    d.ellipse([44 * S, 54 * S, 56 * S, 66 * S], fill=0)
+    d.rectangle([47 * S, 62 * S, 53 * S, 76 * S], fill=0)
+    save(white(im, 100), "Icons/locked")
+
+
 def main():
     os.makedirs(os.path.join(OUT, "Avatars"), exist_ok=True)
     shapes()
     background()
+    lock()
     for i, spec in enumerate(AVATARS):
         avatar(i, *spec)
 

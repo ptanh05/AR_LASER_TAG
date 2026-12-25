@@ -47,6 +47,7 @@ namespace ARLaserTag.Editor
         public static void ConfigureAll()
         {
             ConfigurePlayerSettings();
+            ConfigureIconAndSplash();
             ConfigureXR();
             ConfigureURP();
             ConfigureAudio();
@@ -157,6 +158,46 @@ namespace ARLaserTag.Editor
             PlayerSettings.Android.appCategory = k_AppCategory;
             Verify(PlayerSettings.Android.appCategory == k_AppCategory,
                 $"appCategory phải là '{k_AppCategory}'");
+        }
+
+        // -------------------------------------------------------------------------
+        // Biểu tượng và màn hình chờ
+        // -------------------------------------------------------------------------
+
+        static void ConfigureIconAndSplash()
+        {
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            PlayerSettings.SplashScreen.backgroundColor = new Color32(5, 7, 20, 255);
+            Verify(!PlayerSettings.SplashScreen.show, "Màn hình chờ của Unity phải tắt");
+
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { IconTexture("Icon_Default") }, IconKind.Any);
+#if UNITY_ANDROID
+            // Từ Android 8 mọi máy đều dùng biểu tượng adaptive. Một ảnh to cho mọi mật độ; Unity tự thu nhỏ khi build.
+            PlatformIconKind kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
+            Texture2D[] layers = { IconTexture("Icon_Background"), IconTexture("Icon_Foreground") };
+            PlatformIcon[] icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+            foreach (PlatformIcon icon in icons) icon.SetTextures(layers);
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
+            Verify(PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind).All(i => i.GetTexture() != null),
+                "Biểu tượng adaptive phải có đủ ảnh");
+#endif
+        }
+
+        static Texture2D IconTexture(string name)
+        {
+            string path = $"Assets/_Project/Art/AppIcon/{name}.png";
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) throw new InvalidOperationException($"Thiếu {path}. Hãy chạy Tools/make_app_icon.py.");
+            if (importer.textureCompression != TextureImporterCompression.Uncompressed || importer.mipmapEnabled)
+            {
+                importer.mipmapEnabled = false;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.alphaIsTransparency = true;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         /// <summary>

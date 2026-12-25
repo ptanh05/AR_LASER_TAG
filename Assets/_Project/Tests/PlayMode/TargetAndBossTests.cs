@@ -67,9 +67,14 @@ namespace ARLaserTag.Tests.PlayMode
             foreach (PracticeTarget t in _view.Targets) Assert.IsFalse(t.gameObject.activeInHierarchy, "[ARLT] Boss tới thì mục tiêu thường phải rút.");
 
             // Khiên bật cả lúc bay vào nên bắn không mất máu.
-            yield return ShootAt(() => _boss.Boss.Center, () => _boss.Brain.Phase == BossPhase.Exposed, 5f, "Boss phải vào sân xong");
-            Assert.AreEqual(1f, _boss.Brain.HealthRatio, "[ARLT] Khiên phải chặn hết sát thương.");
-            Assert.AreEqual(score, Score(), "[ARLT] Bắn vào khiên không có điểm.");
+            yield return ShootAt(() => _boss.Boss.Center, () =>
+            {
+                if (_boss.Brain.Phase == BossPhase.Exposed) return true;
+                Assert.AreEqual(1f, _boss.Brain.HealthRatio, "[ARLT] Khiên phải chặn hết sát thương.");
+                Assert.AreEqual(score, Score(), "[ARLT] Bắn vào khiên không có điểm.");
+                return false;
+            }, 5f, "Boss phải vào sân xong");
+            score = Score(); // Phát bắn ngay lúc khiên vừa tắt có thể đã trúng.
 
             // Để một quả cầu chạm tới người chơi.
             int penalties = 0;

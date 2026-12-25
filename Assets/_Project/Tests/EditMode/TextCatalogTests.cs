@@ -55,6 +55,7 @@ namespace ARLaserTag.Tests.EditMode
         [TestCase("vi.txt", "ARLaserTag_Vi")]
         [TestCase("vi.txt", "ARLaserTag_Title")]
         [TestCase("licenses.txt", "ARLaserTag_Vi")]
+        [TestCase("privacy.txt", "ARLaserTag_Vi")]
         public void ShippedText_IsDrawable(string file, string fontName)
         {
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>($"Assets/_Project/Art/Fonts/{fontName}.asset");

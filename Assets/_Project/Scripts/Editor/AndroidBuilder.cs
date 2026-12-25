@@ -11,11 +11,14 @@ using Debug = UnityEngine.Debug;
 namespace ARLaserTag.Editor
 {
     /// <summary>
-    /// Tiện ích build APK phát triển cho Android.
-    /// Menu "AR Laser Tag/Build APK thử" hoặc -executeMethod trong batch mode.
+    /// Build APK thử, APK phát hành và AAB cho Google Play.
+    /// Menu "AR Laser Tag" hoặc -executeMethod trong batch mode.
+    ///
+    /// Bản phát hành ký bằng khóa trong các biến môi trường ARLT_KEYSTORE, ARLT_KEYSTORE_PASS,
+    /// ARLT_KEY_ALIAS và ARLT_KEY_PASS. Không đặt biến nào thì ký bằng khóa debug, chỉ để cài thử.
     ///
     /// Tham số dòng lệnh tuỳ chọn:
-    ///   -buildOutput  &lt;đường_dẫn_apk&gt;    — đầu ra mặc định: Builds/Android/ARLaserTag-dev.apk
+    ///   -buildOutput  &lt;đường_dẫn_apk&gt;    — mặc định nằm trong Builds/Android
     ///   -androidSdkRoot &lt;đường_dẫn&gt;      — ghi đè SDK root cho lần build này
     ///   -androidNdkRoot &lt;đường_dẫn&gt;      — ghi đè NDK root cho lần build này
     ///   -androidJdkRoot &lt;đường_dẫn&gt;      — ghi đè JDK root cho lần build này
@@ -25,7 +28,9 @@ namespace ARLaserTag.Editor
     /// </summary>
     public static class AndroidBuilder
     {
-        const string k_DefaultOutput = "Builds/Android/ARLaserTag-dev.apk";
+        const string k_DevelopmentApk = "Builds/Android/ARLaserTag-dev.apk";
+        const string k_ReleaseApk     = "Builds/Android/ARLaserTag-release.apk";
+        const string k_ReleaseBundle  = "Builds/Android/ARLaserTag-release.aab";
 
         // Khoá EditorPrefs của Unity 6000.3 cho SDK/NDK/JDK. Preferences dùng chung cho mọi bản Unity 6
         // trên máy, và setter của AndroidExternalToolsSettings từ chối đường dẫn không tồn tại
@@ -46,9 +51,86 @@ namespace ARLaserTag.Editor
         // -------------------------------------------------------------------------
 
         [MenuItem("AR Laser Tag/Build APK thử")]
-        public static void BuildDevelopmentApk()
+        public static void BuildDevelopmentApk() => Build(k_DevelopmentApk, BuildOptions.Development);
+
+        [MenuItem("AR Laser Tag/Build APK phát hành")]
+        public static void BuildReleaseApk() => BuildRelease(k_ReleaseApk, false);
+
+        [MenuItem("AR Laser Tag/Build AAB cho Google Play")]
+        public static void BuildReleaseBundle() => BuildRelease(k_ReleaseBundle, true);
+
+        static void BuildRelease(string defaultOutput, bool bundle)
         {
-            string outputPath = CommandLineArg("-buildOutput", k_DefaultOutput);
+            bool bundleBefore = EditorUserBuildSettings.buildAppBundle;
+            using (new ReleaseSigning())
+            {
+                try
+                {
+                    EditorUserBuildSettings.buildAppBundle = bundle;
+                    Build(defaultOutput, BuildOptions.None);
+                }
+                finally
+                {
+                    EditorUserBuildSettings.buildAppBundle = bundleBefore;
+                }
+            }
+        }
+
+        /// <summary>Đưa khóa ký vào Player Settings trong lúc build rồi trả lại như cũ, để không lọt vào Git.</summary>
+        sealed class ReleaseSigning : IDisposable
+        {
+            readonly bool _custom = PlayerSettings.Android.useCustomKeystore;
+            readonly string _store = StoreNameProperty().stringValue;
+            readonly string _alias = PlayerSettings.Android.keyaliasName;
+            bool _changed;
+
+            public ReleaseSigning()
+            {
+                string[] names = { "ARLT_KEYSTORE", "ARLT_KEYSTORE_PASS", "ARLT_KEY_ALIAS", "ARLT_KEY_PASS" };
+                string[] values = names.Select(Environment.GetEnvironmentVariable).ToArray();
+                string[] missing = names.Where((_, i) => string.IsNullOrEmpty(values[i])).ToArray();
+                if (missing.Length == names.Length)
+                {
+                    PlayerSettings.Android.useCustomKeystore = false;
+                    Debug.LogWarning("[ARLT] Chưa có khóa ký nên dùng khóa debug. Google Play sẽ từ chối file này.");
+                    return;
+                }
+                if (missing.Length > 0)
+                    throw new BuildFailedException($"[ARLT] Thiếu biến môi trường: {string.Join(", ", missing)}");
+                if (!File.Exists(values[0]))
+                    throw new BuildFailedException("[ARLT] Không tìm thấy file khóa ghi trong ARLT_KEYSTORE.");
+
+                _changed = true;
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = Path.GetFullPath(values[0]);
+                PlayerSettings.Android.keystorePass = values[1];
+                PlayerSettings.Android.keyaliasName = values[2];
+                PlayerSettings.Android.keyaliasPass = values[3];
+            }
+
+            public void Dispose()
+            {
+                PlayerSettings.Android.useCustomKeystore = _custom;
+                if (!_changed)
+                    return;
+                PlayerSettings.Android.keyaliasName = _alias;
+                PlayerSettings.Android.keystorePass = "";
+                PlayerSettings.Android.keyaliasPass = "";
+
+                // Setter của Unity biến tên rỗng thành "{inproject}: ", nên trả thẳng giá trị gốc
+                SerializedProperty store = StoreNameProperty();
+                store.stringValue = _store;
+                store.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            static SerializedProperty StoreNameProperty() =>
+                new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0])
+                    .FindProperty("AndroidKeystoreName");
+        }
+
+        static void Build(string defaultOutput, BuildOptions buildOptions)
+        {
+            string outputPath = CommandLineArg("-buildOutput", defaultOutput);
 
             // Đảm bảo thư mục đầu ra tồn tại
             string outputDir = Path.GetDirectoryName(outputPath);
@@ -77,7 +159,7 @@ namespace ARLaserTag.Editor
                 locationPathName = outputPath,
                 target           = BuildTarget.Android,
                 targetGroup      = BuildTargetGroup.Android,
-                options          = BuildOptions.Development
+                options          = buildOptions
             };
 
             // Thực hiện build với khôi phục SDK paths khi hoàn thành hoặc gặp lỗi
@@ -164,7 +246,7 @@ namespace ARLaserTag.Editor
         static void RunBuild(BuildPlayerOptions options, string outputPath)
         {
             var timer = Stopwatch.StartNew();
-            Debug.Log($"[ARLT] Bắt đầu build APK → {outputPath}");
+            Debug.Log($"[ARLT] Bắt đầu build → {outputPath}");
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
             timer.Stop();
@@ -177,7 +259,7 @@ namespace ARLaserTag.Editor
             if (warnings > 0)
                 Debug.LogWarning($"[ARLT] Build có {warnings} cảnh báo.");
 
-            // summary.totalSize gồm cả file trung gian nên lấy kích thước thật của APK
+            // summary.totalSize gồm cả file trung gian nên lấy kích thước thật của file đầu ra
             string sizeStr = File.Exists(outputPath)
                 ? $"{new FileInfo(outputPath).Length / (1024.0 * 1024.0):F1} MB"
                 : "không có file";
@@ -204,7 +286,7 @@ namespace ARLaserTag.Editor
                     $"[ARLT] Build thất bại: {summary.result} — {errors} lỗi, {warnings} cảnh báo.");
             }
 
-            Debug.Log($"[ARLT] Build thành công! APK đã lưu tại: {Path.GetFullPath(outputPath)}");
+            Debug.Log($"[ARLT] Build thành công! File đã lưu tại: {Path.GetFullPath(outputPath)}");
         }
 
         // -------------------------------------------------------------------------

@@ -12,6 +12,9 @@ namespace ARLaserTag.Bootstrap
     public sealed class SafetyWarningPanel : UiScreen
     {
         [SerializeField] private Button _acceptButton;
+        [SerializeField] private Button _privacyButton;
+
+        public Button PrivacyButton => _privacyButton;
 
         public event Action Accepted;
 

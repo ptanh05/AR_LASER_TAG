@@ -46,6 +46,9 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] WeaponSettings _weaponSettings;
         [SerializeField] MatchSettings _matchSettings;
 
+        /// <summary>Khung hình mỗi giây ở menu. Khi AR chạy, ARSession tự đặt lại theo camera.</summary>
+        [SerializeField, Range(30, 120)] int _menuFrameRate = 60;
+
         [Header("Rung (mili giây)")]
         [SerializeField, Min(1)] int _killPulse = 40;
         [SerializeField, Min(1)] int _finishPulse = 250;
@@ -75,6 +78,7 @@ namespace ARLaserTag.Bootstrap
 
         void Start()
         {
+            Application.targetFrameRate = _menuFrameRate;
             var player = new PlayerDataService(new SaveStore(SaveFolderForTests ?? Application.persistentDataPath));
             _context = new MenuContext(new TextCatalog(_textFile.text), player, _weaponSettings, _matchSettings);
             foreach (LocalizedLabel label in _canvas.GetComponentsInChildren<LocalizedLabel>(true))

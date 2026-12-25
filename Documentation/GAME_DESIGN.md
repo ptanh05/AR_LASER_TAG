@@ -1,0 +1,65 @@
+# Thiết kế game — AR Laser Tag
+
+Mô tả game đang có trong bản 0.1.0. Bảng số được chép từ `Assets/_Project/ScriptableObjects/` ngày 26/12/2026; khi hai bên khác nhau thì file asset đúng.
+
+## Ý tưởng
+
+Căn phòng của bạn là sân đấu. Điện thoại là khẩu súng. Muốn ngắm thì phải xoay người, muốn né thì phải bước.
+
+Ba nguyên tắc:
+
+1. **An toàn trước.** Không có cơ chế nào thưởng cho việc chạy. Cầu năng lượng của boss bay 1,1 m/s, chậm hơn người đi bộ, và có thể bắn vỡ thay vì né.
+2. **Đọc được trong một giây.** Mục tiêu sáng màu, viền rõ trên nền phòng bất kỳ.
+3. **Ván ngắn.** Giơ điện thoại lâu sẽ mỏi tay, nên ván dài nhất là 3 phút.
+
+## Một ván
+
+Chọn thời gian và hai khẩu súng → đọc cảnh báo an toàn → đặt sân → đếm ngược 3 giây → bắn → boss xuất hiện → kết quả.
+
+| Chế độ | Thời gian | Boss tới khi còn | Lưu điểm |
+|---|---|---|---|
+| Luyện tập 1 phút | 60 giây | 25 giây | Có |
+| Luyện tập 2 phút | 120 giây | 45 giây | Có |
+| Luyện tập 3 phút | 180 giây | 60 giây | Có |
+| Tập tự do | Không giới hạn | Không có boss | Không |
+
+Sân mặc định 4 × 5 m, nhỏ nhất 2 × 2 m, lớn nhất 5 × 6 m. Cảnh báo hiện khi người chơi còn cách biên 0,5 m.
+
+## Điểm
+
+- Mỗi điểm sát thương được 1 điểm, cộng thêm điểm hạ theo loại mục tiêu.
+- Hạ mục tiêu tiếp theo trong 4 giây thì tăng hệ số nhân, tối đa ×3.
+- Bị cầu năng lượng chạm: mất 25 điểm và mất chuỗi. Người chơi không có máu và không bị loại.
+
+## Mục tiêu
+
+| Loại | Máu | Điểm hạ | Cách di chuyển |
+|---|---|---|---|
+| Bia đứng | 100 | 100 | Đứng yên |
+| Bia trượt | 80 | 150 | Trượt dọc sân, chu kỳ 6 giây |
+| Quả cầu | 30 | 150 | Bay lên xuống, chu kỳ 3,5 giây |
+| Drone | 60 | 200 | Bay vòng, chu kỳ 9 giây |
+| Hình chiếu | 50 | 200 | Ẩn 1,2 giây trong mỗi chu kỳ 4,2 giây |
+
+Mục tiêu bị hạ xuất hiện lại sau 2 giây.
+
+## Boss
+
+450 máu, hạ được 500 điểm. Lặp lại: lộ thân 6 giây, bật khiên 3 giây. Boss bắn một cầu năng lượng mỗi 2,6 giây, kể cả lúc bật khiên; còn dưới nửa máu thì mỗi 1,6 giây. Tối đa 4 cầu cùng lúc. Bắn vỡ một cầu được 25 điểm.
+
+## Vũ khí
+
+| Súng | Kiểu bắn | Sát thương | Phát/giây | Băng đạn | Nạp đạn | Tầm |
+|---|---|---|---|---|---|---|
+| Súng Lục Laser | Tức thời | 18 | 4 | 12 | 1,2 giây | 15 m |
+| Súng Trường Laser | Tức thời | 11 | 9 | 30 | 2 giây | 20 m |
+| Song Súng Laser | Tức thời | 9 | 12 | 40 | 2,4 giây | 10 m |
+| Súng Bắn Tỉa Laser | Tức thời | 75 | 0,8 | 5 | 2,5 giây | 40 m |
+| Súng Plasma | Đạn bay 12 m/s, nổ 0,5 m | 30 | 2,5 | 10 | 2 giây | 15 m |
+| Đại Bác Năng Lượng | Đạn bay 8 m/s, nổ 1,5 m | 90 | 0,6 | 4 | 3 giây | 15 m |
+
+Sáu súng mở sẵn ngay từ đầu. Ván tính giờ mang hai súng, tập tự do mang cả sáu.
+
+## Chưa có trong bản này
+
+Đấu Tự Do, Đấu Theo Đội và Sinh Tồn Đồng Đội (M8 đến M11), cấp độ và phần thưởng (M10). Độ khó mới được thử bằng test tự động, chưa có người chơi thật.

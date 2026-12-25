@@ -5,6 +5,42 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — M13 phần A (chờ tài khoản Google Play và điện thoại thật)
+
+### Thêm mới
+- Build bản phát hành: menu **Build APK phát hành** và **Build AAB cho Google Play**, ký bằng khóa đọc từ biến môi trường.
+- Biểu tượng ứng dụng, biểu tượng và ảnh nổi bật cho Google Play.
+- Trang Quyền riêng tư trong Cài đặt và ở màn hình cảnh báo an toàn, kèm thông báo về ARCore và liên kết tới chính sách của Google.
+- `PRIVACY_POLICY.md`, `STORE_LISTING.md`, `ARCHITECTURE.md`, `GAME_DESIGN.md`, `TECHNICAL_DESIGN.md`, `TEST_PLAN.md`; mục 18 của `BUILD_GUIDE.md`.
+- Test đo draw call, tam giác và cấp phát bộ nhớ trong ván.
+
+### Thay đổi
+- Menu chạy 60 khung hình/giây thay vì 30.
+- Tắt logo Unity lúc khởi động, thay bằng nền tối.
+- Bản phát hành không còn quyền `INTERNET` mà Unity tự thêm.
+- `ARSmokeTest.unity` và `ShotEffects.prefab` được tạo lại.
+
+### Sửa lỗi
+- Xóa dữ liệu trong Cài đặt giờ xóa luôn bản sao của file lưu bị hỏng.
+- Rút gọn cảnh báo ra khỏi sân vì bị tràn dòng.
+
+### Kết quả kiểm thử ngày 26/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Test EditMode | 804/804 đạt |
+| Test PlayMode bằng XR Simulation | 62/62 đạt |
+| APK phát hành | Thành công, 0 lỗi; 48,6 MB; chỉ còn quyền `CAMERA`, `VIBRATE` và một quyền nội bộ |
+| AAB | Thành công, 0 lỗi; 44,4 MB; ký bằng **khóa thử tạm thời**, không dùng để tải lên |
+| Căn chỉnh trang nhớ 16 KB | Đạt |
+| Máy ảo Pixel 9, OpenGL ES 3, bản phát hành | Đạt: khởi động, trang chủ, Cài đặt, Quyền riêng tư, hai liên kết, nút Back, báo thiếu ARCore. Không thử được phần AR |
+| Điện thoại thật | **Chưa kiểm tra** |
+
+### Vấn đề đã biết
+- Một test căn chỉnh marker hỏng một lần rồi đạt ở mọi lần chạy lại; chưa rõ nguyên nhân.
+
+---
+
 ## [Chưa phát hành] — M7 phần A (chờ thử trên điện thoại thật)
 
 ### Thêm mới

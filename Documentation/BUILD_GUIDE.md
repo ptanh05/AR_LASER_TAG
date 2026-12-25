@@ -544,4 +544,59 @@ Chỉnh boss: `ScriptableObjects/Targets/BossSettings.asset`. Chỉnh từng lo�
 
 ---
 
-*Cập nhật lần cuối: M7 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+## 18. Build bản phát hành
+
+### 18.1 Tạo khóa ký (một lần duy nhất)
+
+```
+"C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK\bin\keytool.exe" -genkeypair -v -keystore "D:\KhoaKy\arlasertag.keystore" -alias arlasertag -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Tạo thư mục chứa khóa trước, và đặt nó ngoài project. `keytool` sẽ hỏi mật khẩu. Sao lưu file khóa và mật khẩu ở hai nơi. Không đưa file khóa lên Git.
+
+### 18.2 Đặt số phiên bản
+
+Mỗi lần tải lên Google Play, tăng `k_BundleCode` thêm 1 trong `Assets/_Project/Scripts/Editor/ProjectConfigurator.cs`, đổi `k_Version` nếu cần, rồi chạy menu **AR Laser Tag → Cấu hình project**.
+
+Trước lần tải lên đầu tiên phải chốt `k_ApplicationId` ở cùng file. Sau đó không đổi được nữa.
+
+### 18.3 Build
+
+Mở một cửa sổ PowerShell và đặt bốn biến. Chúng mất khi đóng cửa sổ:
+
+```powershell
+$env:ARLT_KEYSTORE      = "D:\KhoaKy\arlasertag.keystore"
+$env:ARLT_KEYSTORE_PASS = Read-Host "Mật khẩu file khóa"
+$env:ARLT_KEY_ALIAS     = "arlasertag"
+$env:ARLT_KEY_PASS      = $env:ARLT_KEYSTORE_PASS
+```
+
+Trong cùng cửa sổ đó, chạy lệnh ở mục 6.2 với tên hàm khác:
+
+| Hàm (`-executeMethod`) | File tạo ra trong `Builds\Android\` | Dùng để |
+|---|---|---|
+| `ARLaserTag.Editor.AndroidBuilder.BuildReleaseBundle` | `ARLaserTag-release.aab` | Tải lên Google Play |
+| `ARLaserTag.Editor.AndroidBuilder.BuildReleaseApk` | `ARLaserTag-release.apk` | Cài thử lên máy |
+
+Lệnh ở mục 6.2 viết cho Command Prompt; trong PowerShell, thêm `&` trước đường dẫn Unity và thay `^` cuối dòng bằng dấu huyền.
+
+Trong Unity có hai menu tương ứng, **Build APK phát hành** và **Build AAB cho Google Play**. Unity chỉ thấy các biến nếu được mở từ chính cửa sổ đó.
+
+Không đặt biến nào thì file được ký bằng khóa debug: cài thử được, nhưng Google Play từ chối. Đặt thiếu biến thì build dừng và báo tên biến còn thiếu.
+
+### 18.4 Kiểm tra trước khi tải lên
+
+`<BT>` là `C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\build-tools\36.0.0`.
+
+| Kiểm tra | Lệnh | Đạt khi |
+|---|---|---|
+| Quyền | `"<BT>\aapt2.exe" dump permissions Builds\Android\ARLaserTag-release.apk` | Chỉ có `CAMERA`, `VIBRATE` và một quyền nội bộ tên `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; không có `INTERNET` |
+| Trang nhớ 16 KB | Mục 10, với file `ARLaserTag-release.apk` | Cả hai lệnh đều đạt |
+| Chữ ký của AAB | `jarsigner.exe -verify -verbose -certs Builds\Android\ARLaserTag-release.aab` (cùng thư mục với `keytool`) | `jar verified`, và tên trong chứng chỉ là của bạn |
+| Chạy thử | Cài `ARLaserTag-release.apk`, chơi một ván | Không lỗi. Bản này không ghi file số đo |
+
+Nội dung điền vào Play Console: `STORE_LISTING.md`.
+
+---
+
+*Cập nhật lần cuối: M13 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

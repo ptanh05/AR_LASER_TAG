@@ -15,10 +15,12 @@ namespace ARLaserTag.UI
         [SerializeField] private Toggle _leftHandedToggle;
         [SerializeField] private Toggle _diagnosticsToggle;
         [SerializeField] private Button _licensesButton;
+        [SerializeField] private Button _privacyButton;
         [SerializeField] private Button _resetButton;
         [SerializeField] private TMP_Text _versionText;
 
         public Button LicensesButton => _licensesButton;
+        public Button PrivacyButton => _privacyButton;
         public Button ResetButton => _resetButton;
 
         protected override void OnSetup()

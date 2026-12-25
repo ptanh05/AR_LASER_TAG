@@ -1,0 +1,51 @@
+# Kiến trúc — AR Laser Tag
+
+Dành cho người mới vào project. Quy tắc bắt buộc nằm ở mục 5 của `CLAUDE.md`; tài liệu này giải thích cách các phần ghép lại.
+
+## Các module
+
+Mỗi thư mục trong `Assets/_Project/Scripts/` là một assembly riêng, nên tham chiếu sai chiều sẽ lỗi biên dịch.
+
+| Module | Việc của nó | Lớp nên đọc trước |
+|---|---|---|
+| Core | Kiểu dữ liệu và interface dùng chung, không phụ thuộc gì | `ArenaFrame`, `IArenaCoordinateSystem` |
+| Utilities | Đo FPS | `FrameRateCounter` |
+| AR | Phiên ARCore, theo dõi, marker, hệ tọa độ sân | `ARSessionManager`, `CalibrationFlow` |
+| Combat | Máu và sát thương | `Health`, `BlastDamage` |
+| Weapons | Sáu súng, đạn, hiệu ứng bắn | `PlayerWeapons`, `WeaponState` |
+| Gameplay | Sân, mục tiêu, boss, luật một ván | `PracticeMatch`, `BossBrain`, `ArenaSetupFlow` |
+| Player | Hồ sơ, cài đặt, điểm cao và file lưu | `PlayerDataService`, `SaveStore` |
+| UI | Màn hình menu, HUD, nhạc | `ScreenNavigator`, `TextCatalog` |
+| Bootstrap | Ghép mọi thứ, chuyển màn hình | `AppBootstrap`, `MenuFlow`, `MatchController` |
+| Editor | Dựng scene, prefab, build | `RebuildAll`, `AndroidBuilder` |
+
+Hai ranh giới quan trọng nhất:
+
+- **Gameplay, Weapons và UI không biết tới AR.** Chúng chỉ thấy interface trong Core. Nhờ vậy luật chơi chạy được trong test mà không cần camera.
+- **Không có GameManager.** `AppBootstrap` tạo các dịch vụ rồi truyền cho nơi cần qua hàm `Setup`. Không có singleton và không dùng `Find*`.
+
+`ArchitectureTests` kiểm tra các ranh giới này ở mỗi lần chạy test.
+
+## Từ lúc mở ứng dụng tới lúc bắn
+
+```
+AppBootstrap.Awake      tạo hồ sơ, menu; chưa động tới camera
+  MenuFlow              khởi động → trang chủ → chọn chế độ, súng → cảnh báo an toàn
+  AppBootstrap          người chơi đồng ý → nối các phần AR
+    ARSessionManager    kiểm tra máy → xin quyền camera → chạy phiên AR
+    CalibrationFlow     quét marker → lọc mẫu → neo gốc sân
+    ArenaSetupFlow      chọn cỡ sân → xác nhận
+    MatchController     đếm ngược → chơi → kết quả → lưu
+```
+
+Phiên AR vẫn chạy khi quay về menu, nên ván sau dùng lại sân đã đặt.
+
+## Hệ tọa độ sân
+
+Mỗi điện thoại có gốc tọa độ AR riêng, đặt ngẫu nhiên ở nơi ứng dụng khởi động. Vì vậy gameplay không dùng tọa độ AR mà dùng tọa độ sân: gốc là marker trên sàn, đơn vị mét. `ArenaCoordinateSystem` đổi qua lại giữa hai hệ. Khi ARCore chỉnh lại vị trí, chỉ có gốc sân dịch chuyển, mục tiêu vẫn đứng yên so với sàn.
+
+Đây cũng là nền cho chơi nhiều người: hai máy quét cùng một marker thì có chung hệ tọa độ sân.
+
+## Scene và prefab được sinh bằng code
+
+`ARSmokeTest.unity` và phần lớn prefab do các lớp `*Builder` trong Editor tạo ra. Sửa giao diện hay scene thì sửa builder rồi chạy **Dựng lại tất cả**; chỉnh tay trong scene sẽ mất ở lần dựng sau. Thông số cân bằng nằm trong `ScriptableObjects/` và không bị ghi đè.

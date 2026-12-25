@@ -2,7 +2,7 @@
 
 Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo. Ngày 25/12/2026 Developer đã duyệt trước toàn bộ các milestone, nên không phải chờ duyệt từng bước.
 
-**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 và phần A của M2, M3, M4, M5, M6, M7 đã xong phần code và kiểm thử trên máy tính. Tất cả đang chờ điện thoại thật.
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 và phần A của M2 đến M7 và M13 đã xong phần code và kiểm thử trên máy tính. M13 làm trước M8 vì không cần tài khoản hay hai điện thoại. Tất cả đang chờ điện thoại thật.
 
 ---
 
@@ -260,7 +260,7 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## M12 — Tối ưu và kiểm thử
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** CHƯA BẮT ĐẦU phần đo trên điện thoại. Đã có số đo trong Editor và test canh ngưỡng, xem `TECHNICAL_DESIGN.md`.
 
 **Mục tiêu:** Đạt FPS mục tiêu ổn định; không quá nhiệt sau 15 phút.
 
@@ -273,7 +273,12 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## M13 — Bản phát hành thử
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** PHẦN A XONG, CHỜ PHẦN B (kế hoạch: `M13_PLAN.md`)
+
+| Phần | Nội dung | Trạng thái |
+|---|---|---|
+| A | Build APK và AAB phát hành, biểu tượng, trang quyền riêng tư, nội dung cho Google Play, kiểm thử trên máy tính và máy ảo | `PLAYMODE TESTED` |
+| B | Khóa ký thật, ID ứng dụng, trang chính sách công khai, ảnh chụp màn hình, thử kín | CHƯA BẮT ĐẦU (cần tài khoản Google Play) |
 
 **Phụ thuộc:** Tài khoản Google Play Console (25 USD); trang chính sách quyền riêng tư công khai.
 

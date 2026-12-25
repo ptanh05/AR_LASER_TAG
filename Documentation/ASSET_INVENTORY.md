@@ -133,4 +133,16 @@ Sáu âm thanh trộn thêm từ bộ **Sci-Fi Sounds** của Kenney (CC0 1.0) �
 
 ---
 
-*Cập nhật lần cuối: M7 (26/12/2026).*
+## Bản phát hành (M13)
+
+Không tải thêm gì từ ngoài.
+
+| Asset | Tạo bằng | Giấy phép | Dùng ở đâu | Có trong APK |
+|---|---|---|---|---|
+| `Assets/_Project/Art/AppIcon/` (3 ảnh) | `Tools/make_app_icon.py` | Của project | Biểu tượng ứng dụng | Có |
+| `Assets/_Project/Art/UI/Icons/locked.png` | `Tools/make_ui_art.py` | Của project | Nút Quyền riêng tư | Có |
+| `Store/icon_512.png`, `Store/feature_1024x500.png` | `Tools/make_app_icon.py` | Của project | Trang Google Play | Không |
+
+---
+
+*Cập nhật lần cuối: M13 phần A (26/12/2026).*

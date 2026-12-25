@@ -25,6 +25,7 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private ResultScreen _result;
         [SerializeField] private SettingsScreen _settings;
         [SerializeField] private UiScreen _licenses;
+        [SerializeField] private UiScreen _privacy;
         [SerializeField] private ConfirmDialog _dialog;
 
         // Tin báo chờ tới lúc có màn hình menu, để không che màn hình khi đang bắn.
@@ -59,7 +60,7 @@ namespace ARLaserTag.Bootstrap
                      { _home, _profile, _modeSelect, _loadout, _armory, _leaderboard, _pause, _result, _settings, _dialog })
                 screen.Setup(context);
             foreach (UiScreen screen in new UiScreen[]
-                     { _profile, _modeSelect, _loadout, _armory, _leaderboard, _safety, _settings, _licenses })
+                     { _profile, _modeSelect, _loadout, _armory, _leaderboard, _safety, _settings, _licenses, _privacy })
                 screen.BackRequested += _navigator.Back;
 
             _splash.Finished += ShowHome;
@@ -73,6 +74,7 @@ namespace ARLaserTag.Bootstrap
 
             _modeSelect.Selected += OnModeSelected;
             _loadout.StartRequested += Play;
+            _safety.PrivacyButton.onClick.AddListener(() => _navigator.Push(_privacy));
             _safety.Accepted += () => SafetyAccepted?.Invoke();
 
             _pause.ResumeButton.onClick.AddListener(() => ResumeRequested?.Invoke());
@@ -86,6 +88,7 @@ namespace ARLaserTag.Bootstrap
             _result.HomeButton.onClick.AddListener(() => HomeRequested?.Invoke());
 
             _settings.LicensesButton.onClick.AddListener(() => _navigator.Push(_licenses));
+            _settings.PrivacyButton.onClick.AddListener(() => _navigator.Push(_privacy));
             _settings.ResetButton.onClick.AddListener(() => Ask("dialog.reset", ResetData));
             _dialog.Answered += _navigator.Back;
 
