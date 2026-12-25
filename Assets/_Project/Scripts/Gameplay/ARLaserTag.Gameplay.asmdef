@@ -1,6 +1,6 @@
 {
     "name": "ARLaserTag.Gameplay",
     "rootNamespace": "ARLaserTag.Gameplay",
-    "references": ["ARLaserTag.Core", "ARLaserTag.Utilities"],
+    "references": ["ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.Combat"],
     "autoReferenced": false
 }

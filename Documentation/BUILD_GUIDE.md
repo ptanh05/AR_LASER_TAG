@@ -472,4 +472,19 @@ adb pull /sdcard/Android/data/com.arlasertag.prototype/files/arlt-drift.csv
 
 ---
 
-*Cập nhật lần cuối: M3 phần A (25/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+## 14. Thử bắn (M4, phần B)
+
+Chuẩn bị sân như mục 13.1, bấm **Xác nhận sân** rồi **Bắt đầu tập bắn**. Dọn sạch đồ vật trong sân trước khi chơi.
+
+| Bài thử | Cách làm | Cần ghi lại |
+|---|---|---|
+| Ngắm | Đứng cách bia 1, 2 và 4 m, ngắm mép bia rồi bắn từng phát bằng Súng Bắn Tỉa | Điểm nổ có trùng tâm ngắm không, lệch bao nhiêu |
+| Sáu súng | Bắn mỗi súng hết một băng đạn | Súng nào quá mạnh, quá yếu hoặc khó dùng |
+| Vừa đi vừa bắn | Giữ nút bắn bằng Song Súng và đi ngang | FPS trên thanh trạng thái, tia có bị trễ so với tay không |
+| Đạn bay | Bắn Đại Bác từ 3 m, vừa bắn vừa đi ngang | Đạn có bay thẳng tới bia không |
+| Mất theo dõi | Che camera 3 giây khi đang giữ nút bắn | Có khóa bắn và báo lý do không, có tự bắn khi phục hồi không |
+| Nút bấm | Cầm máy hai tay, bắn và đổi súng 1 phút | Nút có vừa tầm ngón cái không, có bấm nhầm không |
+
+---
+
+*Cập nhật lần cuối: M4 phần A (25/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

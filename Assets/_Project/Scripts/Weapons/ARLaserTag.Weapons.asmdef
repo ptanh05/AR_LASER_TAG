@@ -1,0 +1,6 @@
+{
+    "name": "ARLaserTag.Weapons",
+    "rootNamespace": "ARLaserTag.Weapons",
+    "references": ["ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.Combat"],
+    "autoReferenced": false
+}

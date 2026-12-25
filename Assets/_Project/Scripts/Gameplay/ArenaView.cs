@@ -52,6 +52,12 @@ namespace ARLaserTag.Gameplay
             ApplyLayout();
         }
 
+        /// <summary>Mọi mục tiêu đầy máu và hiện lại ngay.</summary>
+        public void RestoreTargets()
+        {
+            foreach (PracticeTarget target in _targets) target.Restore();
+        }
+
         private void OnDestroy()
         {
             if (Flow != null) Flow.Changed -= ApplyLayout;

@@ -5,6 +5,8 @@
         "ARLaserTag.Core",
         "ARLaserTag.Utilities",
         "ARLaserTag.AR",
+        "ARLaserTag.Combat",
+        "ARLaserTag.Weapons",
         "ARLaserTag.Gameplay",
         "ARLaserTag.Bootstrap",
         "Unity.XR.ARFoundation",

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e6a93573e1dc0a4885d06084f596d31, type: 3}
+  m_Name: WeaponSettings
+  m_EditorClassIdentifier: ARLaserTag.Weapons::ARLaserTag.Weapons.WeaponSettings
+  _weapons:
+  - {fileID: 11400000, guid: b86275981f41bd54ca6c21b76f259351, type: 2}
+  - {fileID: 11400000, guid: 567c436918b1da74f9c0b408accc363f, type: 2}
+  - {fileID: 11400000, guid: 228628f0d076a9c45a4864c0ef3e7c12, type: 2}
+  - {fileID: 11400000, guid: f00170bc638e3c4408e595e9999f7043, type: 2}
+  - {fileID: 11400000, guid: c8f81665302911a4ca36c45e22e6176c, type: 2}
+  - {fileID: 11400000, guid: 69ce83e7fd47e6e498bf65505b4b4dd4, type: 2}
+  _switchSeconds: 0.35
+  _hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  _muzzleOffset: {x: 0.12, y: -0.11, z: 0.35}
+  _muzzleConvergeMeters: 2
+  _beamThicknessMeters: 0.012
+  _beamSeconds: 0.08
+  _impactRadiusMeters: 0.06
+  _burstSeconds: 0.25

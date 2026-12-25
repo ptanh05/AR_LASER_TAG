@@ -67,11 +67,13 @@ Mỗi tính năng mang đúng một trạng thái — trạng thái cao nhất �
 | `ARLaserTag.Core` | (không có) |
 | `ARLaserTag.Utilities` | Core |
 | `ARLaserTag.AR` | Core, Utilities, AR Foundation |
-| `ARLaserTag.Gameplay` | Core, Utilities (không được tham chiếu AR hay AR Foundation) |
-| `ARLaserTag.Bootstrap` | Core, Utilities, AR, Gameplay, TMP, uGUI |
+| `ARLaserTag.Combat` | Core, Utilities |
+| `ARLaserTag.Weapons` | Core, Utilities, Combat (không được tham chiếu AR hay Gameplay) |
+| `ARLaserTag.Gameplay` | Core, Utilities, Combat (không được tham chiếu AR hay AR Foundation) |
+| `ARLaserTag.Bootstrap` | Core, Utilities, AR, Combat, Weapons, Gameplay, TMP, uGUI |
 | `ARLaserTag.Editor` | (editor only) |
-| `ARLaserTag.Tests.EditMode` | Core, Utilities, AR, Gameplay, Bootstrap |
-| `ARLaserTag.Tests.PlayMode` | Core, Utilities, AR, Gameplay, Bootstrap |
+| `ARLaserTag.Tests.EditMode` | Mọi module trên, trừ Editor |
+| `ARLaserTag.Tests.PlayMode` | Mọi module trên, trừ Editor |
 
 Phụ thuộc vòng sẽ gây lỗi biên dịch — đây là điều tốt, không phải lỗi cần workaround.
 

@@ -6,6 +6,7 @@ using ARLaserTag.AR;
 using ARLaserTag.Bootstrap;
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
+using ARLaserTag.Weapons;
 using TMPro;
 using Unity.XR.CoreUtils;
 using UnityEditor;
@@ -42,6 +43,7 @@ namespace ARLaserTag.Editor
         static readonly Color k_AccentColor     = new Color(0f, 0.898f, 1f);       // #00E5FF
         static readonly Color k_SecondaryColor  = new Color(0.2f, 0.6f, 1f);
         static readonly Color k_ButtonTextColor = Color.black;
+        static readonly Color k_FireColor       = new Color(1f, 0.54f, 0f);        // #FF8A00
 
         // Kích thước tối thiểu touch target (đơn vị UI với CanvasScaler 1920×1080)
         const float k_MinTouchTargetH = 136f; // ≈ 48 dp trên điện thoại 1080p–1440p
@@ -266,6 +268,9 @@ namespace ARLaserTag.Editor
 
             canvasGo.AddComponent<GraphicRaycaster>();
 
+            // Tâm ngắm nằm ngoài vùng an toàn để đúng giữa màn hình, và nằm dưới mọi bảng.
+            var (crosshair, hitMarks) = BuildCrosshair(canvasGo.transform);
+
             // Safe-area container: căn chỉnh theo vùng an toàn của notch / gesture bar
             var safeAreaGo = new GameObject("SafeArea");
             safeAreaGo.transform.SetParent(canvasGo.transform, false);
@@ -276,7 +281,7 @@ namespace ARLaserTag.Editor
             // ---- 6. Font asset ----
             var fontAsset = GetOrCreateFontAsset();
 
-            // Thứ tự con trong SafeArea: SessionStatus → CalibrationPanel → ArenaSetupPanel → SafetyWarning (vẽ trên cùng)
+            // Thứ tự con trong SafeArea: SessionStatus → CalibrationPanel → ShootingHud → ArenaSetupPanel → SafetyWarning (vẽ trên cùng)
 
             // ---- 7. Session Status Panel ----
             var statusPanelGo = BuildSessionStatusPanel(safeAreaGo.transform, fontAsset);
@@ -307,6 +312,8 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_continueButton",  calibContinueBtn);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
+            // Bảng đặt sân nằm trên giao diện bắn vì nó chứa cảnh báo biên, phải luôn thấy được.
+            var shootingHud = BuildShootingHud(safeAreaGo.transform, fontAsset, crosshair, hitMarks);
             var arenaSetupPanel = BuildArenaSetupPanel(safeAreaGo.transform, fontAsset);
 
             // ---- 9. Safety Warning Panel (sibling cuối = vẽ trên calibration panel) ----
@@ -378,6 +385,9 @@ namespace ARLaserTag.Editor
             var arenaView       = BuildArenaView();
             var boundaryMonitor = arenaView.gameObject.AddComponent<ArenaBoundaryMonitor>();
 
+            // ---- 15c. Súng và hiệu ứng bắn ----
+            var weapons = BuildPlayerWeapons();
+
             // ---- 16. App Bootstrap ----
             var bootstrapGo = new GameObject("App Bootstrap");
             var bootstrap   = bootstrapGo.AddComponent<AppBootstrap>();
@@ -385,7 +395,7 @@ namespace ARLaserTag.Editor
                 var so = new SerializedObject(bootstrap);
                 SetObjectProp(so, "_sessionManager",      arSessionMgr);
                 SetObjectProp(so, "_trackingMonitor",     trackingMonitor);
-                SetObjectProp(so, "_arCamera",            arCameraGo.transform);
+                SetObjectProp(so, "_arCamera",            cam);
                 SetObjectProp(so, "_safetyWarningPanel",  safetyPanel);
                 SetObjectProp(so, "_sessionStatusPanel",  statusPanel);
                 SetObjectProp(so, "_calibration",         arenaCalibBehav);
@@ -394,6 +404,8 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_arenaView",           arenaView);
                 SetObjectProp(so, "_boundaryMonitor",     boundaryMonitor);
                 SetObjectProp(so, "_arenaSetupPanel",     arenaSetupPanel);
+                SetObjectProp(so, "_weapons",             weapons);
+                SetObjectProp(so, "_shootingHud",         shootingHud);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -652,6 +664,7 @@ namespace ARLaserTag.Editor
             var markerBtn  = BuildRowButton(buttonRow, font, "Kiểm tra marker", k_SecondaryColor, "MarkerButton");
             var editBtn    = BuildRowButton(buttonRow, font, "Chỉnh lại sân", k_SecondaryColor, "EditButton");
             var confirmBtn = BuildRowButton(buttonRow, font, "Xác nhận sân", k_AccentColor, "ConfirmButton");
+            var playBtn    = BuildRowButton(buttonRow, font, "Bắt đầu tập bắn", k_AccentColor, "PlayButton");
             content.SetActive(false);
 
             // Dải cảnh báo biên nằm ngay dưới thanh trạng thái, hiện độc lập với phần nội dung.
@@ -682,10 +695,165 @@ namespace ARLaserTag.Editor
             SetObjectProp(so, "_confirmButton",     confirmBtn);
             SetObjectProp(so, "_editButton",        editBtn);
             SetObjectProp(so, "_markerButton",      markerBtn);
+            SetObjectProp(so, "_playButton",        playBtn);
             SetObjectProp(so, "_boundaryBanner",    bannerImg);
             SetObjectProp(so, "_boundaryText",      bannerTmp);
             so.ApplyModifiedPropertiesWithoutUndo();
             return panel;
+        }
+
+        // -------------------------------------------------------------------------
+        // Xây dựng giao diện bắn
+        // -------------------------------------------------------------------------
+
+        static (GameObject root, Graphic[] hitMarks) BuildCrosshair(Transform canvas)
+        {
+            var root = new GameObject("Crosshair");
+            root.transform.SetParent(canvas, false);
+            var center = new Vector2(0.5f, 0.5f);
+            Place(root.AddComponent<RectTransform>(), center, Vector2.zero, new Vector2(120f, 120f));
+
+            BuildCrosshairLine("Dot", root.transform, Vector2.zero, new Vector2(6f, 6f), 0f);
+            BuildCrosshairLine("Left", root.transform, new Vector2(-28f, 0f), new Vector2(20f, 4f), 0f);
+            BuildCrosshairLine("Right", root.transform, new Vector2(28f, 0f), new Vector2(20f, 4f), 0f);
+            BuildCrosshairLine("Up", root.transform, new Vector2(0f, 28f), new Vector2(4f, 20f), 0f);
+            BuildCrosshairLine("Down", root.transform, new Vector2(0f, -28f), new Vector2(4f, 20f), 0f);
+
+            var marks = new Graphic[4];
+            for (int i = 0; i < marks.Length; i++)
+            {
+                float angle = 45f + 90f * i;
+                var direction = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+                marks[i] = BuildMark($"HitMark{i}", root.transform, direction * 40f, new Vector2(24f, 6f), angle, Color.white);
+                marks[i].enabled = false;
+            }
+            root.SetActive(false);
+            return (root, marks);
+        }
+
+        /// <summary>Nét trắng viền đen, để nhìn rõ trên cả bia màu cyan lẫn tường sáng.</summary>
+        static void BuildCrosshairLine(string name, Transform parent, Vector2 position, Vector2 size, float angle)
+        {
+            Image line = BuildMark(name, parent, position, size, angle, Color.white);
+            var outline = line.gameObject.AddComponent<Outline>();
+            outline.effectColor    = new Color(0f, 0f, 0f, 0.8f);
+            outline.effectDistance = new Vector2(2f, 2f);
+        }
+
+        static Image BuildMark(string name, Transform parent, Vector2 position, Vector2 size, float angle, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            Place(rt, new Vector2(0.5f, 0.5f), position, size);
+            rt.localRotation = Quaternion.Euler(0f, 0f, angle);
+            var image = go.AddComponent<Image>();
+            image.color         = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        static ShootingHud BuildShootingHud(
+            Transform parent, TMP_FontAsset font, GameObject crosshair, Graphic[] hitMarks)
+        {
+            var panelRoot = new GameObject("ShootingHud");
+            panelRoot.transform.SetParent(parent, false);
+            SetFullStretch(panelRoot.AddComponent<RectTransform>());
+
+            var content = new GameObject("Content");
+            content.transform.SetParent(panelRoot.transform, false);
+            SetFullStretch(content.AddComponent<RectTransform>());
+
+            // Bên phải cho ngón cái phải: bắn, và nạp đạn ngay phía trên.
+            var bottomRight = new Vector2(1f, 0f);
+            var fireGo = BuildButton<HoldButton>(content.transform, font, "BẮN", k_FireColor, k_ButtonTextColor, "FireButton");
+            Place((RectTransform)fireGo.transform, bottomRight, new Vector2(-40f, 40f), new Vector2(300f, 300f));
+            fireGo.GetComponentInChildren<TextMeshProUGUI>().fontSize = 56f;
+            var reloadGo = BuildButton(content.transform, font, "Nạp đạn", k_AccentColor, k_ButtonTextColor, "ReloadButton");
+            Place((RectTransform)reloadGo.transform, bottomRight, new Vector2(-40f, 370f), new Vector2(300f, k_MinTouchTargetH));
+
+            var stopGo = BuildButton(content.transform, font, "Dừng", k_SecondaryColor, k_ButtonTextColor, "StopButton");
+            Place((RectTransform)stopGo.transform, new Vector2(0f, 1f), new Vector2(16f, -24f), new Vector2(200f, k_MinTouchTargetH));
+
+            // Giữa đáy: súng trước | tên súng và số đạn | súng sau.
+            var bar = new GameObject("WeaponBar");
+            bar.transform.SetParent(content.transform, false);
+            Place(bar.AddComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(800f, 160f));
+            bar.AddComponent<Image>().color = k_StatusBarColor;
+            var center = new Vector2(0.5f, 0.5f);
+            var buttonSize = new Vector2(k_MinTouchTargetH, k_MinTouchTargetH);
+            var previousGo = BuildButton(bar.transform, font, "<", k_AccentColor, k_ButtonTextColor, "PreviousWeaponButton");
+            Place((RectTransform)previousGo.transform, new Vector2(0f, 0.5f), new Vector2(12f, 0f), buttonSize);
+            var nextGo = BuildButton(bar.transform, font, ">", k_AccentColor, k_ButtonTextColor, "NextWeaponButton");
+            Place((RectTransform)nextGo.transform, new Vector2(1f, 0.5f), new Vector2(-12f, 0f), buttonSize);
+            var weaponTmp = BuildText("WeaponText", bar.transform, font, 36f, Color.white);
+            Place(weaponTmp.rectTransform, center, new Vector2(0f, 42f), new Vector2(480f, 50f));
+            var ammoTmp = BuildText("AmmoText", bar.transform, font, 52f, k_AccentColor);
+            ammoTmp.fontStyle = FontStyles.Bold;
+            Place(ammoTmp.rectTransform, center, new Vector2(0f, -14f), new Vector2(480f, 64f));
+
+            var reloadTrack = BuildMark("ReloadTrack", bar.transform, new Vector2(0f, -62f), new Vector2(480f, 10f), 0f,
+                new Color(1f, 1f, 1f, 0.15f));
+            var reloadFill = BuildMark("ReloadFill", reloadTrack.transform, Vector2.zero, Vector2.zero, 0f, k_FireColor).rectTransform;
+            SetFullStretch(reloadFill);
+            reloadFill.anchorMax = new Vector2(0f, 1f);
+
+            // Thông báo khi mất theo dõi, ngay dưới giữa màn hình.
+            var message = new GameObject("Message");
+            message.transform.SetParent(content.transform, false);
+            Place(message.AddComponent<RectTransform>(), center, new Vector2(0f, -150f), new Vector2(900f, 160f));
+            var messageImg = message.AddComponent<Image>();
+            messageImg.color         = k_DarkPanelColor;
+            messageImg.raycastTarget = false;
+            var messageTmp = BuildText("MessageText", message.transform, font, 36f, Color.white);
+            SetFullStretch(messageTmp.rectTransform);
+            message.SetActive(false);
+            content.SetActive(false);
+
+            var hud = panelRoot.AddComponent<ShootingHud>();
+            var so = new SerializedObject(hud);
+            SetObjectProp(so, "_content",        content);
+            SetObjectProp(so, "_crosshair",      crosshair);
+            SetObjectProp(so, "_fireButton",     fireGo.GetComponent<HoldButton>());
+            SetObjectProp(so, "_reloadButton",   reloadGo.GetComponent<Button>());
+            SetObjectProp(so, "_previousButton", previousGo.GetComponent<Button>());
+            SetObjectProp(so, "_nextButton",     nextGo.GetComponent<Button>());
+            SetObjectProp(so, "_weaponText",     weaponTmp);
+            SetObjectProp(so, "_ammoText",       ammoTmp);
+            SetObjectProp(so, "_reloadFill",     reloadFill);
+            SetObjectProp(so, "_stopButton",     stopGo.GetComponent<Button>());
+            SetObjectProp(so, "_message",        message);
+            SetObjectProp(so, "_messageText",    messageTmp);
+            var marks = so.FindProperty("_hitMarks");
+            marks.arraySize = hitMarks.Length;
+            for (int i = 0; i < hitMarks.Length; i++)
+                marks.GetArrayElementAtIndex(i).objectReferenceValue = hitMarks[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return hud;
+        }
+
+        static PlayerWeapons BuildPlayerWeapons()
+        {
+            WeaponSettings settings = WeaponAssetBuilder.GetOrCreateSettings();
+            var go = new GameObject("Player Weapons");
+            var effects = go.AddComponent<ShotEffects>();
+            {
+                var so = new SerializedObject(effects);
+                SetObjectProp(so, "_settings", settings);
+                SetObjectProp(so, "_material", ArenaArtBuilder.ShotMaterial);
+                SetObjectProp(so, "_beamMesh", ArenaArtBuilder.CubeMesh);
+                SetObjectProp(so, "_ballMesh", ArenaArtBuilder.SphereMesh);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            var weapons = go.AddComponent<PlayerWeapons>();
+            {
+                var so = new SerializedObject(weapons);
+                SetObjectProp(so, "_settings", settings);
+                SetObjectProp(so, "_effects",  effects);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            return weapons;
         }
 
         // -------------------------------------------------------------------------
@@ -831,7 +999,16 @@ namespace ARLaserTag.Editor
             string label,
             Color bgColor,
             Color textColor,
-            string name = "Button")
+            string name = "Button") =>
+            BuildButton<Button>(parent, font, label, bgColor, textColor, name);
+
+        static GameObject BuildButton<T>(
+            Transform parent,
+            TMP_FontAsset font,
+            string label,
+            Color bgColor,
+            Color textColor,
+            string name) where T : Selectable
         {
             var btnGo = new GameObject(name);
             btnGo.transform.SetParent(parent, false);
@@ -845,10 +1022,7 @@ namespace ARLaserTag.Editor
             var btnImg = btnGo.AddComponent<Image>();
             btnImg.color = bgColor;
 
-            var btn = btnGo.AddComponent<Button>();
-            var cb  = new Button.ButtonClickedEvent();
-            btn.onClick = cb;
-            btn.targetGraphic = btnImg;
+            btnGo.AddComponent<T>().targetGraphic = btnImg;
 
             var lblGo = new GameObject("Label");
             lblGo.transform.SetParent(btnGo.transform, false);
@@ -864,6 +1038,14 @@ namespace ARLaserTag.Editor
             tmp.fontStyle = FontStyles.Bold;
 
             return btnGo;
+        }
+
+        /// <summary>Neo và tâm xoay trùng nhau, nên vị trí là khoảng cách từ mép hoặc góc đã neo.</summary>
+        static void Place(RectTransform rt, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = anchor;
+            rt.anchoredPosition = position;
+            rt.sizeDelta        = size;
         }
 
         static void SetFullStretch(RectTransform rt)

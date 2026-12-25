@@ -1,8 +1,8 @@
 # Lộ trình triển khai — AR Laser Tag
 
-Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo và chờ phê duyệt trước khi sang milestone tiếp theo.
+Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo. Ngày 25/12/2026 Developer đã duyệt trước toàn bộ các milestone, nên không phải chờ duyệt từng bước.
 
-**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1, phần A của M2 và phần A của M3 đã xong phần code và kiểm thử trên máy tính. Cả ba đang chờ điện thoại thật.
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 và phần A của M2, M3, M4 đã xong phần code và kiểm thử trên máy tính. Tất cả đang chờ điện thoại thật.
 
 ---
 
@@ -118,7 +118,12 @@ Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milest
 
 ## M4 — Bắn và trúng đạn
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** PHẦN A XONG, CHỜ PHẦN B (kế hoạch: `M4_PLAN.md`)
+
+| Phần | Nội dung | Trạng thái |
+|---|---|---|
+| A | Sáu súng, hai cơ chế bắn, nạp đạn, đổi súng, giao diện bắn, kiểm thử trên máy tính, APK | `PLAYMODE TESTED` |
+| B | Cảm giác ngắm, độ trễ và FPS khi bắn trên điện thoại thật | CHƯA BẮT ĐẦU (cần điện thoại hỗ trợ ARCore) |
 
 **Mục tiêu:** Hai cơ chế bắn hoạt động; nạp đạn và đổi súng; unit test đầy đủ.
 

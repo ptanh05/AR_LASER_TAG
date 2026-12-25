@@ -5,6 +5,41 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — M4 phần A (chờ thử trên điện thoại thật)
+
+### Thêm mới
+- Module `ARLaserTag.Combat`: máu, sát thương, sát thương vụ nổ theo khoảng cách.
+- Module `ARLaserTag.Weapons`: thông số súng, nhịp bắn, nạp đạn, đổi súng, tia laser, đạn bay.
+- Sáu súng với thông số của M0: Súng Lục, Súng Trường, Súng Bắn Tỉa, Song Súng (tia laser); Súng Plasma, Đại Bác Năng Lượng (đạn bay có vụ nổ). Chưa có mô hình súng.
+- Mục tiêu có 100 máu và thanh máu; hết máu thì biến mất rồi xuất hiện lại sau 2 giây.
+- Giao diện bắn: tâm ngắm, dấu trúng đạn, nút giữ để bắn, nạp đạn, đổi súng, số đạn, nút dừng.
+- Mất theo dõi AR thì khóa bắn và xóa đạn đang bay.
+- Mục 14 của `BUILD_GUIDE.md`: các bài thử bắn trên điện thoại.
+
+### Thay đổi
+- `ARSmokeTest.unity` và `PracticeTarget.prefab` được tạo lại.
+- `Gameplay` được tham chiếu thêm `Combat`.
+
+### Kết quả kiểm thử ngày 25/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Biên dịch | 0 lỗi, 0 cảnh báo C# |
+| Test EditMode | 713/713 đạt |
+| Test PlayMode bằng XR Simulation | 37/37 đạt |
+| Giao diện | Đã xem ảnh chụp ở 2400 × 1080 và 1600 × 1200: đủ dấu, không bị cắt, tâm ngắm nổi rõ trên bia |
+| Build APK phát triển | Thành công, 0 lỗi, 7 cảnh báo (như M1); APK 75,3 MB |
+| Căn chỉnh trang nhớ 16 KB | `check-16kb.py` và `zipalign` đều đạt |
+| Máy ảo Pixel 9, OpenGL ES 3 | Đạt: mở được và đi tới bước cài dịch vụ ARCore. Không thử được phần bắn |
+| Điện thoại thật | **Chưa kiểm tra** |
+
+### Vấn đề đã biết
+- Đạn bay xuyên qua tường và đồ vật thật vì game không biết chúng ở đâu. Sàn sân thì có chặn đạn.
+- Vụ nổ không bị vật khác che chắn.
+- Hiệu ứng bắn là hình tạm, chưa có âm thanh và rung; sẽ làm ở M5.
+
+---
+
 ## [Chưa phát hành] — M3 phần A (chờ đo trên điện thoại thật)
 
 ### Thêm mới

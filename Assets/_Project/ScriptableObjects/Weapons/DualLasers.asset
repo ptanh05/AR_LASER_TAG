@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7642401ee57ea4a42a284895227ad39d, type: 3}
+  m_Name: DualLasers
+  m_EditorClassIdentifier: ARLaserTag.Weapons::ARLaserTag.Weapons.WeaponDefinition
+  _id: dual_lasers
+  _displayName: "Song S\xFAng Laser"
+  _fireMode: 0
+  _damage: 9
+  _shotsPerSecond: 12
+  _rangeMeters: 10
+  _magazineSize: 40
+  _reloadSeconds: 2.4
+  _projectileSpeed: 12
+  _projectileRadiusMeters: 0.05
+  _blastRadiusMeters: 0.5
+  _blastEdgeDamageRatio: 0.3
+  _effectColor: {r: 0.6901961, g: 0.14901961, b: 1, a: 1}
+  _alternatesMuzzles: 1

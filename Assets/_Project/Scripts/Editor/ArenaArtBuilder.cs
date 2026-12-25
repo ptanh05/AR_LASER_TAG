@@ -17,6 +17,7 @@ namespace ARLaserTag.Editor
         private const string k_PrefabDir = "Assets/_Project/Prefabs";
         private const string k_TargetPrefabPath = k_PrefabDir + "/PracticeTarget.prefab";
         private const string k_SettingsPath = "Assets/_Project/ScriptableObjects/ArenaLayoutSettings.asset";
+        private const string k_TargetSettingsPath = "Assets/_Project/ScriptableObjects/PracticeTargetSettings.asset";
         private const string k_LayoutPath = "Assets/_Project/ScriptableObjects/PracticeTargetLayout.asset";
 
         // Đủ tròn khi nhìn từ 1 m mà cả năm mục tiêu vẫn dưới 5.000 tam giác.
@@ -35,6 +36,8 @@ namespace ARLaserTag.Editor
         public static Material EdgeMaterial => GetOrCreateMaterial("ArenaCyan", s_Cyan);
         public static Material PostMaterial => GetOrCreateMaterial("ArenaPurple", s_Purple);
         public static Mesh CubeMesh => Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+        public static Mesh SphereMesh => Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+        public static Material ShotMaterial => GetOrCreateShotMaterial();
 
         [MenuItem("AR Laser Tag/Dựng lại asset sân")]
         public static void Rebuild()
@@ -81,13 +84,31 @@ namespace ARLaserTag.Editor
             var root = new GameObject("PracticeTarget");
             try
             {
-                Transform board = CreateMeshObject("Board", root.transform, boardMesh, orange, dark, purple, cyan);
+                Transform board = new GameObject("Board").transform;
+                board.SetParent(root.transform, false);
+                var hitbox = board.gameObject.AddComponent<MeshCollider>();
+                hitbox.convex = true;
+                hitbox.sharedMesh = boardMesh;
+                Transform visual = CreateMeshObject("Visual", board, boardMesh, orange, dark, purple, cyan);
                 Transform pole = CreateBlock("Pole", root.transform, new Vector3(0.02f, 1f, 0.02f), purple);
                 Transform ring = CreateMeshObject("FloorRing", root.transform, ringMesh, cyan);
                 ring.localPosition = new Vector3(0f, 0.005f, 0f);
 
+                // Thanh máu dài đúng 1 đơn vị trước khi thu nhỏ; phần tô dày hơn nền để hai mặt đều thấy.
+                Transform bar = new GameObject("HealthBar").transform;
+                bar.SetParent(board, false);
+                bar.localPosition = new Vector3(0f, 0.38f, 0f);
+                bar.localScale = new Vector3(0.45f, 1f, 1f);
+                CreateBlock("Back", bar, new Vector3(1.04f, 0.05f, 0.01f), dark);
+                Transform fill = CreateBlock("Fill", bar, new Vector3(1f, 0.03f, 0.016f), cyan);
+
                 var so = new SerializedObject(root.AddComponent<PracticeTarget>());
+                so.FindProperty("_settings").objectReferenceValue =
+                    GetOrCreateScriptableObject<PracticeTargetSettings>(k_TargetSettingsPath);
                 so.FindProperty("_board").objectReferenceValue = board;
+                so.FindProperty("_boardVisual").objectReferenceValue = visual;
+                so.FindProperty("_healthBar").objectReferenceValue = bar.gameObject;
+                so.FindProperty("_healthFill").objectReferenceValue = fill;
                 so.FindProperty("_pole").objectReferenceValue = pole;
                 so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -238,7 +259,30 @@ namespace ARLaserTag.Editor
             return material;
         }
 
-        private static T GetOrCreateScriptableObject<T>(string path) where T : ScriptableObject
+        // Trong suốt kiểu cộng sáng: hiện rõ trên hình camera và mờ dần bằng độ trong suốt.
+        private static Material GetOrCreateShotMaterial()
+        {
+            Material material = GetOrCreateMaterial("ShotGlow", Color.white);
+            if (material.renderQueue == (int)RenderQueue.Transparent) return material;
+
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 2f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.One);
+            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.Zero);
+            material.SetFloat("_DstBlendAlpha", (float)BlendMode.One);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetFloat("_Cull", (float)CullMode.Off);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetShaderPassEnabled("DepthOnly", false);
+            material.SetShaderPassEnabled("ShadowCaster", false);
+            material.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        public static T GetOrCreateScriptableObject<T>(string path) where T : ScriptableObject
         {
             var existing = AssetDatabase.LoadAssetAtPath<T>(path);
             if (existing != null) return existing;

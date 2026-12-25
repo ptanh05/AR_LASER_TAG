@@ -1,12 +1,9 @@
 using System.Collections;
-using ARLaserTag.AR;
-using ARLaserTag.Bootstrap;
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
 
 namespace ARLaserTag.Tests.PlayMode
 {
@@ -15,77 +12,9 @@ namespace ARLaserTag.Tests.PlayMode
     /// thấy mục tiêu, cảnh báo biên, mất theo dõi và đo độ trôi.
     /// </summary>
     [TestFixture]
-    public class ArenaSetupTests : MarkerRoomTestBase
+    public class ArenaSetupTests : ArenaPlayTestBase
     {
         private const float k_PlacementTolerance = 0.02f;
-
-        private ArenaCalibrationBehaviour _calibration;
-        private CalibrationPanel _calibrationPanel;
-        private ArenaSetupPanel _setupPanel;
-        private ArenaView _view;
-        private ArenaBoundaryMonitor _boundary;
-        private StubTrackingMonitor _tracking;
-
-        private static Vector3 ArenaToWorld(Vector3 arenaPoint) =>
-            k_MarkerAPos + Quaternion.Euler(0f, k_MarkerAYaw, 0f) * arenaPoint;
-
-        private static bool IsShown(Component c) => c != null && c.gameObject.activeInHierarchy;
-
-        private static void Click(Component panel, string label)
-        {
-            Button button = FindButtonByLabel(panel, label);
-            Assert.IsTrue(IsShown(button), $"[ARLT] Nút '{label}' phải đang hiện.");
-            Assert.IsTrue(button.interactable, $"[ARLT] Nút '{label}' phải bấm được.");
-            button.onClick.Invoke();
-        }
-
-        private static void ClickNamed(Component panel, string name)
-        {
-            foreach (Button button in panel.GetComponentsInChildren<Button>(false))
-            {
-                if (button.name != name) continue;
-                button.onClick.Invoke();
-                return;
-            }
-            Assert.Fail($"[ARLT] Không thấy nút {name}.");
-        }
-
-        // Đi tới bước chỉnh sân.
-        private IEnumerator CalibrateAndOpenSetup()
-        {
-            LogAssert.ignoreFailingMessages = false;
-            var session = FindInScene<ARSessionManager>();
-            _calibration = FindInScene<ArenaCalibrationBehaviour>();
-            _calibrationPanel = FindInScene<CalibrationPanel>();
-            _setupPanel = FindInScene<ArenaSetupPanel>();
-            _view = FindInScene<ArenaView>();
-            _boundary = FindInScene<ArenaBoundaryMonitor>();
-
-            _tracking = new StubTrackingMonitor(TrackingStatus.Good);
-            _calibration.SetTrackingMonitor(_tracking);
-
-            yield return AcceptWarningAndWaitForRunning(session);
-            Assert.IsFalse(_view.ArenaRoot.gameObject.activeInHierarchy, "[ARLT] Chưa có gốc sân thì không vẽ sân.");
-            Assert.IsNull(FindVisibleContent(_setupPanel), "[ARLT] Phần đặt sân phải ẩn khi chưa căn chỉnh.");
-
-            yield return MoveAboveMarker(k_MarkerAPos);
-            Click(_calibrationPanel, "Bắt đầu căn chỉnh");
-            yield return WaitUntilOrFail(
-                () => _calibration.Calibration.Phase == CalibrationPhase.Calibrated,
-                k_TimeoutCalibration, "Phải căn chỉnh xong");
-            yield return null;
-
-            Click(_calibrationPanel, "Đặt sân");
-            Assert.IsNull(FindVisibleContent(_calibrationPanel), "[ARLT] Hai bảng không được chồng lên nhau.");
-            Assert.IsNotNull(FindVisibleContent(_setupPanel));
-        }
-
-        private static Transform FindVisibleContent(Component panel)
-        {
-            Transform content = panel.transform.Find("Content");
-            Assert.IsNotNull(content);
-            return content.gameObject.activeInHierarchy ? content : null;
-        }
 
         [UnityTest]
         [Timeout(90000)]

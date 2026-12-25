@@ -9,7 +9,8 @@ namespace ARLaserTag.Tests.EditMode
     /// <summary>
     /// Kiểm tra kiến trúc: tải các file asmdef và xác nhận chiều phụ thuộc được phép
     /// theo hợp đồng: Core → không có gì; Utilities → Core; AR → Core, Utilities, ARFoundation;
-    /// Gameplay → Core, Utilities (không biết AR); Bootstrap → Core, Utilities, AR, Gameplay, TMP, uGUI.
+    /// Combat → Core, Utilities; Weapons và Gameplay → Core, Utilities, Combat (không biết AR);
+    /// Bootstrap → mọi module trên, TMP, uGUI.
     /// </summary>
     [TestFixture]
     public class ArchitectureTests
@@ -165,11 +166,28 @@ namespace ARLaserTag.Tests.EditMode
 
         // Luật chơi chỉ được dùng tọa độ sân qua Core, để chạy được khi không có AR.
         [Test]
-        public void Gameplay_ReferencesOnlyCoreAndUtilities()
+        public void Gameplay_DoesNotKnowArOrWeapons()
         {
             var data = ReadAsmdef("Gameplay/ARLaserTag.Gameplay.asmdef");
             CollectionAssert.AreEquivalent(
+                new[] { "ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.Combat" }, data.references);
+        }
+
+        [Test]
+        public void Combat_ReferencesOnlyCoreAndUtilities()
+        {
+            var data = ReadAsmdef("Combat/ARLaserTag.Combat.asmdef");
+            CollectionAssert.AreEquivalent(
                 new[] { "ARLaserTag.Core", "ARLaserTag.Utilities" }, data.references);
+        }
+
+        // Súng gây sát thương qua IDamageable nên không cần biết mục tiêu là gì.
+        [Test]
+        public void Weapons_DoNotKnowArOrGameplay()
+        {
+            var data = ReadAsmdef("Weapons/ARLaserTag.Weapons.asmdef");
+            CollectionAssert.AreEquivalent(
+                new[] { "ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.Combat" }, data.references);
         }
 
         [Test]
@@ -212,6 +230,8 @@ namespace ARLaserTag.Tests.EditMode
                 { "Core/ARLaserTag.Core.asmdef", "ARLaserTag.Core" },
                 { "Utilities/ARLaserTag.Utilities.asmdef", "ARLaserTag.Utilities" },
                 { "AR/ARLaserTag.AR.asmdef", "ARLaserTag.AR" },
+                { "Combat/ARLaserTag.Combat.asmdef", "ARLaserTag.Combat" },
+                { "Weapons/ARLaserTag.Weapons.asmdef", "ARLaserTag.Weapons" },
                 { "Gameplay/ARLaserTag.Gameplay.asmdef", "ARLaserTag.Gameplay" },
                 { "Bootstrap/ARLaserTag.Bootstrap.asmdef", "ARLaserTag.Bootstrap" },
             };

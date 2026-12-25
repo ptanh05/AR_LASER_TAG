@@ -4,6 +4,8 @@
     "references": [
         "ARLaserTag.Core",
         "ARLaserTag.AR",
+        "ARLaserTag.Combat",
+        "ARLaserTag.Weapons",
         "ARLaserTag.Gameplay",
         "Unity.TextMeshPro",
         "ARLaserTag.Utilities",
