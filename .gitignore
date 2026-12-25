@@ -1,0 +1,74 @@
+# ============================================================
+# Unity 6 — .gitignore
+# ============================================================
+
+# Thư mục do Unity tự tạo lại (không commit)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emory[Cc]aptures/
+[Rr]ecordings/
+
+# Build output
+[Bb]uilds/
+*.apk
+*.aab
+
+# Burst debug
+*_BurstDebugInformation_DoNotShip/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# Crash reports
+sysinfo.txt
+
+# IDE — Visual Studio
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# IDE — JetBrains Rider
+.idea/
+*.sln.iml
+
+# IDE — VS Code
+.vscode/
+
+# IDE — macOS
+.DS_Store
+
+# Keystore và secrets
+*.keystore
+*.jks
+.env
+.env.*
+secrets.*
+
+# Test results
+TestResults/
+test-results/
+*.xml.tmp
+
+# Profiler
+*.log
+Profiling/
+
+# ============================================================
+# File cần commit (không được vào danh sách bỏ qua)
+# ============================================================
+# .meta              -> phải commit
+# Packages/          -> phải commit (manifest.json, packages-lock.json)
+# ProjectSettings/   -> phải commit
+# Assets/            -> phải commit

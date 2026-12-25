@@ -1,0 +1,69 @@
+# ============================================================
+# .gitattributes — AR Laser Tag
+# ============================================================
+
+# Chuẩn hoá dấu ngắt dòng: LF trên mọi hệ điều hành
+* text=auto eol=lf
+
+# ============================================================
+# Unity YAML Merge — dùng UnityYAMLMerge thay vì merge thông thường
+# ============================================================
+*.unity        merge=unityyamlmerge eol=lf
+*.prefab       merge=unityyamlmerge eol=lf
+*.asset        merge=unityyamlmerge eol=lf
+*.meta         merge=unityyamlmerge eol=lf
+*.controller   merge=unityyamlmerge eol=lf
+*.anim         merge=unityyamlmerge eol=lf
+
+# ============================================================
+# Git LFS — file nhị phân lớn
+# ============================================================
+
+# 3D models
+*.fbx          filter=lfs diff=lfs merge=lfs -text
+*.blend        filter=lfs diff=lfs merge=lfs -text
+*.obj          filter=lfs diff=lfs merge=lfs -text
+*.dae          filter=lfs diff=lfs merge=lfs -text
+*.gltf         filter=lfs diff=lfs merge=lfs -text
+*.glb          filter=lfs diff=lfs merge=lfs -text
+
+# Textures
+*.png          filter=lfs diff=lfs merge=lfs -text
+*.jpg          filter=lfs diff=lfs merge=lfs -text
+*.jpeg         filter=lfs diff=lfs merge=lfs -text
+*.psd          filter=lfs diff=lfs merge=lfs -text
+*.tga          filter=lfs diff=lfs merge=lfs -text
+*.tif          filter=lfs diff=lfs merge=lfs -text
+*.tiff         filter=lfs diff=lfs merge=lfs -text
+*.exr          filter=lfs diff=lfs merge=lfs -text
+*.hdr          filter=lfs diff=lfs merge=lfs -text
+
+# Audio
+*.wav          filter=lfs diff=lfs merge=lfs -text
+*.mp3          filter=lfs diff=lfs merge=lfs -text
+*.ogg          filter=lfs diff=lfs merge=lfs -text
+*.aiff         filter=lfs diff=lfs merge=lfs -text
+*.aif          filter=lfs diff=lfs merge=lfs -text
+
+# Fonts (file nhị phân — TTF/OTF; .asset của TMP là text, không được vào LFS)
+*.ttf          filter=lfs diff=lfs merge=lfs -text
+*.otf          filter=lfs diff=lfs merge=lfs -text
+
+# Native libraries
+*.dll          filter=lfs diff=lfs merge=lfs -text
+*.so           filter=lfs diff=lfs merge=lfs -text
+*.a            filter=lfs diff=lfs merge=lfs -text
+*.aar          filter=lfs diff=lfs merge=lfs -text
+*.jar          filter=lfs diff=lfs merge=lfs -text
+
+# Build output (dự phòng nếu ai đó commit nhầm)
+*.apk          filter=lfs diff=lfs merge=lfs -text
+*.aab          filter=lfs diff=lfs merge=lfs -text
+
+# ============================================================
+# Lưu ý quan trọng
+# ============================================================
+# File .asset dạng text-serialized (ScriptableObject, Material, v.v.)
+# KHÔNG được đưa vào LFS — Unity serialize chúng là YAML text.
+# Font SDF .asset của TextMeshPro có thể lớn nhưng vẫn là text, giữ nguyên.
+# ============================================================
