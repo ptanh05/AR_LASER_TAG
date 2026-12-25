@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64d50433a9a38124eb829101f5ea388b, type: 3}
+  m_Name: LaserPistol_Presentation
+  m_EditorClassIdentifier: ARLaserTag.Weapons::ARLaserTag.Weapons.WeaponPresentation
+  _viewPrefab: {fileID: 4860541965155053583, guid: 15772436473cf8b429b8873146442391, type: 3}
+  _holdPosition: {x: 0.105, y: -0.165, z: 0.36}
+  _holdAngles: {x: -2, y: -4, z: 0}
+  _kickMeters: 0.018
+  _kickDegrees: 5
+  _kickSeconds: 0.14
+  _movingParts:
+  - Name: Slide
+    RecoilOffset: {x: 0, y: 0, z: -0.02}
+    SpinPerSecond: {x: 0, y: 0, z: 0}
+    FollowsLeftMuzzle: 0
+  _flashMeters: 0.11
+  _fire:
+    _clip: {fileID: 8300000, guid: beee742f834bd524399237d9988ae231, type: 3}
+    _volume: 0.85
+  _blast:
+    _clip: {fileID: 0}
+    _volume: 0

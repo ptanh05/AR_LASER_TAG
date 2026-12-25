@@ -109,6 +109,7 @@ Thao tác này gọi `ProjectConfigurator.ConfigureAll()` và tự động thự
 - Thêm `ARBackgroundRendererFeature` vào `Mobile_Renderer` và `PC_Renderer`.
 - Thêm `ARCommandBufferSupportRendererFeature` vào `Mobile_Renderer` (cần cho Vulkan).
 - Đặt Depth Priming Mode của renderer là Disabled (cần cho XR Simulation).
+- Đặt bộ đệm âm thanh 256 mẫu để tiếng súng ít trễ.
 
 Mỗi mục đều được đọc lại sau khi đặt; nếu không khớp, hàm báo lỗi và dừng.
 
@@ -487,4 +488,23 @@ Chuẩn bị sân như mục 13.1, bấm **Xác nhận sân** rồi **Bắt đ�
 
 ---
 
-*Cập nhật lần cuối: M4 phần A (25/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+## 15. Thử súng, hiệu ứng và âm thanh (M5, phần B)
+
+Chuẩn bị như mục 14, bật âm lượng điện thoại khoảng một nửa. Với mỗi khẩu trong sáu khẩu, giữ nút **BẮN** khoảng 5 giây rồi ghi lại:
+
+| Mục | Đạt khi |
+|---|---|
+| FPS khi giữ bắn | Từ 30 trở lên (đọc ở thanh trạng thái) |
+| Tiếng súng | Nghe cùng lúc với chớp sáng, không rè, không bị ngắt giữa chừng |
+| Cỡ và vị trí súng | Không che tâm ngắm, không vướng nút bấm |
+| Tia và đạn | Xuất phát từ đầu nòng |
+| Hiệu ứng | Thấy rõ khi ngắm vào tường trắng và khi ngắm vào góc tối |
+| Nạp đạn, đổi súng | Chuyển động không giật cục |
+
+Nghe cả bằng loa ngoài và tai nghe. Tiếng nào không hợp thì ghi tên súng và cảm nhận (quá to, chói, yếu…).
+
+Chỉnh vị trí cầm, độ giật, âm lượng từng súng: các file `*_Presentation.asset` trong `Assets/_Project/ScriptableObjects/Weapons/`. Chỉnh phần dùng chung: `WeaponSettings.asset` và `WeaponSounds.asset`.
+
+---
+
+*Cập nhật lần cuối: M5 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

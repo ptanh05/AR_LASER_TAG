@@ -1,7 +1,7 @@
 # Danh sách asset — AR Laser Tag
 
 Mỗi asset đưa vào project phải có một dòng ở đây trước khi tích hợp: tên, nguồn, giấy phép, nơi dùng.
-Cột cuối lấy từ danh sách asset trong log build ngày 25/12/2026. Package của Unity nằm ở `PACKAGE_MANIFEST.md`, không ghi lại ở đây.
+Cột cuối lấy từ danh sách asset trong log build ngày 26/12/2026. Package của Unity nằm ở `PACKAGE_MANIFEST.md`, không ghi lại ở đây.
 
 ---
 
@@ -14,8 +14,9 @@ Cột cuối lấy từ danh sách asset trong log build ngày 25/12/2026. Packa
 | `Assets/TextMesh Pro/Resources/`, `Assets/TextMesh Pro/Shaders/` | Cài đặt, material và shader của TextMeshPro | TMP Essential Resources | Unity Companion | Hiển thị chữ | Có |
 | `Assets/_Project/Art/Markers/ArenaMarker_A.png`, `ArenaMarker_B.png` | Hai ảnh marker để máy nhận ra | Tự tạo bằng `Tools/generate_markers.py`, không dùng ảnh bên thứ ba | Của project | Căn chỉnh sân (A), kiểm tra sai số (B) | Không, APK chỉ chứa dữ liệu nhận dạng trong thư viện marker |
 | `Assets/_Project/Art/Markers/ArenaMarkerLibrary.asset` | Thư viện marker cho ARCore | Tạo bằng menu **Tạo thư viện marker** từ hai ảnh trên | Của project | `ARTrackedImageManager` trong scene thử AR | Có (14,8 KB, gồm dữ liệu nhận dạng ARCore tạo lúc build) |
-| `Assets/_Project/Art/Arena/` (`TargetBoard`, `FloorRing`, 4 vật liệu `Arena*` và `ShotGlow.mat`) | Mesh và vật liệu của mục tiêu, vòng sàn, biên sân; vật liệu phát sáng của tia laser, đạn và vụ nổ | Tự tạo bằng `ArenaArtBuilder` (menu **Dựng lại asset sân**) | Của project | Sân và mục tiêu tập bắn | Có |
+| `Assets/_Project/Art/Arena/` (`TargetBoard`, `FloorRing`, 4 vật liệu `Arena*`) | Vùng trúng đạn của bia, vòng sàn, vật liệu của biên sân, cột và thanh máu | Tự tạo bằng `ArenaArtBuilder` (menu **Dựng lại asset sân**) | Của project | Sân và mục tiêu tập bắn | Có |
 | `Assets/_Project/Prefabs/PracticeTarget.prefab` | Mục tiêu tập bắn có collider và thanh máu | Tự tạo bằng `ArenaArtBuilder` | Của project | `ArenaView` trong scene thử AR | Có |
+| `Assets/_Project/Art/Arena/ShotGlow.mat`, `ArenaOrange.mat` | Vật liệu tạm của M3 và M4 | Tự tạo | Của project | Không còn dùng, giữ lại chờ quyết định xóa | Không |
 | `Documentation/Print/arena-markers-a4.pdf` | Hai trang A4 để in marker | Tự tạo bằng `Tools/generate_markers.py`; chữ trên trang dùng LiberationSans (SIL OFL 1.1) từ `Assets/TextMesh Pro/Fonts/` | Của project | In ra giấy, xem mục 12 của `BUILD_GUIDE.md` | Không |
 | `Assets/TutorialInfo/`, `Assets/Readme.asset` | Trang giới thiệu của template | Template URP của Unity | Unity Companion | Không dùng | Chỉ script `Readme.cs` (0,1 KB) |
 
@@ -31,10 +32,57 @@ Không có.
 
 ---
 
-## Asset 3D, âm thanh, hiệu ứng
+## Asset 3D, âm thanh, hiệu ứng (M5)
 
-Chưa có asset tải từ ngoài. Sân, mục tiêu (M3) và hiệu ứng bắn (M4) là hình tạm tự dựng bằng code (xem bảng trên), sẽ thay bằng mẫu chính thức ở M5. Phòng thử `MarkerRoom.prefab` chỉ gồm khối dựng sẵn của Unity, dùng cho test và không vào APK.
+### Tự tạo
+
+| Asset | Loại | Tạo bằng | Dùng ở đâu | Có trong APK |
+|---|---|---|---|---|
+| `Assets/_Project/Models/Weapons/SM_Weapon_*.fbx` (6 file) | Mô hình sáu súng, 3.240 đến 5.986 tam giác | `Tools/blender/build_models.py`; file nguồn ở `ArtSource/Blender/` | Prefab trong `Prefabs/Weapons/` | Có |
+| `Assets/_Project/Models/Targets/SM_Target_Board.fbx` | Mô hình bia, 3.808 tam giác | Như trên | `PracticeTarget.prefab` | Có |
+| `Assets/_Project/Models/Targets/SM_Target_Drone.fbx`, `SM_Target_Boss.fbx` | Mô hình drone (5.680) và boss (11.822 tam giác) | Như trên | `Prefabs/Targets/`, chờ luật chơi ở M7 | Không |
+| `Assets/_Project/Art/Shaders/` | Shader mô hình và shader phát sáng | Viết tay | Mọi mô hình, mọi hiệu ứng | Có |
+| `Assets/_Project/Art/Effects/T_FX_Beam.png` | Hình dải sáng của tia laser | Tạo bằng code | Tia laser | Có |
+| `Assets/_Project/Art/WeaponIcons/` (6 ảnh) | Biểu tượng súng | Kết xuất từ mô hình bằng `build_models.py` | Chờ giao diện ở M6 | Không |
+
+Giấy phép của các asset trên: của project. Mỗi mô hình có một vật liệu dùng chung và không có texture.
+
+### Tải từ ngoài
+
+Cả hai bộ đều của **Kenney** (kenney.nl), giấy phép **CC0 1.0**: dùng thương mại được, không bắt buộc ghi công. Tải ngày 25/12/2026. Bản giấy phép đi kèm bộ gốc nằm cạnh file.
+
+**Particle Pack** — https://opengameart.org/content/particle-pack-80-sprites
+
+| File trong `Assets/_Project/Art/Effects/` | File gốc | Dùng cho |
+|---|---|---|
+| `T_FX_Glow.png` | `circle_05` | Quầng sáng, tia lửa, đạn bay |
+| `T_FX_Ring.png` | `circle_02` | Vòng nổ |
+| `T_FX_Flash.png` | `scorch_01` | Chớp đầu nòng, chớp nổ |
+| `T_FX_Electric.png` | `spark_02` | Tia điện của vụ nổ |
+
+**Sci-Fi Sounds 1.0** — https://opengameart.org/content/sci-fi-sounds
+
+Trộn và cắt bằng `Tools/prepare_sfx.py`, kết quả nằm trong `Assets/_Project/Audio/Weapons/`:
+
+| File | File gốc |
+|---|---|
+| `SFX_Fire_LaserPistol` | `laserSmall_001`, `laserRetro_001` |
+| `SFX_Fire_LaserRifle` | `laserSmall_003`, `laserRetro_003` |
+| `SFX_Fire_PlasmaGun` | `laserLarge_002`, `laserSmall_002` |
+| `SFX_Fire_EnergyCannon` | `laserLarge_001`, `explosionCrunch_000` |
+| `SFX_Fire_LaserSniper` | `laserLarge_004`, `laserSmall_001`, `laserRetro_000` |
+| `SFX_Fire_DualLasers` | `laserSmall_002`, `laserRetro_001` |
+| `SFX_Blast_Plasma` | `explosionCrunch_002`, `forceField_002` |
+| `SFX_Blast_Cannon` | `explosionCrunch_002`, `explosionCrunch_003` |
+| `SFX_Impact` | `impactMetal_002`, `laserSmall_003` |
+| `SFX_TargetHit` | `impactMetal_004`, `laserRetro_002` |
+| `SFX_TargetBreak` | `explosionCrunch_002`, `impactMetal_003` |
+| `SFX_ReloadStart` | `impactMetal_004`, `doorOpen_001` |
+| `SFX_ReloadEnd` | `impactMetal_000`, `laserRetro_004` |
+| `SFX_Switch` | `doorOpen_002`, `impactMetal_002` |
+
+Phòng thử `MarkerRoom.prefab` chỉ gồm khối dựng sẵn của Unity, dùng cho test và không vào APK.
 
 ---
 
-*Cập nhật lần cuối: M4 phần A (25/12/2026).*
+*Cập nhật lần cuối: M5 phần A (26/12/2026).*

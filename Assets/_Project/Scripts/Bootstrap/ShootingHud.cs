@@ -51,9 +51,9 @@ namespace ARLaserTag.Bootstrap
             _weapons.TargetHit += OnTargetHit;
             _calibration.Changed += RefreshMessage;
 
-            _reloadButton.onClick.AddListener(() => _weapons.Inventory.Reload());
-            _previousButton.onClick.AddListener(() => _weapons.Inventory.Cycle(-1));
-            _nextButton.onClick.AddListener(() => _weapons.Inventory.Cycle(1));
+            _reloadButton.onClick.AddListener(() => _weapons.Reload());
+            _previousButton.onClick.AddListener(() => _weapons.CycleWeapon(-1));
+            _nextButton.onClick.AddListener(() => _weapons.CycleWeapon(1));
             _stopButton.onClick.AddListener(() => StopRequested?.Invoke());
             SetOpen(false);
         }

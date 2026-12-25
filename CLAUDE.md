@@ -20,8 +20,8 @@ Mỗi phiên Claude Code phải thực hiện theo thứ tự sau trước khi l
 
 **Phân tích → Đề xuất → Chờ phê duyệt → Triển khai → Kiểm thử → Báo cáo**
 
+- Developer đã duyệt trước mọi milestone ngày 25/12/2026. Vẫn phải hỏi trước khi xóa asset của developer, đổi phiên bản Unity, dùng tài khoản hoặc tiền, và push.
 - Mỗi lần chỉ làm một milestone.
-- Trước khi bắt đầu milestone mới, phải có phê duyệt bằng văn bản từ developer.
 - Trước khi thực hiện bất kỳ thay đổi quan trọng nào (thêm/xóa package, đổi cấu hình dự án, sửa scene/prefab), phải đề xuất và chờ phê duyệt.
 - Nếu phát hiện vấn đề nằm ngoài phạm vi milestone hiện tại, ghi nhận lại nhưng không xử lý ngay.
 
@@ -158,6 +158,8 @@ AR Laser Tag → Tạo scene thử AR          # SmokeTestSceneBuilder.Build(); 
 AR Laser Tag → Tạo thư viện marker       # ArenaMarkerLibraryBuilder.BuildFromMenu()
 AR Laser Tag → Tạo phòng thử marker      # MarkerRoomBuilder.Build(); dùng cho test PlayMode, không vào APK
 AR Laser Tag → Dựng lại asset sân         # ArenaArtBuilder.Rebuild(); mesh, vật liệu, prefab mục tiêu
+AR Laser Tag → Dựng lại asset súng        # WeaponArtBuilder.Rebuild(); prefab súng, drone, boss, hiệu ứng
+AR Laser Tag → Dựng lại tất cả           # RebuildAll.Run(); đúng thứ tự phụ thuộc, batch mode cần thêm -forceRebuildScene
 AR Laser Tag → Build APK thử             # AndroidBuilder.BuildDevelopmentApk()
 ```
 
@@ -167,6 +169,13 @@ python Tools\generate_markers.py           # tạo lại ảnh marker và file P
 python Tools\generate_markers.py --check   # chỉ kiểm tra file đang có, không ghi gì
 ```
 Đổi ảnh marker thì phải in lại giấy và chạy lại menu **Tạo thư viện marker**.
+
+### Dựng lại mô hình và âm thanh
+```
+"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" --background --factory-startup --python Tools\blender\build_models.py
+python Tools\prepare_sfx.py <thư mục Audio của bộ Sci-Fi Sounds>
+```
+Sau đó chạy menu **Dựng lại tất cả**. Mô hình không có texture: màu, độ sáng và bóng nằm trong đỉnh.
 
 ### Build APK từ dòng lệnh
 ```

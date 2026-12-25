@@ -9,6 +9,7 @@ namespace ARLaserTag.Editor
 {
     /// <summary>
     /// Dựng bằng code các asset hiển thị sân: vật liệu, mesh, prefab mục tiêu và cấu hình mặc định.
+    /// Hình tấm bia lấy từ mô hình của M5; mesh dựng ở đây chỉ còn làm vùng trúng đạn.
     /// Không dùng tài nguyên bên ngoài nên không phát sinh giấy phép.
     /// </summary>
     public static class ArenaArtBuilder
@@ -26,7 +27,6 @@ namespace ARLaserTag.Editor
 
         private static readonly Color s_Cyan = new Color32(0x00, 0xE5, 0xFF, 0xFF);
         private static readonly Color s_Purple = new Color32(0xB0, 0x26, 0xFF, 0xFF);
-        private static readonly Color s_Orange = new Color32(0xFF, 0x8A, 0x00, 0xFF);
         private static readonly Color s_Dark = new Color32(0x10, 0x10, 0x1C, 0xFF);
 
         // Bán kính các vòng của tấm bia, từ tâm ra: cam, tối, tím, tối, xanh.
@@ -36,8 +36,6 @@ namespace ARLaserTag.Editor
         public static Material EdgeMaterial => GetOrCreateMaterial("ArenaCyan", s_Cyan);
         public static Material PostMaterial => GetOrCreateMaterial("ArenaPurple", s_Purple);
         public static Mesh CubeMesh => Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-        public static Mesh SphereMesh => Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
-        public static Material ShotMaterial => GetOrCreateShotMaterial();
 
         [MenuItem("AR Laser Tag/Dựng lại asset sân")]
         public static void Rebuild()
@@ -76,9 +74,8 @@ namespace ARLaserTag.Editor
             EnsureFolder(k_PrefabDir);
             Material cyan = EdgeMaterial;
             Material purple = PostMaterial;
-            Material orange = GetOrCreateMaterial("ArenaOrange", s_Orange);
             Material dark = GetOrCreateMaterial("ArenaDark", s_Dark);
-            Mesh boardMesh = SaveMesh("TargetBoard", BuildBoardMesh());
+            Mesh hitMesh = SaveMesh("TargetBoard", BuildBoardMesh());
             Mesh ringMesh = SaveMesh("FloorRing", BuildFloorRingMesh(0.25f, 0.3f));
 
             var root = new GameObject("PracticeTarget");
@@ -88,9 +85,10 @@ namespace ARLaserTag.Editor
                 board.SetParent(root.transform, false);
                 var hitbox = board.gameObject.AddComponent<MeshCollider>();
                 hitbox.convex = true;
-                hitbox.sharedMesh = boardMesh;
-                Transform visual = CreateMeshObject("Visual", board, boardMesh, orange, dark, purple, cyan);
+                hitbox.sharedMesh = hitMesh;
+                Transform visual = WeaponArtBuilder.PlaceModel("SM_Target_Board", "Visual", board);
                 Transform pole = CreateBlock("Pole", root.transform, new Vector3(0.02f, 1f, 0.02f), purple);
+                pole.localPosition = new Vector3(0f, 0f, -0.02f);
                 Transform ring = CreateMeshObject("FloorRing", root.transform, ringMesh, cyan);
                 ring.localPosition = new Vector3(0f, 0.005f, 0f);
 
@@ -259,29 +257,6 @@ namespace ARLaserTag.Editor
             return material;
         }
 
-        // Trong suốt kiểu cộng sáng: hiện rõ trên hình camera và mờ dần bằng độ trong suốt.
-        private static Material GetOrCreateShotMaterial()
-        {
-            Material material = GetOrCreateMaterial("ShotGlow", Color.white);
-            if (material.renderQueue == (int)RenderQueue.Transparent) return material;
-
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 2f);
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            material.SetFloat("_DstBlend", (float)BlendMode.One);
-            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.Zero);
-            material.SetFloat("_DstBlendAlpha", (float)BlendMode.One);
-            material.SetFloat("_ZWrite", 0f);
-            material.SetFloat("_Cull", (float)CullMode.Off);
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.SetOverrideTag("RenderType", "Transparent");
-            material.SetShaderPassEnabled("DepthOnly", false);
-            material.SetShaderPassEnabled("ShadowCaster", false);
-            material.renderQueue = (int)RenderQueue.Transparent;
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
         public static T GetOrCreateScriptableObject<T>(string path) where T : ScriptableObject
         {
             var existing = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -292,7 +267,7 @@ namespace ARLaserTag.Editor
             return asset;
         }
 
-        private static void EnsureFolder(string assetPath)
+        public static void EnsureFolder(string assetPath)
         {
             if (AssetDatabase.IsValidFolder(assetPath)) return;
             int slash = assetPath.LastIndexOf('/');

@@ -14,6 +14,8 @@ namespace ARLaserTag.Weapons
     {
         [SerializeField] private WeaponSettings _settings;
         [SerializeField] private ShotEffects _effects;
+        [SerializeField] private WeaponRig _rig;
+        [SerializeField] private WeaponAudio _audio;
 
         private readonly ProjectileSystem _projectiles = new ProjectileSystem();
         private IArenaCoordinateSystem _arena;
@@ -38,6 +40,7 @@ namespace ARLaserTag.Weapons
             _arena = arena ?? throw new ArgumentNullException(nameof(arena));
             _camera = playerCamera != null ? playerCamera : throw new ArgumentNullException(nameof(playerCamera));
             Inventory = new WeaponInventory(_settings.Weapons, _settings.SwitchSeconds);
+            _rig.Setup(Inventory, _camera);
             _projectiles.Exploded += OnExploded;
         }
 
@@ -47,8 +50,9 @@ namespace ARLaserTag.Weapons
             if (_active == active) return;
             _active = active;
             TriggerHeld = false;
-            ClearProjectiles();
+            Interrupt();
             if (active) Inventory.RefillAll();
+            _rig.SetVisible(active);
         }
 
         private void LateUpdate()
@@ -57,18 +61,39 @@ namespace ARLaserTag.Weapons
             if (!_arena.IsReliable)
             {
                 // Vị trí đạn không còn khớp với phòng thật; giữ nguyên số đạn và tiến độ nạp.
-                ClearProjectiles();
+                Interrupt();
+                _rig.Tick(Time.deltaTime, false);
                 return;
             }
 
             ArenaFrame arena = _arena.Frame;
+            WeaponState weapon = Inventory.Current;
+            bool wasReloading = weapon.IsReloading;
             int shots = Inventory.Tick(Time.deltaTime, TriggerHeld);
-            if (shots == 0 && _projectiles.Active.Count == 0) return;
+            if (weapon.IsReloading != wasReloading)
+                _audio.Play(wasReloading ? _audio.Sounds.ReloadEnd : _audio.Sounds.ReloadStart);
 
-            Physics.SyncTransforms();
-            _projectiles.Step(Time.deltaTime, _settings.HitMask, arena);
-            for (int i = 0; i < shots; i++) Fire(Inventory.Current.Definition, arena);
-            ShowProjectiles(arena);
+            if (shots > 0 || _projectiles.Active.Count > 0)
+            {
+                Physics.SyncTransforms();
+                _projectiles.Step(Time.deltaTime, _settings.HitMask, arena);
+                for (int i = 0; i < shots; i++) Fire(weapon.Definition, arena);
+                ShowProjectiles(arena);
+            }
+            _rig.Tick(Time.deltaTime, true);
+        }
+
+        /// <summary>Đổi sang khẩu cách khẩu đang cầm <paramref name="step"/> vị trí.</summary>
+        public void CycleWeapon(int step)
+        {
+            int before = Inventory.CurrentIndex;
+            Inventory.Cycle(step);
+            if (Inventory.CurrentIndex != before) _audio.Play(_audio.Sounds.Switch);
+        }
+
+        public void Reload()
+        {
+            if (Inventory.Reload()) _audio.Play(_audio.Sounds.ReloadStart);
         }
 
         private void Fire(WeaponDefinition weapon, in ArenaFrame arena)
@@ -76,7 +101,11 @@ namespace ARLaserTag.Weapons
             // Lấy tia qua giữa màn hình chứ không dùng hướng của camera: tâm quang học của camera
             // điện thoại có thể lệch khỏi giữa ảnh.
             Ray ray = _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            Vector3 muzzle = NextMuzzle(weapon);
+            _leftMuzzle = weapon.AlternatesMuzzles && !_leftMuzzle;
+            Vector3 muzzle = _rig.MuzzlePosition(_leftMuzzle);
+            _rig.OnFired(_leftMuzzle);
+            _effects.PlayMuzzleFlash(muzzle, weapon.Presentation.FlashMeters, weapon.EffectColor);
+            _audio.Play(weapon.Presentation.Fire);
 
             if (weapon.FireMode == WeaponFireMode.Projectile)
             {
@@ -89,49 +118,56 @@ namespace ARLaserTag.Weapons
             _effects.PlayBeam(muzzle, found ? hit.Point : ray.GetPoint(weapon.RangeMeters), weapon.EffectColor);
             if (!found) return;
 
-            _effects.PlayImpact(hit.Point, weapon.EffectColor);
+            _effects.PlayImpact(hit.Point, ray.direction, weapon.EffectColor);
+            _audio.PlayAt(_audio.Sounds.Impact, hit.Point);
             if (hit.Target == null) return;
             HitSummary summary = default;
             summary.Add(hit.Target.TakeDamage(weapon.Damage));
-            Report(summary);
+            Report(summary, hit.Point, weapon);
         }
 
         private void OnExploded(WeaponDefinition weapon, ShotHit hit)
         {
             _effects.PlayBlast(hit.Point, weapon.BlastRadiusMeters, weapon.EffectColor);
-            Report(ShotPhysics.ApplyBlast(hit, weapon, _settings.HitMask));
+            _audio.PlayAt(weapon.Presentation.Blast, hit.Point);
+            Report(ShotPhysics.ApplyBlast(hit, weapon, _settings.HitMask), hit.Point, weapon);
         }
 
-        private void Report(in HitSummary summary)
+        private void Report(in HitSummary summary, Vector3 point, WeaponDefinition weapon)
         {
-            if (summary.Hits > 0) TargetHit?.Invoke(summary);
-        }
-
-        private Vector3 NextMuzzle(WeaponDefinition weapon)
-        {
-            Vector3 offset = _settings.MuzzleOffset;
-            _leftMuzzle = weapon.AlternatesMuzzles && !_leftMuzzle;
-            if (_leftMuzzle) offset.x = -offset.x;
-            return _camera.transform.TransformPoint(offset);
+            if (summary.Hits == 0) return;
+            if (summary.Kills > 0)
+            {
+                _effects.PlayBreak(point, weapon.EffectColor);
+                _audio.PlayAt(_audio.Sounds.TargetBreak, point);
+            }
+            else
+            {
+                _audio.Play(_audio.Sounds.TargetHit);
+            }
+            TargetHit?.Invoke(summary);
         }
 
         private void ShowProjectiles(in ArenaFrame arena)
         {
             int count = _projectiles.Active.Count;
-            _effects.SetProjectileCount(count);
             for (int i = 0; i < count; i++)
             {
                 ProjectileSystem.Projectile p = _projectiles.Active[i];
                 float offsetRatio = Mathf.Clamp01(1f - p.Travelled / _settings.MuzzleConvergeMeters);
-                _effects.ShowProjectile(i, arena.ArenaToWorld(p.Position + p.MuzzleOffset * offsetRatio),
-                    p.Weapon.ProjectileRadiusMeters, p.Weapon.EffectColor);
+                float previous = p.Travelled - p.Weapon.ProjectileSpeed * Time.deltaTime;
+                bool leaveTrail = Mathf.Floor(p.Travelled / _settings.TrailStepMeters)
+                    > Mathf.Floor(previous / _settings.TrailStepMeters);
+                _effects.SetProjectile(i, arena.ArenaToWorld(p.Position + p.MuzzleOffset * offsetRatio),
+                    p.Weapon.ProjectileRadiusMeters, p.Weapon.EffectColor, leaveTrail);
             }
+            _effects.ShowProjectiles(count);
         }
 
-        private void ClearProjectiles()
+        private void Interrupt()
         {
             _projectiles.Clear();
-            _effects.SetProjectileCount(0);
+            _effects.Clear();
         }
     }
 }

@@ -47,10 +47,10 @@ namespace ARLaserTag.Gameplay
             transform.localRotation = Quaternion.AngleAxis(placement.YawDegrees, Vector3.up);
             _board.localPosition = new Vector3(0f, p.y, 0f);
 
-            // Cột là khối lập phương đơn vị kéo từ sàn tới tâm bia.
+            // Cột là khối lập phương đơn vị kéo từ sàn tới tâm bia; prefab đặt nó lùi về lưng bia.
             Vector3 scale = _pole.localScale;
             _pole.localScale = new Vector3(scale.x, p.y, scale.z);
-            _pole.localPosition = new Vector3(0f, p.y * 0.5f, 0f);
+            _pole.localPosition = new Vector3(0f, p.y * 0.5f, _pole.localPosition.z);
         }
 
         public DamageResult TakeDamage(float amount)

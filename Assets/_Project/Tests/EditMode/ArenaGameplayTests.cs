@@ -230,9 +230,9 @@ namespace ARLaserTag.Tests.EditMode
                 var renderer = filter.GetComponent<MeshRenderer>();
                 Assert.AreEqual(mesh.subMeshCount, renderer.sharedMaterials.Length, filter.name);
                 foreach (Material material in renderer.sharedMaterials)
-                    Assert.AreEqual("Universal Render Pipeline/Unlit", material.shader.name);
+                    Assert.That(material.shader.name, Is.EqualTo("Universal Render Pipeline/Unlit").Or.EqualTo("ARLaserTag/Neon Model"));
             }
-            Assert.Less(indices / 3 * _layout.Spots.Count, 5000);
+            Assert.Less(indices / 3 * _layout.Spots.Count, 20000);
         }
     }
 }

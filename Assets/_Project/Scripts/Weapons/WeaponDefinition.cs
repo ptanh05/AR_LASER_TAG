@@ -31,6 +31,7 @@ namespace ARLaserTag.Weapons
         [SerializeField] private Color _effectColor = Color.cyan;
         [Tooltip("Hai nòng hai bên bắn luân phiên.")]
         [SerializeField] private bool _alternatesMuzzles;
+        [SerializeField] private WeaponPresentation _presentation;
 
         public string Id => _id;
         public string DisplayName => _displayName;
@@ -47,5 +48,6 @@ namespace ARLaserTag.Weapons
         public float BlastEdgeDamageRatio => _blastEdgeDamageRatio;
         public Color EffectColor => _effectColor;
         public bool AlternatesMuzzles => _alternatesMuzzles;
+        public WeaponPresentation Presentation => _presentation;
     }
 }

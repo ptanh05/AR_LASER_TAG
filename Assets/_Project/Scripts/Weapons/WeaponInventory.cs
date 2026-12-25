@@ -25,6 +25,9 @@ namespace ARLaserTag.Weapons
         public WeaponState Current => _weapons[CurrentIndex];
         public bool IsSwitching => _switchRemaining > 0f;
 
+        /// <summary>Tiến độ đổi súng từ 0 tới 1; bằng 1 khi không đổi.</summary>
+        public float SwitchProgress => IsSwitching ? 1f - _switchRemaining / _switchSeconds : 1f;
+
         /// <summary>Tiến thời gian và trả về số phát mà súng đang cầm bắn ra.</summary>
         public int Tick(float deltaTime, bool trigger)
         {

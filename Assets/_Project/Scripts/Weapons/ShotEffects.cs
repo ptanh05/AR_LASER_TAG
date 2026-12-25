@@ -3,145 +3,167 @@ using UnityEngine;
 namespace ARLaserTag.Weapons
 {
     /// <summary>
-    /// Hiệu ứng tạm cho tia laser, đạn bay và vụ nổ; M5 sẽ thay bằng hiệu ứng chính thức.
-    /// Mọi đối tượng được tạo sẵn một lần rồi dùng lại, không tạo mới khi bắn.
+    /// Tia laser, chớp đầu nòng, tia lửa và vụ nổ. Mọi hạt nằm trong vài hệ hạt có giới hạn số lượng
+    /// và mọi tia được tạo sẵn, nên bắn không tạo đối tượng mới.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ShotEffects : MonoBehaviour
     {
-        private const int k_PoolSize = 16;
-        private static readonly int s_BaseColor = Shader.PropertyToID("_BaseColor");
-
         [SerializeField] private WeaponSettings _settings;
-        [SerializeField] private Material _material;
-        [SerializeField] private Mesh _beamMesh;
-        [SerializeField] private Mesh _ballMesh;
+        [SerializeField] private LineRenderer[] _beams = { };
+        [SerializeField] private ParticleSystem _flash;
+        [SerializeField] private ParticleSystem _glow;
+        [SerializeField] private ParticleSystem _ring;
+        [SerializeField] private ParticleSystem _electric;
+        [SerializeField] private ParticleSystem _sparks;
+        [Tooltip("Đạn đang bay; vị trí được đặt lại mỗi khung hình.")]
+        [SerializeField] private ParticleSystem _projectiles;
 
-        private sealed class Effect
-        {
-            public Renderer Renderer;
-            public Vector3 StartScale;
-            public Vector3 EndScale;
-            public Color Color;
-            public float Seconds;
-            public float Age;
-        }
-
-        private readonly Effect[] _beams = new Effect[k_PoolSize];
-        private readonly Effect[] _bursts = new Effect[k_PoolSize];
-        private readonly Renderer[] _projectiles = new Renderer[k_PoolSize];
-        private MaterialPropertyBlock _block;
+        private Color[] _beamColors;
+        private float[] _beamAges;
+        private ParticleSystem.Particle[] _projectileParticles;
         private int _nextBeam;
-        private int _nextBurst;
-        private int _shownProjectiles;
+        private int _projectileCount;
+
+        /// <summary>Tổng số hạt đang sống, dùng để kiểm tra ngân sách.</summary>
+        public int LiveParticles =>
+            _flash.particleCount + _glow.particleCount + _ring.particleCount + _electric.particleCount
+            + _sparks.particleCount + _projectiles.particleCount;
+
+        public int VisibleBeams
+        {
+            get
+            {
+                int count = 0;
+                foreach (LineRenderer beam in _beams)
+                    if (beam.enabled) count++;
+                return count;
+            }
+        }
 
         private void Awake()
         {
-            _block = new MaterialPropertyBlock();
-            for (int i = 0; i < k_PoolSize; i++)
-            {
-                _beams[i] = new Effect { Renderer = CreateRenderer("Beam", _beamMesh) };
-                _bursts[i] = new Effect { Renderer = CreateRenderer("Burst", _ballMesh) };
-                _projectiles[i] = CreateRenderer("Projectile", _ballMesh);
-            }
+            _beamColors = new Color[_beams.Length];
+            _beamAges = new float[_beams.Length];
+            _projectileParticles = new ParticleSystem.Particle[_projectiles.main.maxParticles];
+            foreach (LineRenderer beam in _beams) beam.enabled = false;
+        }
+
+        public void PlayMuzzleFlash(Vector3 muzzle, float size, Color color)
+        {
+            Emit(_flash, muzzle, Vector3.zero, size, color);
+            Emit(_glow, muzzle, Vector3.zero, size * 1.6f, color);
         }
 
         public void PlayBeam(Vector3 from, Vector3 to, Color color)
         {
-            Vector3 path = to - from;
-            float length = path.magnitude;
-            if (length < 1e-3f) return;
-
-            float thickness = _settings.BeamThicknessMeters;
-            Play(_beams[_nextBeam], (from + to) * 0.5f, Quaternion.LookRotation(path),
-                new Vector3(thickness, thickness, length), new Vector3(0f, 0f, length), color, _settings.BeamSeconds);
-            _nextBeam = (_nextBeam + 1) % k_PoolSize;
+            if ((to - from).sqrMagnitude < 1e-6f) return;
+            LineRenderer beam = _beams[_nextBeam];
+            beam.SetPosition(0, from);
+            beam.SetPosition(1, to);
+            _beamColors[_nextBeam] = color;
+            _beamAges[_nextBeam] = 0f;
+            ShowBeam(_nextBeam, 1f);
+            beam.enabled = true;
+            _nextBeam = (_nextBeam + 1) % _beams.Length;
         }
 
-        public void PlayImpact(Vector3 point, Color color) => PlayBlast(point, _settings.ImpactRadiusMeters, color);
+        /// <summary>Tia lửa bắn ngược về phía người bắn.</summary>
+        public void PlayImpact(Vector3 point, Vector3 shotDirection, Color color)
+        {
+            float size = _settings.ImpactMeters;
+            Emit(_glow, point, Vector3.zero, size * 2f, color);
+            Emit(_flash, point, Vector3.zero, size * 1.5f, color);
+            EmitSparks(point, -shotDirection, _settings.ImpactSparks, _settings.SparkSpeed, color);
+        }
 
         public void PlayBlast(Vector3 point, float radius, Color color)
         {
-            Play(_bursts[_nextBurst], point, Quaternion.identity,
-                Vector3.one * (radius * 0.5f), Vector3.one * (radius * 2f), color, _settings.BurstSeconds);
-            _nextBurst = (_nextBurst + 1) % k_PoolSize;
+            // Vòng sáng nở tới đúng bán kính gây sát thương.
+            Emit(_ring, point, Vector3.zero, radius * 2f, color);
+            Emit(_flash, point, Vector3.zero, radius * 1.6f, color);
+            Emit(_glow, point, Vector3.zero, radius * 1.8f, color);
+            Emit(_electric, point, Vector3.zero, radius * 1.4f, color);
+            EmitSparks(point, Vector3.zero, _settings.BlastSparks, _settings.SparkSpeed * (1f + radius), color);
         }
 
-        /// <summary>Hiện viên đạn thứ <paramref name="index"/>; gọi lại mỗi khung hình.</summary>
-        public void ShowProjectile(int index, Vector3 position, float radius, Color color)
+        /// <summary>Mục tiêu vừa vỡ.</summary>
+        public void PlayBreak(Vector3 point, Color color) => PlayBlast(point, _settings.BreakMeters, color);
+
+        /// <summary>Đặt viên đạn thứ <paramref name="index"/> cho khung hình này; gọi trước <see cref="ShowProjectiles"/>.</summary>
+        public void SetProjectile(int index, Vector3 position, float radius, Color color, bool leaveTrail)
         {
-            if (index >= k_PoolSize) return;
-            Renderer ball = _projectiles[index];
-            ball.transform.position = position;
-            ball.transform.localScale = Vector3.one * (radius * 2f);
-            SetColor(ball, color);
+            if (index >= _projectileParticles.Length) return;
+            ref ParticleSystem.Particle p = ref _projectileParticles[index];
+            p.position = position;
+            p.startSize = radius * _settings.ProjectileGlowScale;
+            p.startColor = color;
+            // Hạt sống tới khi danh sách được đặt lại ở khung hình sau.
+            p.startLifetime = p.remainingLifetime = 1f;
+            if (leaveTrail) Emit(_glow, position, Vector3.zero, radius * 3f, color);
         }
 
-        public void SetProjectileCount(int count)
+        public void ShowProjectiles(int count)
         {
-            count = Mathf.Min(count, k_PoolSize);
-            if (count == _shownProjectiles) return;
-            for (int i = 0; i < k_PoolSize; i++) _projectiles[i].enabled = i < count;
-            _shownProjectiles = count;
+            count = Mathf.Min(count, _projectileParticles.Length);
+            if (count == 0 && _projectileCount == 0) return;
+            _projectiles.SetParticles(_projectileParticles, count);
+            _projectileCount = count;
+        }
+
+        /// <summary>Xóa ngay mọi hiệu ứng, vì vị trí của chúng không còn khớp với phòng thật.</summary>
+        public void Clear()
+        {
+            ShowProjectiles(0);
+            _flash.Clear();
+            _glow.Clear();
+            _ring.Clear();
+            _electric.Clear();
+            _sparks.Clear();
+            foreach (LineRenderer beam in _beams) beam.enabled = false;
         }
 
         private void Update()
         {
-            Advance(_beams);
-            Advance(_bursts);
-        }
-
-        private void Advance(Effect[] effects)
-        {
-            foreach (Effect effect in effects)
+            for (int i = 0; i < _beams.Length; i++)
             {
-                if (!effect.Renderer.enabled) continue;
-                effect.Age += Time.deltaTime;
-                float t = effect.Age / effect.Seconds;
-                if (t >= 1f)
-                {
-                    effect.Renderer.enabled = false;
-                    continue;
-                }
-                effect.Renderer.transform.localScale = Vector3.Lerp(effect.StartScale, effect.EndScale, t);
-                Color color = effect.Color;
-                color.a *= 1f - t;
-                SetColor(effect.Renderer, color);
+                if (!_beams[i].enabled) continue;
+                _beamAges[i] += Time.deltaTime;
+                float left = 1f - _beamAges[i] / _settings.BeamSeconds;
+                if (left <= 0f) _beams[i].enabled = false;
+                else ShowBeam(i, left);
             }
         }
 
-        private void Play(
-            Effect effect, Vector3 position, Quaternion rotation, Vector3 startScale, Vector3 endScale, Color color,
-            float seconds)
+        private void ShowBeam(int index, float strength)
         {
-            effect.StartScale = startScale;
-            effect.EndScale = endScale;
-            effect.Color = color;
-            effect.Seconds = seconds;
-            effect.Age = 0f;
-            effect.Renderer.transform.SetPositionAndRotation(position, rotation);
-            effect.Renderer.transform.localScale = startScale;
-            SetColor(effect.Renderer, color);
-            effect.Renderer.enabled = true;
+            LineRenderer beam = _beams[index];
+            beam.widthMultiplier = _settings.BeamMeters * Mathf.Lerp(0.4f, 1f, strength);
+            Color color = _beamColors[index];
+            color.a = strength;
+            beam.startColor = beam.endColor = color;
         }
 
-        private void SetColor(Renderer target, Color color)
+        private void EmitSparks(Vector3 point, Vector3 bias, int count, float speed, Color color)
         {
-            _block.SetColor(s_BaseColor, color);
-            target.SetPropertyBlock(_block);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 direction = (Random.onUnitSphere + bias).normalized;
+                Emit(_sparks, point, direction * (speed * Random.Range(0.4f, 1f)),
+                    _settings.SparkMeters * Random.Range(0.6f, 1f), color);
+            }
         }
 
-        private Renderer CreateRenderer(string objectName, Mesh mesh)
+        private static void Emit(ParticleSystem system, Vector3 position, Vector3 velocity, float size, Color color)
         {
-            var go = new GameObject(objectName);
-            go.transform.SetParent(transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var meshRenderer = go.AddComponent<MeshRenderer>();
-            meshRenderer.sharedMaterial = _material;
-            meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            meshRenderer.receiveShadows = false;
-            meshRenderer.enabled = false;
-            return meshRenderer;
+            var particle = new ParticleSystem.EmitParams
+            {
+                position = position,
+                velocity = velocity,
+                startSize = size,
+                startColor = color,
+            };
+            system.Emit(particle, 1);
         }
     }
 }

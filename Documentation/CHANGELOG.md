@@ -5,6 +5,41 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — M5 phần A (chờ thử trên điện thoại thật)
+
+### Thêm mới
+- Mô hình 3D cho sáu súng, bia, drone và boss, dựng bằng script Blender. Drone và boss mới có hình, chưa có luật chơi.
+- Súng hiện trước camera; có giật, bộ phận chuyển động khi bắn, tháo lắp băng đạn khi nạp, hạ và nâng súng khi đổi. Phần phát sáng tối đi khi đang nạp và khi mất theo dõi.
+- Hiệu ứng mới cho tia laser, chớp đầu nòng, tia lửa, vụ nổ và đạn bay; vẫn nhìn rõ trên tường trắng. Tối đa 288 hạt cùng lúc.
+- 14 âm thanh: bắn, nổ, trúng, vỡ, nạp đạn, đổi súng.
+- Menu **Dựng lại asset súng** và **Dựng lại tất cả**.
+- Mục 15 của `BUILD_GUIDE.md`: các bài thử súng, hiệu ứng và âm thanh trên điện thoại.
+
+### Thay đổi
+- Tia và đạn xuất phát từ đúng đầu nòng của mô hình.
+- `ARSmokeTest.unity` và `PracticeTarget.prefab` được tạo lại. Vùng trúng đạn của bia giữ nguyên.
+- Bộ đệm âm thanh giảm từ 1024 xuống 256 mẫu để tiếng súng bớt trễ.
+
+### Kết quả kiểm thử ngày 26/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Biên dịch | 0 lỗi, 0 cảnh báo C# |
+| Test EditMode | 739/739 đạt |
+| Test PlayMode bằng XR Simulation | 42/42 đạt |
+| Giao diện | Đã xem ảnh chụp cả sáu súng, lúc bắn, nạp và mất theo dõi |
+| Build APK phát triển | Thành công, 0 lỗi, 7 cảnh báo (như M1); APK 75,3 MB |
+| Căn chỉnh trang nhớ 16 KB | `check-16kb.py` và `zipalign` đều đạt |
+| Máy ảo Pixel 9, OpenGL ES 3 | Đạt: mở được và đi tới bước cài dịch vụ ARCore. Không thử được súng và âm thanh |
+| Điện thoại thật | **Chưa kiểm tra** |
+
+### Vấn đề đã biết
+- Âm thanh được chọn bằng số đo, chưa ai nghe thử.
+- Khung số đạn đè lên phần thân súng. Giao diện sẽ được làm lại ở M6.
+- Chưa có nhạc nền, chỉnh âm lượng và rung (M6).
+
+---
+
 ## [Chưa phát hành] — M4 phần A (chờ thử trên điện thoại thật)
 
 ### Thêm mới

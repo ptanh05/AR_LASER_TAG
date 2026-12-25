@@ -836,21 +836,24 @@ namespace ARLaserTag.Editor
         {
             WeaponSettings settings = WeaponAssetBuilder.GetOrCreateSettings();
             var go = new GameObject("Player Weapons");
-            var effects = go.AddComponent<ShotEffects>();
+
+            var effects = (ShotEffects)PrefabUtility.InstantiatePrefab(WeaponArtBuilder.EffectsPrefab, go.transform);
+
+            var rig = go.AddComponent<WeaponRig>();
             {
-                var so = new SerializedObject(effects);
+                var so = new SerializedObject(rig);
                 SetObjectProp(so, "_settings", settings);
-                SetObjectProp(so, "_material", ArenaArtBuilder.ShotMaterial);
-                SetObjectProp(so, "_beamMesh", ArenaArtBuilder.CubeMesh);
-                SetObjectProp(so, "_ballMesh", ArenaArtBuilder.SphereMesh);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
+            WeaponAudio audio = WeaponArtBuilder.AddAudio(go);
             var weapons = go.AddComponent<PlayerWeapons>();
             {
                 var so = new SerializedObject(weapons);
                 SetObjectProp(so, "_settings", settings);
                 SetObjectProp(so, "_effects",  effects);
+                SetObjectProp(so, "_rig",      rig);
+                SetObjectProp(so, "_audio",    audio);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
             return weapons;

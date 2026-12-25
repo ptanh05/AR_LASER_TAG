@@ -228,5 +228,127 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.AreEqual(Weapon.Definition.MagazineSize, Weapon.Ammo);
             Assert.AreEqual(100f, _target.CurrentHealth);
         }
+
+        // ── Mô hình súng và hiệu ứng (M5) ────────────────────────────────────
+
+        private static WeaponView[] VisibleGuns() =>
+            Object.FindObjectsByType<WeaponView>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+
+        private static WeaponView OnlyGun()
+        {
+            WeaponView[] guns = VisibleGuns();
+            Assert.AreEqual(1, guns.Length, "[ARLT] Mỗi lúc chỉ hiện một khẩu súng.");
+            return guns[0];
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator GunModel_FollowsWeapon_AndOnlyShowsWhileShooting()
+        {
+            yield return StartShooting();
+            Camera cam = Camera.main;
+            for (int i = 0; i < _weapons.Inventory.Count; i++)
+            {
+                yield return null;
+                WeaponView gun = OnlyGun();
+                StringAssert.StartsWith(Weapon.Definition.Presentation.ViewPrefab.name, gun.name);
+                Vector3 muzzle = cam.WorldToViewportPoint(gun.MuzzlePosition(false));
+                Assert.IsTrue(muzzle.x > 0f && muzzle.x < 1f && muzzle.y > 0f && muzzle.y < 0.5f && muzzle.z > cam.nearClipPlane,
+                    $"[ARLT] Đầu nòng {gun.name} phải thấy được và không che tâm ngắm: {muzzle}");
+
+                Tap("NextWeaponButton");
+                yield return null;
+                Assert.AreSame(gun, OnlyGun(), "[ARLT] Khẩu cũ phải hạ xuống trước khi khẩu mới hiện.");
+                yield return WaitUntilOrFail(() => !_weapons.Inventory.IsSwitching, k_ShotTimeout, "Phải đổi xong");
+            }
+            Click(_hud, "Dừng");
+            Assert.IsEmpty(VisibleGuns());
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator Beam_LeavesFromMuzzle_AndGunKicksThenSettles()
+        {
+            yield return StartShooting();
+            yield return null;
+            WeaponView gun = OnlyGun();
+            float restZ = gun.transform.localPosition.z;
+            Vector3 muzzle = gun.MuzzlePosition(false);
+
+            yield return ShootOnce();
+            Assert.Less(gun.transform.localPosition.z, restZ - 0.005f, "[ARLT] Súng phải giật về sau.");
+            LineRenderer beam = null;
+            foreach (LineRenderer line in _weapons.GetComponentsInChildren<LineRenderer>())
+                if (line.enabled) beam = line;
+            Assert.IsNotNull(beam, "[ARLT] Phải thấy tia laser.");
+            Assert.Less(Vector3.Distance(muzzle, beam.GetPosition(0)), 0.01f, "[ARLT] Tia phải xuất phát từ đầu nòng.");
+            Assert.Less(Vector3.Distance(_target.BoardPosition, beam.GetPosition(1)), 0.05f);
+
+            yield return new WaitForSeconds(0.4f);
+            Assert.AreEqual(restZ, gun.transform.localPosition.z, 1e-3f, "[ARLT] Súng phải về chỗ cũ.");
+            Assert.IsFalse(beam.enabled);
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator Reload_TakesMagazineOut_ThenPutsItBack()
+        {
+            yield return StartShooting();
+            Transform magazine = OnlyGun().transform.Find("Magazine");
+            Vector3 seated = magazine.localPosition;
+            yield return ShootOnce();
+            yield return null;
+            Tap("ReloadButton");
+            yield return WaitUntilOrFail(() => !magazine.gameObject.activeSelf, k_ShotTimeout, "Băng đạn phải rời súng");
+            Assert.IsTrue(Weapon.IsReloading);
+            yield return WaitUntilOrFail(() => !Weapon.IsReloading, k_ShotTimeout, "Phải nạp xong");
+            yield return null;
+            Assert.IsTrue(magazine.gameObject.activeSelf);
+            Assert.Less(Vector3.Distance(seated, magazine.localPosition), 1e-4f);
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator SustainedFire_StaysWithinParticleBudget_AndMakesSound()
+        {
+            yield return StartShooting();
+            var effects = FindInScene<ShotEffects>();
+            AudioSource[] voices = _weapons.GetComponentsInChildren<AudioSource>();
+            int most = 0;
+            for (int i = 0; i < _weapons.Inventory.Count; i++)
+            {
+                bool heard = false;
+                Press("FireButton");
+                for (float t = 0f; t < 1.5f; t += Time.deltaTime)
+                {
+                    yield return null;
+                    most = Mathf.Max(most, effects.LiveParticles);
+                    foreach (AudioSource voice in voices)
+                        heard |= voice.isPlaying && voice.clip == Weapon.Definition.Presentation.Fire.Clip;
+                }
+                Release();
+                Assert.IsTrue(heard, $"[ARLT] {Weapon.Definition.DisplayName} phải phát tiếng súng.");
+                Tap("NextWeaponButton");
+            }
+            Assert.Greater(most, 0);
+            Assert.Less(most, 300);
+        }
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator TrackingLost_ClearsEffects_KeepsGun()
+        {
+            yield return StartShooting();
+            var effects = FindInScene<ShotEffects>();
+            yield return ShootOnce();
+            yield return null;
+            Assert.Greater(effects.LiveParticles, 0);
+            _tracking.SetStatus(TrackingStatus.Lost(TrackingIssue.InsufficientFeatures));
+            yield return WaitUntilOrFail(() => !_weapons.CanShoot, k_TimeoutPhase, "Phải khóa bắn");
+            yield return null;
+            Assert.AreEqual(0, effects.LiveParticles);
+            Assert.AreEqual(0, effects.VisibleBeams);
+            OnlyGun();
+        }
     }
 }

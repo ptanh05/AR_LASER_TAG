@@ -49,8 +49,22 @@ namespace ARLaserTag.Editor
             ConfigurePlayerSettings();
             ConfigureXR();
             ConfigureURP();
+            ConfigureAudio();
             AssetDatabase.SaveAssets();
             Debug.Log("[ARLT] Cấu hình project hoàn tất.");
+        }
+
+        // -------------------------------------------------------------------------
+        // Âm thanh
+        // -------------------------------------------------------------------------
+
+        // Bộ đệm mặc định 1024 mẫu làm tiếng súng trễ thấy rõ sau khi bấm bắn.
+        static void ConfigureAudio()
+        {
+            var manager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/AudioManager.asset")[0]);
+            manager.FindProperty("m_DSPBufferSize").intValue = 256;
+            manager.FindProperty("m_RequestedDSPBufferSize").intValue = 256;
+            manager.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // -------------------------------------------------------------------------

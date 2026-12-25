@@ -26,3 +26,4 @@ MonoBehaviour:
   _blastEdgeDamageRatio: 0.3
   _effectColor: {r: 0.6901961, g: 0.14901961, b: 1, a: 1}
   _alternatesMuzzles: 0
+  _presentation: {fileID: 11400000, guid: edf159a1a1dc90246b27f77757c1eafd, type: 2}
