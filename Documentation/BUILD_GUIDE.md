@@ -436,4 +436,40 @@ adb pull /sdcard/Android/data/com.arlasertag.prototype/files/arlt-marker-checks.
 
 ---
 
-*Cập nhật lần cuối: M2 phần A (25/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+## 13. Đo sân và độ trôi (M3, phần B)
+
+Làm sau khi xong mục 12. Giữ nguyên marker A đã dán. Không cần marker B.
+
+### 13.1 Đặt sân
+
+1. Quét marker A như bước 1 và 2 của mục 12.3, rồi bấm **Đặt sân**.
+2. Nhìn đường viền màu cyan trên sàn thật, chỉnh chiều rộng và chiều dài cho vừa phòng, không để viền chạm tường hay đồ vật.
+3. Bấm **Xác nhận sân**. Phải thấy đủ 5 mục tiêu, mỗi mục tiêu có một vòng tròn trên sàn.
+
+### 13.2 Các bài đo
+
+| # | Bài đo | Cách làm | Số lượt |
+|---|---|---|---|
+| 1 | Mục tiêu đứng yên khi đi quanh | Dán băng dính tại tâm vòng tròn của 3 mục tiêu. Đi một vòng quanh sân, quay lại từng vòng và đo bằng thước từ băng dính tới tâm vòng | 3 |
+| 2 | Độ trôi theo thời gian | Căn chỉnh lại, đi lại bình thường, bấm **Đo độ trôi** và quét marker A ở phút 1, 5 và 10. Không bấm **Căn chỉnh lại** giữa chừng, vì sẽ đặt lại gốc sân | 3 |
+| 3 | Cảnh báo biên | Đi chậm ra từng cạnh. Cảnh báo phải hiện khi còn cách biên khoảng 0,5 m, và mạnh hơn khi ra ngoài | 1 lượt mỗi cạnh |
+
+Mục tiêu của bài 2 là lệch không quá 10 cm sau 10 phút.
+
+| Bài | Lượt | Phút | Độ lệch (cm) | Hướng lệch (°) | Ghi chú |
+|---|---|---|---|---|---|
+| | | | | | |
+
+### 13.3 Lấy file số đo
+
+Mỗi lần đo độ trôi thành một dòng, kèm quãng đường đã đi. Chỉ bản phát triển mới có nút và file này.
+
+```
+adb pull /sdcard/Android/data/com.arlasertag.prototype/files/arlt-drift.csv
+```
+
+Đường dẫn trên cũng **chưa được thử trên điện thoại thật**; cách tìm đường dẫn đúng giống mục 12.5.
+
+---
+
+*Cập nhật lần cuối: M3 phần A (25/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

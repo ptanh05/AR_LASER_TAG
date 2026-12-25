@@ -64,6 +64,7 @@ namespace ARLaserTag.AR
             {
                 _calibration.PhaseChanged -= OnPhaseChanged;
                 _calibration.MarkerChecked -= OnMarkerChecked;
+                _calibration.DriftMeasured -= OnDriftMeasured;
                 _calibration.Dispose();
                 _calibration = null;
             }
@@ -77,6 +78,7 @@ namespace ARLaserTag.AR
             {
                 _calibration.PhaseChanged -= OnPhaseChanged;
                 _calibration.MarkerChecked -= OnMarkerChecked;
+                _calibration.DriftMeasured -= OnDriftMeasured;
                 _calibration.Dispose();
             }
 
@@ -91,6 +93,7 @@ namespace ARLaserTag.AR
 
             _calibration.PhaseChanged += OnPhaseChanged;
             _calibration.MarkerChecked += OnMarkerChecked;
+            _calibration.DriftMeasured += OnDriftMeasured;
         }
 
         private void OnPhaseChanged(CalibrationPhase phase)
@@ -104,6 +107,13 @@ namespace ARLaserTag.AR
                 $"[ARLT] Kiểm tra marker B: sai số vị trí = {result.PositionErrorMeters:F3} m, " +
                 $"lệch ngang = {result.LateralErrorMeters:F3} m, " +
                 $"lệch góc = {result.DirectionErrorDegrees:F2}°");
+        }
+
+        private void OnDriftMeasured(DriftResult result)
+        {
+            Debug.Log(
+                $"[ARLT] Độ trôi gốc sân: {result.DistanceMeters:F3} m, xoay {result.YawDegrees:F2}°, " +
+                $"sau {result.SecondsSinceCalibration:F0} giây");
         }
     }
 }

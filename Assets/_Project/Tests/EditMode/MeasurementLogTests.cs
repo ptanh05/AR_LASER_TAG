@@ -48,17 +48,21 @@ namespace ARLaserTag.Tests.EditMode
             public int TargetSampleCount => 30;
             public CalibrationQuality? Quality => null;
             public MarkerCheckPhase CheckPhase => MarkerCheckPhase.Idle;
+            public MarkerCheckKind CheckKind => MarkerCheckKind.MarkerB;
             public CalibrationFailureReason CheckFailureReason => CalibrationFailureReason.None;
             public MarkerCheckResult? LastCheck => null;
+            public DriftResult? LastDrift => null;
             public bool VerificationSuggested => false;
 
-            // MeasurementLog không dùng hai sự kiện này.
+            // MeasurementLog không dùng ba sự kiện này.
+            public event Action<DriftResult> DriftMeasured { add { } remove { } }
             public event Action<CalibrationPhase> PhaseChanged { add { } remove { } }
             public event Action Changed { add { } remove { } }
             public event Action<MarkerCheckResult> MarkerChecked;
 
             public bool StartCalibration() => false;
             public bool StartMarkerCheck(float tape) => false;
+            public bool StartDriftCheck() => false;
 
             public void FireMarkerChecked(MarkerCheckResult r) => MarkerChecked?.Invoke(r);
         }
@@ -303,7 +307,7 @@ namespace ARLaserTag.Tests.EditMode
             File.WriteAllText(file, "");
             string badDir = Path.Combine(file, "child");
             var fake = new FakeCalibration();
-            LogAssert.Expect(LogType.Warning, new Regex("Không ghi được nhật ký kiểm tra"));
+            LogAssert.Expect(LogType.Warning, new Regex("Không ghi được nhật ký đo"));
 
             // Constructor không ghi file → không ném ngoại lệ.
             Assert.DoesNotThrow(() =>

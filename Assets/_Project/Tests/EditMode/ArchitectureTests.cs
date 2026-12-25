@@ -9,7 +9,7 @@ namespace ARLaserTag.Tests.EditMode
     /// <summary>
     /// Kiểm tra kiến trúc: tải các file asmdef và xác nhận chiều phụ thuộc được phép
     /// theo hợp đồng: Core → không có gì; Utilities → Core; AR → Core, Utilities, ARFoundation;
-    /// Bootstrap → Core, Utilities, AR, TMP, uGUI.
+    /// Gameplay → Core, Utilities (không biết AR); Bootstrap → Core, Utilities, AR, Gameplay, TMP, uGUI.
     /// </summary>
     [TestFixture]
     public class ArchitectureTests
@@ -157,6 +157,22 @@ namespace ARLaserTag.Tests.EditMode
         }
 
         [Test]
+        public void Bootstrap_ReferencesGameplay()
+        {
+            var data = ReadAsmdef("Bootstrap/ARLaserTag.Bootstrap.asmdef");
+            AssertContains(data.references, "ARLaserTag.Gameplay");
+        }
+
+        // Luật chơi chỉ được dùng tọa độ sân qua Core, để chạy được khi không có AR.
+        [Test]
+        public void Gameplay_ReferencesOnlyCoreAndUtilities()
+        {
+            var data = ReadAsmdef("Gameplay/ARLaserTag.Gameplay.asmdef");
+            CollectionAssert.AreEquivalent(
+                new[] { "ARLaserTag.Core", "ARLaserTag.Utilities" }, data.references);
+        }
+
+        [Test]
         public void Bootstrap_ReferencesTMP()
         {
             var data = ReadAsmdef("Bootstrap/ARLaserTag.Bootstrap.asmdef");
@@ -196,6 +212,7 @@ namespace ARLaserTag.Tests.EditMode
                 { "Core/ARLaserTag.Core.asmdef", "ARLaserTag.Core" },
                 { "Utilities/ARLaserTag.Utilities.asmdef", "ARLaserTag.Utilities" },
                 { "AR/ARLaserTag.AR.asmdef", "ARLaserTag.AR" },
+                { "Gameplay/ARLaserTag.Gameplay.asmdef", "ARLaserTag.Gameplay" },
                 { "Bootstrap/ARLaserTag.Bootstrap.asmdef", "ARLaserTag.Bootstrap" },
             };
             foreach (var kv in expected)

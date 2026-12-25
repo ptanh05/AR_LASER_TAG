@@ -1,3 +1,4 @@
+using System;
 using ARLaserTag.AR;
 using ARLaserTag.Core;
 using TMPro;
@@ -7,8 +8,8 @@ using UnityEngine.UI;
 namespace ARLaserTag.Bootstrap
 {
     /// <summary>
-    /// Hiển thị trạng thái căn chỉnh sân và cho phép người dùng bắt đầu
-    /// hoặc kiểm tra lại bằng marker B.
+    /// Hiển thị trạng thái căn chỉnh sân và cho phép người dùng bắt đầu, kiểm tra bằng marker B,
+    /// đo độ trôi (chỉ bản phát triển) hoặc chuyển sang bước đặt sân.
     /// </summary>
     public sealed class CalibrationPanel : MonoBehaviour
     {
@@ -22,14 +23,20 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private Button _tapeMinusButton;
         [SerializeField] private Button _tapePlusButton;
         [SerializeField] private TMP_Text _tapeText;
+        [SerializeField] private Button _driftButton;
+        [SerializeField] private Button _continueButton;
 
         private IArenaCalibrationService _calibration;
         private IArPlaneService _planes;
         private IArSessionService _session;
         private CalibrationSettings _settings;
+        private bool _open = true;
 
         // Khoảng cách thước lưu bằng số bước để cộng trừ nhiều lần không tích lũy sai số.
         private int _tapeSteps;
+
+        /// <summary>Người chơi muốn chuyển sang bước đặt sân.</summary>
+        public event Action ContinueRequested;
 
         // -----------------------------------------------------------------
         // Khởi tạo
@@ -58,6 +65,8 @@ namespace ARLaserTag.Bootstrap
 
             _startButton.onClick.AddListener(OnStartClicked);
             _checkButton.onClick.AddListener(OnCheckClicked);
+            _driftButton.onClick.AddListener(OnDriftClicked);
+            _continueButton.onClick.AddListener(OnContinueClicked);
             _tapeMinusButton.onClick.AddListener(() => StepTape(-1));
             _tapePlusButton.onClick.AddListener(() => StepTape(1));
 
@@ -85,13 +94,24 @@ namespace ARLaserTag.Bootstrap
         private void OnSessionPhaseChanged(ArSessionPhase phase)
         {
             // Chưa có phiên AR thì không căn chỉnh được, nên ẩn cả bảng.
-            _content.SetActive(phase == ArSessionPhase.Running);
+            _content.SetActive(_open && phase == ArSessionPhase.Running);
             Refresh();
+        }
+
+        /// <summary>Hiện hoặc nhường chỗ cho giao diện đặt sân.</summary>
+        public void SetOpen(bool open)
+        {
+            _open = open;
+            OnSessionPhaseChanged(_session.Phase);
         }
 
         private void OnStartClicked() => _calibration.StartCalibration();
 
         private void OnCheckClicked() => _calibration.StartMarkerCheck(CurrentTapeMeters);
+
+        private void OnDriftClicked() => _calibration.StartDriftCheck();
+
+        private void OnContinueClicked() => ContinueRequested?.Invoke();
 
         private void StepTape(int delta)
         {
@@ -115,18 +135,22 @@ namespace ARLaserTag.Bootstrap
                 _calibration.SampleCount,
                 _calibration.TargetSampleCount,
                 _planes.HorizontalPlaneCount > 0,
-                _calibration.VerificationSuggested);
-            _resultText.text = CalibrationText.Measurements(_calibration, _settings.MaxCheckErrorMeters);
+                _calibration.VerificationSuggested,
+                _calibration.CheckKind);
+            _resultText.text = CalibrationText.Measurements(
+                _calibration, _settings.MaxCheckErrorMeters, _settings.MaxDriftMeters);
 
             string startLabel = CalibrationText.StartButtonLabel(phase, _calibration.CheckPhase);
             _startButton.gameObject.SetActive(startLabel != null);
             if (startLabel != null) _startButtonLabel.text = startLabel;
 
-            // Chỉ đo được marker B khi đã có gốc sân và không có lần đo nào đang chạy.
+            // Chỉ đo hoặc đặt sân được khi đã có gốc sân và không có lần đo nào đang chạy.
             bool canCheck = phase == CalibrationPhase.Calibrated
                 && _calibration.CheckPhase == MarkerCheckPhase.Idle;
             _checkButton.gameObject.SetActive(canCheck);
             _tapeRow.SetActive(canCheck);
+            _driftButton.gameObject.SetActive(canCheck && Debug.isDebugBuild);
+            _continueButton.gameObject.SetActive(canCheck);
         }
 
         private void RefreshTapeText() => _tapeText.text = CalibrationText.TapeDisplay(CurrentTapeMeters);

@@ -37,28 +37,16 @@ namespace ARLaserTag.Tests.PlayMode
         private readonly XrSimulationFixture _fixture = new XrSimulationFixture();
 
         // ---------------------------------------------------------------------------
-        // Thiết lập / dọn dẹp XR
-        // ---------------------------------------------------------------------------
-
-        [OneTimeSetUp]
-        public void OneTimeSetUp()
-        {
-            _fixture.SetUp();
-        }
-
-        [OneTimeTearDown]
-        public void OneTimeTearDown()
-        {
-            _fixture.TearDown();
-        }
-
-        // ---------------------------------------------------------------------------
         // Trợ giúp tải scene
         // ---------------------------------------------------------------------------
 
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
+            // Khởi tạo lại cho từng bài: dùng chung cho cả lớp sẽ để sót camera giả lập đã bị hủy,
+            // làm phiên AR của lớp chạy sau không khởi động được.
+            _fixture.SetUp();
+
             // Không khởi tạo được XR thì phải FAIL, không được bỏ qua: bỏ qua sẽ trông như đã đạt.
             Assert.IsTrue(_fixture.XrIsReady, "XR Simulation không khởi tạo được");
 
@@ -84,6 +72,9 @@ namespace ARLaserTag.Tests.PlayMode
             var testScene = SceneManager.GetSceneByName("ARSmokeTest");
             if (testScene.IsValid())
                 yield return SceneManager.UnloadSceneAsync(testScene);
+            yield return null;
+
+            _fixture.TearDown();
             yield return null;
         }
 

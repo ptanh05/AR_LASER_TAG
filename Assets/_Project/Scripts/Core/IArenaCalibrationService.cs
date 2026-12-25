@@ -2,7 +2,7 @@ using System;
 
 namespace ARLaserTag.Core
 {
-    /// <summary>Đặt gốc sân bằng marker A và đo sai số thật bằng marker B.</summary>
+    /// <summary>Đặt gốc sân bằng marker A, đo sai số thật bằng marker B và đo độ trôi của gốc sân.</summary>
     public interface IArenaCalibrationService
     {
         CalibrationPhase Phase { get; }
@@ -20,11 +20,17 @@ namespace ARLaserTag.Core
 
         MarkerCheckPhase CheckPhase { get; }
 
-        /// <summary>Lý do lần kiểm tra marker B gần nhất hỏng; None nếu chưa kiểm tra, đang chạy hoặc đã đo được.</summary>
+        /// <summary>Loại của phép đo đang chạy hoặc gần nhất.</summary>
+        MarkerCheckKind CheckKind { get; }
+
+        /// <summary>Lý do phép đo gần nhất hỏng; None nếu chưa kiểm tra, đang chạy hoặc đã đo được.</summary>
         CalibrationFailureReason CheckFailureReason { get; }
 
         /// <summary>Kết quả đo marker B gần nhất của gốc sân hiện tại; null nếu chưa đo.</summary>
         MarkerCheckResult? LastCheck { get; }
+
+        /// <summary>Độ trôi đo gần nhất của gốc sân hiện tại; null nếu chưa đo.</summary>
+        DriftResult? LastDrift { get; }
 
         /// <summary>
         /// Vừa phục hồi sau khi mất theo dõi và chưa kiểm tra lại, nên gốc sân có thể đã lệch.
@@ -40,6 +46,9 @@ namespace ARLaserTag.Core
         /// <summary>Gọi mỗi khi đo xong marker B, sau khi <see cref="LastCheck"/> được cập nhật.</summary>
         event Action<MarkerCheckResult> MarkerChecked;
 
+        /// <summary>Gọi mỗi khi đo xong độ trôi, sau khi <see cref="LastDrift"/> được cập nhật.</summary>
+        event Action<DriftResult> DriftMeasured;
+
         /// <summary>
         /// Bắt đầu hoặc làm lại việc căn chỉnh; gốc sân cũ bị bỏ. Trả về false và không làm gì
         /// khi đang tìm marker, đang lấy mẫu hoặc đang mất theo dõi.
@@ -52,5 +61,11 @@ namespace ARLaserTag.Core
         /// </summary>
         /// <param name="tapeDistanceMeters">Khoảng cách A–B đo bằng thước, phải lớn hơn 0.</param>
         bool StartMarkerCheck(float tapeDistanceMeters);
+
+        /// <summary>
+        /// Quét lại marker A để đo độ trôi; gốc sân giữ nguyên. Marker A phải còn nằm đúng chỗ cũ.
+        /// Điều kiện như <see cref="StartMarkerCheck"/>.
+        /// </summary>
+        bool StartDriftCheck();
     }
 }

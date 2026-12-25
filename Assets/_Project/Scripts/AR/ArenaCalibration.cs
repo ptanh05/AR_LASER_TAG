@@ -6,7 +6,7 @@ namespace ARLaserTag.AR
 {
     /// <summary>
     /// Điều phối toàn bộ luồng căn chỉnh sân: tìm marker A, lọc mẫu, tạo anchor,
-    /// và đo sai số thật bằng marker B. Thuần C#, không có MonoBehaviour, có thể kiểm thử độc lập.
+    /// đo sai số thật bằng marker B và đo độ trôi của gốc sân. Thuần C#, không có MonoBehaviour, có thể kiểm thử độc lập.
     /// </summary>
     public sealed class ArenaCalibration : IArenaCalibrationService, IDisposable
     {
@@ -20,7 +20,7 @@ namespace ARLaserTag.AR
         // Máy trạng thái phụ cho các pha căn chỉnh chính
         private readonly CalibrationFlow _flow;
 
-        // Bộ lọc mẫu cho căn chỉnh (marker A) và kiểm tra (marker B)
+        // Bộ lọc mẫu cho căn chỉnh và cho phép đo sau căn chỉnh
         private readonly PoseSampleFilter _filter;
         private readonly PoseSampleFilter _checkFilter;
 
@@ -35,7 +35,11 @@ namespace ARLaserTag.AR
         // Trạng thái bị mất theo dõi khi đã căn chỉnh
         private float _anchorLostTimer;
 
-        // Trạng thái kiểm tra marker B
+        // Tuổi của gốc sân hiện tại, để biết độ trôi tích lũy trong bao lâu
+        private float _secondsSinceCalibration;
+
+        // Trạng thái của phép đo sau căn chỉnh (marker B hoặc độ trôi)
+        private MarkerCheckKind _checkKind = MarkerCheckKind.MarkerB;
         private MarkerCheckPhase _checkPhase = MarkerCheckPhase.Idle;
         private float _checkSearchTimer;
         private float _checkSampleTimer;
@@ -46,6 +50,7 @@ namespace ARLaserTag.AR
         private MarkerViewIssue _viewIssue = MarkerViewIssue.None;
         private CalibrationQuality? _quality;
         private MarkerCheckResult? _lastCheck;
+        private DriftResult? _lastDrift;
         private CalibrationFailureReason _checkFailureReason;
         private bool _verificationSuggested;
         private bool _disposed;
@@ -112,13 +117,16 @@ namespace ARLaserTag.AR
         public int TargetSampleCount => _settings.TargetSampleCount;
         public CalibrationQuality? Quality => _quality;
         public MarkerCheckPhase CheckPhase => _checkPhase;
+        public MarkerCheckKind CheckKind => _checkKind;
         public CalibrationFailureReason CheckFailureReason => _checkFailureReason;
         public MarkerCheckResult? LastCheck => _lastCheck;
+        public DriftResult? LastDrift => _lastDrift;
         public bool VerificationSuggested => _verificationSuggested;
 
         public event Action<CalibrationPhase> PhaseChanged;
         public event Action Changed;
         public event Action<MarkerCheckResult> MarkerChecked;
+        public event Action<DriftResult> DriftMeasured;
 
         // ── Lệnh công khai ─────────────────────────────────────────────────
 
@@ -141,6 +149,7 @@ namespace ARLaserTag.AR
                 // Xóa trạng thái hiển thị cũ
                 _quality = null;
                 _lastCheck = null;
+                _lastDrift = null;
                 _checkFailureReason = CalibrationFailureReason.None;
                 _verificationSuggested = false;
                 _filter.Clear();
@@ -165,13 +174,23 @@ namespace ARLaserTag.AR
             if (float.IsNaN(tapeDistanceMeters) || tapeDistanceMeters <= 0f)
                 throw new ArgumentOutOfRangeException(nameof(tapeDistanceMeters));
 
+            if (!TryStartCheck(MarkerCheckKind.MarkerB)) return false;
+            _tapeDistance = tapeDistanceMeters;
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public bool StartDriftCheck() => !_disposed && TryStartCheck(MarkerCheckKind.Drift);
+
+        private bool TryStartCheck(MarkerCheckKind kind)
+        {
             BeginChange();
             try
             {
                 if (_flow.Phase != CalibrationPhase.Calibrated || _checkPhase != MarkerCheckPhase.Idle)
                     return false;
 
-                _tapeDistance = tapeDistanceMeters;
+                _checkKind = kind;
                 _checkFailureReason = CalibrationFailureReason.None;
                 _checkFilter.Clear();
                 _checkSampleTimer = 0f;
@@ -196,6 +215,7 @@ namespace ARLaserTag.AR
             bool wasNotStarted = _flow.Phase == CalibrationPhase.NotStarted;
             bool hadVisibleState = _quality.HasValue
                 || _lastCheck.HasValue
+                || _lastDrift.HasValue
                 || _verificationSuggested
                 || _checkPhase != MarkerCheckPhase.Idle
                 || _checkFailureReason != CalibrationFailureReason.None
@@ -208,6 +228,7 @@ namespace ARLaserTag.AR
                 _waitingForAnchor = false;
                 _quality = null;
                 _lastCheck = null;
+                _lastDrift = null;
                 _verificationSuggested = false;
                 _checkPhase = MarkerCheckPhase.Idle;
                 _checkFailureReason = CalibrationFailureReason.None;
@@ -351,6 +372,8 @@ namespace ARLaserTag.AR
 
         private void TickCalibrated(float deltaTime)
         {
+            _secondsSinceCalibration += deltaTime;
+
             // Cập nhật ViewIssue khi không có kiểm tra đang chạy
             if (_checkPhase == MarkerCheckPhase.Idle)
                 UpdateViewIssue(MarkerViewIssue.None);
@@ -388,13 +411,14 @@ namespace ARLaserTag.AR
                 return;
             }
 
-            // Xử lý kiểm tra marker B nếu đang chạy
+            // Xử lý phép đo nếu đang chạy
             if (_checkPhase != MarkerCheckPhase.Idle)
                 TickCheck(deltaTime);
         }
 
         private void TickSuspended(float deltaTime)
         {
+            _secondsSinceCalibration += deltaTime;
             UpdateViewIssue(MarkerViewIssue.None); // Không tìm kiếm gì khi đang mất theo dõi
 
             bool qualityGood = _tracking.Status.Quality == TrackingQuality.Good;
@@ -419,6 +443,7 @@ namespace ARLaserTag.AR
                 {
                     _arena.Clear();
                     _lastCheck = null;
+                    _lastDrift = null;
                     _verificationSuggested = false;
                     MarkChanged();
                     RaisePhaseChanged(CalibrationPhase.NeedsRescan);
@@ -469,6 +494,7 @@ namespace ARLaserTag.AR
                         _arena.SetOrigin(anchor);
                         _quality = capturedQuality;
                         _anchorLostTimer = 0f;
+                        _secondsSinceCalibration = 0f;
                         _flow.ReportCalibrated(); // Sampling → Calibrated
                         MarkChanged();
                         RaisePhaseChanged(CalibrationPhase.Calibrated);
@@ -478,14 +504,17 @@ namespace ARLaserTag.AR
             });
         }
 
-        // ── Kiểm tra marker B ─────────────────────────────────────────────
+        // ── Đo marker B hoặc độ trôi ─────────────────────────────────────────────
 
         private void TickCheck(float deltaTime)
         {
             // Tính từ lúc bắt đầu kiểm tra, gồm cả lúc lấy mẫu; chỉ báo hết giờ khi đang tìm
             _checkSearchTimer += deltaTime;
 
-            bool usable = TryGetUsableMarkerPose(_settings.CheckMarkerName, out Pose markerPose, out MarkerViewIssue issue);
+            string markerName = _checkKind == MarkerCheckKind.Drift
+                ? _settings.OriginMarkerName
+                : _settings.CheckMarkerName;
+            bool usable = TryGetUsableMarkerPose(markerName, out Pose markerPose, out MarkerViewIssue issue);
             UpdateViewIssue(issue);
 
             if (_checkPhase == MarkerCheckPhase.SearchingMarker)
@@ -539,7 +568,7 @@ namespace ARLaserTag.AR
             }
         }
 
-        // Chuyển mẫu marker B sang tọa độ sân và thêm vào bộ lọc kiểm tra
+        // Chuyển mẫu marker sang tọa độ sân và thêm vào bộ lọc kiểm tra
         private void AddCheckSample(Pose markerWorldPose)
         {
             ArenaFrame frame = _arena.Frame;
@@ -556,20 +585,27 @@ namespace ARLaserTag.AR
                 return;
             }
 
-            _lastCheck = MarkerCheckResult.Compute(
-                result.Position, result.YawDegrees, _tapeDistance, result.Quality);
             _checkPhase = MarkerCheckPhase.Idle;
             _checkFailureReason = CalibrationFailureReason.None;
-
-            if (_lastCheck.Value.IsWithin(_settings.MaxCheckErrorMeters))
-                _verificationSuggested = false;
-
-            UpdateViewIssue(MarkerViewIssue.None); // Kiểm tra đã xong
+            UpdateViewIssue(MarkerViewIssue.None);
             MarkChanged();
 
-            var checkResult = _lastCheck.Value;
-            MarkerChecked?.Invoke(checkResult);
-            MarkChanged(); // Đảm bảo Changed phát sau MarkerChecked
+            if (_checkKind == MarkerCheckKind.Drift)
+            {
+                var drift = new DriftResult(
+                    result.Position, result.YawDegrees, _secondsSinceCalibration, result.Quality);
+                _lastDrift = drift;
+                if (drift.IsWithin(_settings.MaxDriftMeters)) _verificationSuggested = false;
+                DriftMeasured?.Invoke(drift);
+            }
+            else
+            {
+                var check = MarkerCheckResult.Compute(
+                    result.Position, result.YawDegrees, _tapeDistance, result.Quality);
+                _lastCheck = check;
+                if (check.IsWithin(_settings.MaxCheckErrorMeters)) _verificationSuggested = false;
+                MarkerChecked?.Invoke(check);
+            }
         }
 
         // Đặt CheckPhase về Idle với lý do lỗi; không phát PhaseChanged (CheckPhase không phải pha chính)

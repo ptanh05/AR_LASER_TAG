@@ -14,6 +14,8 @@ Cột cuối lấy từ danh sách asset trong log build ngày 25/12/2026. Packa
 | `Assets/TextMesh Pro/Resources/`, `Assets/TextMesh Pro/Shaders/` | Cài đặt, material và shader của TextMeshPro | TMP Essential Resources | Unity Companion | Hiển thị chữ | Có |
 | `Assets/_Project/Art/Markers/ArenaMarker_A.png`, `ArenaMarker_B.png` | Hai ảnh marker để máy nhận ra | Tự tạo bằng `Tools/generate_markers.py`, không dùng ảnh bên thứ ba | Của project | Căn chỉnh sân (A), kiểm tra sai số (B) | Không, APK chỉ chứa dữ liệu nhận dạng trong thư viện marker |
 | `Assets/_Project/Art/Markers/ArenaMarkerLibrary.asset` | Thư viện marker cho ARCore | Tạo bằng menu **Tạo thư viện marker** từ hai ảnh trên | Của project | `ARTrackedImageManager` trong scene thử AR | Có (14,8 KB, gồm dữ liệu nhận dạng ARCore tạo lúc build) |
+| `Assets/_Project/Art/Arena/` (`TargetBoard`, `FloorRing` và 4 vật liệu `Arena*`) | Mesh và vật liệu của mục tiêu, vòng sàn, biên sân | Tự tạo bằng `ArenaArtBuilder` (menu **Dựng lại asset sân**) | Của project | Sân và mục tiêu tập bắn | Có |
+| `Assets/_Project/Prefabs/PracticeTarget.prefab` | Mục tiêu tập bắn đứng yên | Tự tạo bằng `ArenaArtBuilder` | Của project | `ArenaView` trong scene thử AR | Có |
 | `Documentation/Print/arena-markers-a4.pdf` | Hai trang A4 để in marker | Tự tạo bằng `Tools/generate_markers.py`; chữ trên trang dùng LiberationSans (SIL OFL 1.1) từ `Assets/TextMesh Pro/Fonts/` | Của project | In ra giấy, xem mục 12 của `BUILD_GUIDE.md` | Không |
 | `Assets/TutorialInfo/`, `Assets/Readme.asset` | Trang giới thiệu của template | Template URP của Unity | Unity Companion | Không dùng | Chỉ script `Readme.cs` (0,1 KB) |
 
@@ -31,8 +33,8 @@ Không có.
 
 ## Asset 3D, âm thanh, hiệu ứng
 
-Chưa có. M1 và M2 không dùng asset loại này. Phòng thử `MarkerRoom.prefab` chỉ gồm khối dựng sẵn của Unity, dùng cho test và không vào APK.
+Chưa có asset tải từ ngoài. Sân và mục tiêu của M3 là hình tạm tự dựng bằng code (xem bảng trên), sẽ thay bằng mẫu chính thức ở M5. Phòng thử `MarkerRoom.prefab` chỉ gồm khối dựng sẵn của Unity, dùng cho test và không vào APK.
 
 ---
 
-*Cập nhật lần cuối: M2 phần A (25/12/2026).*
+*Cập nhật lần cuối: M3 phần A (25/12/2026).*

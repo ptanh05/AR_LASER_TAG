@@ -16,10 +16,9 @@ namespace ARLaserTag.Editor
     ///   ARCoreImageLibraryBuildProcessor (callbackOrder = 2) ghi dữ liệu imgdb nhị phân
     ///   vào trường m_DataStore của .asset khi build cho Android. AR Foundation
     ///   XRReferenceImageLibraryBuildProcessor xóa dữ liệu này TRƯỚC build (callbackOrder = -1000)
-    ///   và SAU build thành công (callbackOrder = +1000, IPostprocessBuildWithReport).
-    ///   Nếu build bị hỏng giữa chừng sau khi ARCore đã ghi imgdb, postprocessor có thể
-    ///   không chạy và .asset còn dữ liệu nhị phân. File này phải nằm trong Git (scene tham chiếu nó),
-    ///   nên sau một lần build hỏng hãy xem git diff và trả file về bản cũ trước khi commit.
+    ///   và SAU build, kể cả khi build báo lỗi (callbackOrder = +1000, IPostprocessBuildWithReport).
+    ///   Chỉ khi Unity bị tắt ngang giữa lúc build thì .asset mới còn dữ liệu nhị phân. File này nằm
+    ///   trong Git vì scene tham chiếu nó, nên khi đó hãy xem git diff và trả file về bản cũ.
     /// </summary>
     public static class ArenaMarkerLibraryBuilder
     {

@@ -1250,6 +1250,120 @@ namespace ARLaserTag.Tests.EditMode
         }
 
         // ---------------------------------------------------------------------------
+        // Đo độ trôi bằng marker A
+        // ---------------------------------------------------------------------------
+
+        [Test]
+        public void DriftCheck_AnchorMoved_MeasuresExactDrift()
+        {
+            ReachCalibrated();
+            // AR đẩy gốc sân đi 10 cm và 2° trong khi marker thật đứng yên.
+            _syncFactory.Anchor.WorldPose = new Pose(new Vector3(0.1f, 0f, 0f), Quaternion.Euler(0f, 2f, 0f));
+
+            DriftResult drift = RunDriftCheck();
+
+            Assert.AreEqual(0.1f, drift.DistanceMeters, 1e-3f);
+            Assert.AreEqual(-2f, drift.YawDegrees, 1e-2f);
+            Assert.Less(drift.Offset.x, 0f, "Gốc sân trôi sang phải nên marker nằm bên trái gốc sân");
+            Assert.IsFalse(_service.LastCheck.HasValue, "Đo độ trôi không được tạo kết quả marker B");
+        }
+
+        [Test]
+        public void DriftCheck_NoMovement_IsZeroAndClearsSuggestion()
+        {
+            ReachCalibrated();
+            _syncFactory.Anchor.WorldPose = k_MarkerAPose;
+            _tracking.Set(TrackingStatus.Lost(TrackingIssue.InsufficientFeatures));
+            _calibration.Tick(k_DeltaTime);
+            _tracking.Set(TrackingStatus.Good);
+            _calibration.Tick(k_DeltaTime);
+            Assert.IsTrue(_service.VerificationSuggested);
+
+            Assert.AreEqual(0f, RunDriftCheck().DistanceMeters, k_Eps);
+            Assert.IsFalse(_service.VerificationSuggested, "Độ trôi trong giới hạn thì không cần nhắc kiểm tra nữa");
+        }
+
+        [Test]
+        public void DriftCheck_OverLimit_KeepsSuggestion()
+        {
+            ReachCalibrated();
+            _tracking.Set(TrackingStatus.Lost(TrackingIssue.InsufficientFeatures));
+            _calibration.Tick(k_DeltaTime);
+            _tracking.Set(TrackingStatus.Good);
+            _calibration.Tick(k_DeltaTime);
+            _syncFactory.Anchor.WorldPose = new Pose(new Vector3(0.5f, 0f, 0f), Quaternion.identity);
+
+            RunDriftCheck();
+            Assert.IsTrue(_service.VerificationSuggested);
+        }
+
+        [Test]
+        public void DriftCheck_AgeCountsTimeWhileSuspended()
+        {
+            ReachCalibrated();
+            float before = RunDriftCheck().SecondsSinceCalibration;
+            _tracking.Set(TrackingStatus.Lost(TrackingIssue.InsufficientFeatures));
+            for (int i = 0; i < 5; i++) _calibration.Tick(k_DeltaTime);
+            _tracking.Set(TrackingStatus.Good);
+            _calibration.Tick(k_DeltaTime);
+
+            Assert.GreaterOrEqual(RunDriftCheck().SecondsSinceCalibration, before + 6 * k_DeltaTime - k_Eps);
+        }
+
+        [Test]
+        public void DriftCheck_BeforeCalibration_ReturnsFalse()
+        {
+            Assert.IsFalse(_calibration.StartDriftCheck());
+        }
+
+        [Test]
+        public void DriftCheck_WhileCheckingMarkerB_ReturnsFalse()
+        {
+            ReachCalibrated();
+            Assert.IsTrue(_calibration.StartMarkerCheck(5f));
+            Assert.IsFalse(_calibration.StartDriftCheck());
+            Assert.AreEqual(MarkerCheckKind.MarkerB, _service.CheckKind);
+        }
+
+        [Test]
+        public void DriftCheck_MarkerAHidden_FailsWithMarkerNotFound()
+        {
+            ReachCalibrated();
+            _tracker.HideMarker(_settings.OriginMarkerName);
+            Assert.IsTrue(_calibration.StartDriftCheck());
+            for (int i = 0; i < 15; i++) _calibration.Tick(k_DeltaTime);
+
+            Assert.AreEqual(MarkerCheckPhase.Idle, _service.CheckPhase);
+            Assert.AreEqual(CalibrationFailureReason.MarkerNotFound, _service.CheckFailureReason);
+            Assert.IsFalse(_service.LastDrift.HasValue);
+        }
+
+        [Test]
+        public void StartCalibration_ClearsLastDrift()
+        {
+            ReachCalibrated();
+            RunDriftCheck();
+            Assert.IsTrue(_calibration.StartCalibration());
+            Assert.IsFalse(_service.LastDrift.HasValue);
+        }
+
+        DriftResult RunDriftCheck()
+        {
+            DriftResult? raised = null;
+            void OnMeasured(DriftResult r) => raised = r;
+            _service.DriftMeasured += OnMeasured;
+            SetupUsableMarkerA();
+            Assert.IsTrue(_calibration.StartDriftCheck(), "[Tiện ích] Phải bắt đầu đo được");
+            for (int i = 0; i < 30 && _service.CheckPhase != MarkerCheckPhase.Idle; i++)
+                _calibration.Tick(k_DeltaTime);
+            _service.DriftMeasured -= OnMeasured;
+
+            Assert.IsTrue(raised.HasValue, "[Tiện ích] Phải phát DriftMeasured");
+            Assert.AreEqual(raised.Value.Offset, _service.LastDrift.Value.Offset);
+            return raised.Value;
+        }
+
+        // ---------------------------------------------------------------------------
         // Phương thức tiện ích
         // ---------------------------------------------------------------------------
 

@@ -2,7 +2,7 @@
 
 Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo và chờ phê duyệt trước khi sang milestone tiếp theo.
 
-**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 và phần A của M2 đã xong phần code và kiểm thử trên máy tính. Cả hai đang chờ điện thoại thật.
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1, phần A của M2 và phần A của M3 đã xong phần code và kiểm thử trên máy tính. Cả ba đang chờ điện thoại thật.
 
 ---
 
@@ -93,18 +93,25 @@ Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milest
 - Mất theo dõi AR được phát hiện và phục hồi đúng cách.
 - Marker A4 được nhận diện ổn định ở khoảng cách và góc hợp lý.
 
+**Cần đo ở phần B:** nhận diện marker hiện chạy suốt phiên, kể cả khi không quét. Đo nhiệt và FPS khi bật và khi tắt. Nếu tắt ngoài lúc quét, phải kiểm tra máy không trả về vị trí marker cũ khi bật lại.
+
 **Việc chuyển từ M1 (đã xử lý ở phần A):** khi `ARSessionManager` hoặc `ARTrackingMonitor` bị tắt giữa chừng, trạng thái về lại ban đầu và có sự kiện báo ra ngoài.
 
 ---
 
 ## M3 — Đặt sân và mục tiêu
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** PHẦN A XONG, CHỜ PHẦN B (kế hoạch: `M3_PLAN.md`)
+
+| Phần | Nội dung | Trạng thái |
+|---|---|---|
+| A | Sân, mục tiêu, cảnh báo biên, đo độ trôi, kiểm thử trên máy tính, APK | `PLAYMODE TESTED` |
+| B | Đi quanh mục tiêu và đo độ trôi trên điện thoại thật | CHƯA BẮT ĐẦU (cần điện thoại hỗ trợ ARCore) |
 
 **Mục tiêu:** Người chơi đặt sân đấu bằng marker; mục tiêu ở đúng vị trí khi đi quanh.
 
 **Tiêu chí nghiệm thu:**
-- Mục tiêu giữ nguyên vị trí trong hệ tọa độ sân khi người chơi đi quanh.
+- Mục tiêu giữ nguyên vị trí trong hệ tọa độ sân khi người chơi đi quanh (đạt trong XR Simulation, chưa kiểm tra trên điện thoại).
 - Đo được độ trôi (drift) của tọa độ theo thời gian.
 
 ---

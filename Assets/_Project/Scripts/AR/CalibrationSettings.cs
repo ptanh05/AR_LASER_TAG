@@ -39,6 +39,9 @@ namespace ARLaserTag.AR
         [SerializeField, Min(0f)] private float _maxTapeDistanceMeters = 8f;
         [SerializeField, Min(0.01f)] private float _tapeDistanceStepMeters = 0.05f;
 
+        [Header("Đo độ trôi của gốc sân")]
+        [SerializeField, Min(0f)] private float _maxDriftMeters = 0.1f;
+
         public string OriginMarkerName => _originMarkerName;
         public string CheckMarkerName => _checkMarkerName;
 
@@ -69,5 +72,8 @@ namespace ARLaserTag.AR
         public float MinTapeDistanceMeters => _minTapeDistanceMeters;
         public float MaxTapeDistanceMeters => _maxTapeDistanceMeters;
         public float TapeDistanceStepMeters => _tapeDistanceStepMeters;
+
+        /// <summary>Gốc sân trôi quá mức này thì cần căn chỉnh lại.</summary>
+        public float MaxDriftMeters => _maxDriftMeters;
     }
 }

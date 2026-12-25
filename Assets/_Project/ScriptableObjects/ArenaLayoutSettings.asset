@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65ac4aceceff79244a30ef7cc848ee95, type: 3}
+  m_Name: ArenaLayoutSettings
+  m_EditorClassIdentifier: ARLaserTag.Gameplay::ARLaserTag.Gameplay.ArenaLayoutSettings
+  _defaultWidthMeters: 4
+  _minWidthMeters: 2
+  _maxWidthMeters: 5
+  _defaultLengthMeters: 5
+  _minLengthMeters: 2
+  _maxLengthMeters: 6
+  _sizeStepMeters: 0.5
+  _targetMarginMeters: 0.5
+  _edgeWarningMeters: 0.5
+  _edgeClearMeters: 0.65
+  _outsideClearMeters: 0.1

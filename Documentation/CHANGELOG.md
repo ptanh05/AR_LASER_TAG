@@ -5,6 +5,46 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — M3 phần A (chờ đo trên điện thoại thật)
+
+### Thêm mới
+- Module `ARLaserTag.Gameplay`, không phụ thuộc AR: `ArenaLayoutSettings`, `TargetLayout`, `ArenaLayout`, `ArenaSetupFlow`, `ArenaBoundary`, `ArenaBoundaryMonitor`, `ArenaView`, `PracticeTarget`.
+- Đặt sân: đường viền trên sàn, chỉnh rộng 2–5 m và dài 2–6 m, xác nhận sân. Kích thước được giữ lại khi phải quét lại marker A.
+- Năm mục tiêu tập bắn, tự dàn lại theo kích thước sân. Mục tiêu đứng yên, chưa bắn được.
+- Cảnh báo khi sắp ra và khi đã ra khỏi sân.
+- Đo độ trôi bằng cách quét lại marker A, ghi vào `arlt-drift.csv`. Chỉ có trong bản phát triển.
+- Menu **Dựng lại asset sân**: tạo mesh, vật liệu và prefab mục tiêu bằng code.
+- Mục 13 của `BUILD_GUIDE.md`: cách đo độ trôi trên điện thoại.
+
+### Sửa lỗi
+- Ở sân nhỏ nhất 2 × 2 m, hai mục tiêu chồng lên nhau. Vị trí mục tiêu đã được dàn lại.
+- Đóng scene lúc đang căn chỉnh gây lỗi truy cập giao diện đã bị hủy.
+- Cảnh báo "Sắp ra khỏi sân" dùng chữ trắng trên nền cam nên khó đọc. Đã đổi sang chữ đen.
+- Bộ test: `ARSmokeTests` để sót camera giả lập, làm phiên AR của lớp test chạy sau không khởi động được.
+
+### Thay đổi
+- `ARSmokeTest.unity` được tạo lại để thêm phần đặt sân.
+
+### Kết quả kiểm thử ngày 25/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Biên dịch | 0 lỗi, 0 cảnh báo C# |
+| Test EditMode | 656/656 đạt |
+| Test PlayMode bằng XR Simulation | 21/21 đạt |
+| Giao diện | Đã xem ảnh chụp ở 2400 × 1080 và 1600 × 1200: đủ dấu, không bị cắt |
+| Build APK phát triển | Thành công, 0 lỗi, 7 cảnh báo (như M1); APK 75,3 MB |
+| Căn chỉnh trang nhớ 16 KB | `check-16kb.py` và `zipalign` đều đạt |
+| Máy ảo Pixel 9, OpenGL ES 3 | Đạt: mở được và đi tới bước cài dịch vụ ARCore. Không thử được phần đặt sân |
+| Điện thoại thật | **Chưa kiểm tra** |
+
+### Vấn đề đã biết
+- XR Simulation không tạo được độ trôi, nên độ trôi thật chưa có số đo.
+- Việc nhận diện marker luôn bật để phục vụ đo độ trôi. Cần đo nhiệt độ và tốc độ khung hình trên điện thoại thật.
+- Ứng dụng không nhận ra tường và đồ vật; người chơi phải tự chỉnh sân cho vừa phòng.
+
+---
+
 ## [Chưa phát hành] — M2 phần A (chờ đo trên điện thoại thật)
 
 ### Thêm mới

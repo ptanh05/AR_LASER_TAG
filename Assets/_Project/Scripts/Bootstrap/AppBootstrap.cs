@@ -1,11 +1,13 @@
 using ARLaserTag.AR;
+using ARLaserTag.Core;
+using ARLaserTag.Gameplay;
 using UnityEngine;
 
 namespace ARLaserTag.Bootstrap
 {
     /// <summary>
     /// Điểm khởi tạo duy nhất của ứng dụng. Điều phối luồng:
-    /// cảnh báo an toàn → chấp nhận → bắt đầu AR → hiển thị trạng thái.
+    /// cảnh báo an toàn → chấp nhận → bắt đầu AR → căn chỉnh gốc sân → đặt sân.
     /// Không có singleton, không dùng Find* hay GameManager.
     /// </summary>
     public sealed class AppBootstrap : MonoBehaviour
@@ -23,8 +25,13 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] ArPlaneDetector _planeDetector;
         [SerializeField] CalibrationPanel _calibrationPanel;
 
-        // Nhật ký đo marker B — chỉ tạo khi Debug.isDebugBuild.
+        [SerializeField] ArenaView _arenaView;
+        [SerializeField] ArenaBoundaryMonitor _boundaryMonitor;
+        [SerializeField] ArenaSetupPanel _arenaSetupPanel;
+
+        // Nhật ký đo — chỉ tạo khi Debug.isDebugBuild.
         MeasurementLog _measurementLog;
+        DriftLog _driftLog;
 
         void Start()
         {
@@ -45,18 +52,57 @@ namespace ARLaserTag.Bootstrap
                 _sessionManager,
                 _calibration.Settings);
 
+            var arenaSetup = new ArenaSetupFlow(_arenaView.Settings);
+            _arenaView.Setup(_calibration.Arena, arenaSetup);
+            _boundaryMonitor.Setup(_calibration.Arena, arenaSetup, _arCamera, _arenaView.Settings);
+            _arenaSetupPanel.Setup(arenaSetup, _boundaryMonitor, _calibration.Calibration, _sessionManager);
+
+            _calibrationPanel.ContinueRequested += ShowArenaSetup;
+            _arenaSetupPanel.MarkerRequested += ShowCalibration;
+            _calibration.Calibration.PhaseChanged += OnCalibrationPhaseChanged;
+
             if (Debug.isDebugBuild)
             {
                 _measurementLog = new MeasurementLog(
                     Application.persistentDataPath,
                     _calibration.Calibration);
+                _driftLog = new DriftLog(
+                    Application.persistentDataPath,
+                    _calibration.Calibration,
+                    _calibration.Arena);
             }
 
             _sessionManager.Begin();
         }
 
+        void Update() => _driftLog?.Tick(_arCamera.position);
+
+        void ShowArenaSetup() => ShowPanel(arenaSetup: true);
+
+        void ShowCalibration() => ShowPanel(arenaSetup: false);
+
+        void ShowPanel(bool arenaSetup)
+        {
+            // Khi đóng scene, dịch vụ căn chỉnh có thể báo kết thúc sau khi giao diện đã bị hủy.
+            if (_calibrationPanel == null || _arenaSetupPanel == null) return;
+
+            _calibrationPanel.SetOpen(!arenaSetup);
+            _arenaSetupPanel.SetOpen(arenaSetup);
+        }
+
+        // Gốc sân không còn thì người chơi phải quét lại marker, nên mở lại phần căn chỉnh.
+        void OnCalibrationPhaseChanged(CalibrationPhase phase)
+        {
+            if (phase != CalibrationPhase.Calibrated && phase != CalibrationPhase.Suspended)
+                ShowCalibration();
+        }
+
         void OnDestroy()
         {
+            // Dịch vụ căn chỉnh có thể đã bị hủy trước khi thoát scene.
+            if (_calibration != null && _calibration.Calibration != null)
+                _calibration.Calibration.PhaseChanged -= OnCalibrationPhaseChanged;
+            _driftLog?.Dispose();
             _measurementLog?.Dispose();
         }
     }

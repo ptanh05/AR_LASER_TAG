@@ -357,14 +357,18 @@ namespace ARLaserTag.Tests.EditMode
             public int TargetSampleCount => 30;
             public CalibrationQuality? Quality { get; set; } = new CalibrationQuality(30, 25, 0.015f, 1.2f);
             public MarkerCheckPhase CheckPhase { get; set; }
+            public MarkerCheckKind CheckKind { get; set; }
             public CalibrationFailureReason CheckFailureReason { get; set; }
             public MarkerCheckResult? LastCheck { get; set; }
+            public DriftResult? LastDrift { get; set; }
             public bool VerificationSuggested => false;
             public event Action<CalibrationPhase> PhaseChanged { add { } remove { } }
             public event Action Changed { add { } remove { } }
             public event Action<MarkerCheckResult> MarkerChecked { add { } remove { } }
             public bool StartCalibration() => false;
+            public event Action<DriftResult> DriftMeasured { add { } remove { } }
             public bool StartMarkerCheck(float tapeDistanceMeters) => false;
+            public bool StartDriftCheck() => false;
         }
 
         private static MarkerCheckResult AnyCheck() =>
@@ -373,7 +377,7 @@ namespace ARLaserTag.Tests.EditMode
         [Test]
         public void Measurements_BeforeAnyCheck_ShowsOnlySpread()
         {
-            string text = CalibrationText.Measurements(new StubCalibration(), 0.1f);
+            string text = CalibrationText.Measurements(new StubCalibration(), 0.1f, 0.1f);
             AssertValidString(text, "Measurements");
             StringAssert.Contains("Độ dao động mẫu", text);
             StringAssert.DoesNotContain("Sai số thật", text);
@@ -382,7 +386,7 @@ namespace ARLaserTag.Tests.EditMode
         [Test]
         public void Measurements_AfterCheck_ShowsSpreadAndTrueErrorOnSeparateLines()
         {
-            string text = CalibrationText.Measurements(new StubCalibration { LastCheck = AnyCheck() }, 0.1f);
+            string text = CalibrationText.Measurements(new StubCalibration { LastCheck = AnyCheck() }, 0.1f, 0.1f);
             AssertValidString(text, "Measurements");
             string[] lines = text.Split('\n');
             Assert.AreEqual(3, lines.Length, text);
@@ -399,7 +403,7 @@ namespace ARLaserTag.Tests.EditMode
                 LastCheck = AnyCheck(),
                 CheckFailureReason = CalibrationFailureReason.MarkerNotFound
             };
-            string text = CalibrationText.Measurements(stub, 0.1f);
+            string text = CalibrationText.Measurements(stub, 0.1f, 0.1f);
             StringAssert.Contains("Không tìm thấy marker B", text);
             StringAssert.DoesNotContain("Sai số thật", text);
         }
@@ -408,7 +412,7 @@ namespace ARLaserTag.Tests.EditMode
         public void Measurements_WhileChecking_HidesOldResult()
         {
             var stub = new StubCalibration { LastCheck = AnyCheck(), CheckPhase = MarkerCheckPhase.Sampling };
-            StringAssert.DoesNotContain("Sai số thật", CalibrationText.Measurements(stub, 0.1f));
+            StringAssert.DoesNotContain("Sai số thật", CalibrationText.Measurements(stub, 0.1f, 0.1f));
         }
 
         [Test]
@@ -416,7 +420,7 @@ namespace ARLaserTag.Tests.EditMode
             [Values(CalibrationPhase.NotStarted, CalibrationPhase.SearchingMarker, CalibrationPhase.Sampling,
                 CalibrationPhase.NeedsRescan, CalibrationPhase.Failed)] CalibrationPhase phase)
         {
-            Assert.AreEqual("", CalibrationText.Measurements(new StubCalibration { Phase = phase }, 0.1f));
+            Assert.AreEqual("", CalibrationText.Measurements(new StubCalibration { Phase = phase }, 0.1f, 0.1f));
         }
 
         // -----------------------------------------------------------------
@@ -478,6 +482,7 @@ namespace ARLaserTag.Tests.EditMode
                 outputs.Add(CalibrationText.ForViewIssue(i));
             foreach (MarkerCheckPhase p in Enum.GetValues(typeof(MarkerCheckPhase)))
                 outputs.Add(CalibrationText.ForCheckPhase(p, 5, 30));
+            outputs.Add(CalibrationText.DriftText(Drift(new Vector3(-0.1f, -0.1f, -0.1f), -2f), 0.1f));
 
             foreach (string s in outputs)
             {
@@ -487,6 +492,60 @@ namespace ARLaserTag.Tests.EditMode
                         string.Format("Chuỗi chứa ký tự bị cấm U+{0:X4}: \"{1}\"", (int)bad, s));
                 }
             }
+        }
+
+        // -----------------------------------------------------------------
+        // Đo độ trôi
+        // -----------------------------------------------------------------
+
+        private static DriftResult Drift(Vector3 offset, float yaw) =>
+            new DriftResult(offset, yaw, 300f, new CalibrationQuality(30, 28, 0.004f, 0.3f));
+
+        [Test]
+        public void DriftText_ShowsDistanceAgeAndDirections()
+        {
+            string text = CalibrationText.DriftText(Drift(new Vector3(0.03f, 0f, -0.04f), 1.5f), 0.1f);
+            AssertValidString(text, "DriftText");
+            StringAssert.Contains("5,0 phút", text);
+            StringAssert.Contains("5,0 cm", text);
+            StringAssert.Contains("trong giới hạn", text);
+            StringAssert.Contains("phải 3,0 cm", text);
+            StringAssert.Contains("về sau 4,0 cm", text);
+        }
+
+        [Test]
+        public void DriftText_OverLimit_AsksToCalibrateAgain()
+        {
+            string text = CalibrationText.DriftText(Drift(new Vector3(0.2f, 0f, 0f), 0f), 0.1f);
+            StringAssert.Contains("vượt giới hạn", text);
+            StringAssert.Contains("căn chỉnh lại", text);
+        }
+
+        [Test]
+        public void DriftCheck_TextsNameMarkerA()
+        {
+            StringAssert.Contains("marker A", CalibrationText.ForCheckPhase(
+                MarkerCheckPhase.SearchingMarker, 0, 30, MarkerCheckKind.Drift));
+            foreach (CalibrationFailureReason reason in Enum.GetValues(typeof(CalibrationFailureReason)))
+            {
+                string text = CalibrationText.ForCheckFailure(reason, MarkerCheckKind.Drift);
+                AssertValidString(text, "ForCheckFailure(" + reason + ", Drift)");
+                StringAssert.DoesNotContain("marker B", text);
+            }
+        }
+
+        [Test]
+        public void Measurements_AfterDriftCheck_ShowsDriftInsteadOfMarkerB()
+        {
+            var stub = new StubCalibration
+            {
+                LastCheck = AnyCheck(),
+                CheckKind = MarkerCheckKind.Drift,
+                LastDrift = Drift(new Vector3(0.02f, 0f, 0f), 0f)
+            };
+            string text = CalibrationText.Measurements(stub, 0.1f, 0.1f);
+            StringAssert.Contains("Độ trôi sau", text);
+            StringAssert.DoesNotContain("Sai số thật", text);
         }
     }
 }

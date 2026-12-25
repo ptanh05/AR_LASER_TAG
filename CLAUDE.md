@@ -67,10 +67,11 @@ Mỗi tính năng mang đúng một trạng thái — trạng thái cao nhất �
 | `ARLaserTag.Core` | (không có) |
 | `ARLaserTag.Utilities` | Core |
 | `ARLaserTag.AR` | Core, Utilities, AR Foundation |
-| `ARLaserTag.Bootstrap` | Core, Utilities, AR, TMP, uGUI |
+| `ARLaserTag.Gameplay` | Core, Utilities (không được tham chiếu AR hay AR Foundation) |
+| `ARLaserTag.Bootstrap` | Core, Utilities, AR, Gameplay, TMP, uGUI |
 | `ARLaserTag.Editor` | (editor only) |
-| `ARLaserTag.Tests.EditMode` | Core, Utilities, AR, Bootstrap |
-| `ARLaserTag.Tests.PlayMode` | Core, Utilities, AR, Bootstrap |
+| `ARLaserTag.Tests.EditMode` | Core, Utilities, AR, Gameplay, Bootstrap |
+| `ARLaserTag.Tests.PlayMode` | Core, Utilities, AR, Gameplay, Bootstrap |
 
 Phụ thuộc vòng sẽ gây lỗi biên dịch — đây là điều tốt, không phải lỗi cần workaround.
 
@@ -154,6 +155,7 @@ AR Laser Tag → Cấu hình project          # ProjectConfigurator.ConfigureAll
 AR Laser Tag → Tạo scene thử AR          # SmokeTestSceneBuilder.Build(); batch mode từ chối ghi đè scene đang có
 AR Laser Tag → Tạo thư viện marker       # ArenaMarkerLibraryBuilder.BuildFromMenu()
 AR Laser Tag → Tạo phòng thử marker      # MarkerRoomBuilder.Build(); dùng cho test PlayMode, không vào APK
+AR Laser Tag → Dựng lại asset sân         # ArenaArtBuilder.Rebuild(); mesh, vật liệu, prefab mục tiêu
 AR Laser Tag → Build APK thử             # AndroidBuilder.BuildDevelopmentApk()
 ```
 

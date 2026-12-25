@@ -33,3 +33,4 @@ MonoBehaviour:
   _minTapeDistanceMeters: 1
   _maxTapeDistanceMeters: 8
   _tapeDistanceStepMeters: 0.05
+  _maxDriftMeters: 0.1
