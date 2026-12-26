@@ -19,11 +19,13 @@ namespace ARLaserTag.UI
         [SerializeField] private Button _licensesButton;
         [SerializeField] private Button _privacyButton;
         [SerializeField] private Button _resetButton;
+        [SerializeField] private Button _reviewTutorialButton;
         [SerializeField] private TMP_Text _versionText;
 
         public Button LicensesButton => _licensesButton;
         public Button PrivacyButton => _privacyButton;
         public Button ResetButton => _resetButton;
+        public Button ReviewTutorialButton => _reviewTutorialButton;
 
         /// <summary>Muốn bật hoặc tắt bảng xếp hạng trên mạng. Công tắc chỉ đổi khi người chơi đã xác nhận.</summary>
         public event Action<bool> OnlineToggled;

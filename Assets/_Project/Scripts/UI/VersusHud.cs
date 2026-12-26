@@ -14,6 +14,7 @@ namespace ARLaserTag.UI
     public sealed class VersusHud : MonoBehaviour
     {
         [Header("Thanh trên")]
+        [SerializeField] private GameObject _bar;
         [Tooltip("Giờ còn lại; khi chơi Sinh Tồn thì là số đợt.")]
         [SerializeField] private TMP_Text _timeText;
         [SerializeField] private TMP_Text _timeCaption;
@@ -91,6 +92,9 @@ namespace ARLaserTag.UI
         /// <summary>Số đếm ngược trước khi chơi tiếp ván đã tạm dừng; 0 là không đếm.</summary>
         public int HoldNumber { get; set; }
 
+        /// <summary>Không hiện thanh trên, băng rôn và tin nhắn, để dành chỗ cho lời hướng dẫn. Đặt trước <see cref="Show"/>.</summary>
+        public bool Plain { get; set; }
+
         /// <summary>Tạm che HUD khi ván đang dừng.</summary>
         public bool Covered { set => gameObject.SetActive(!value && _session != null); }
 
@@ -100,6 +104,7 @@ namespace ARLaserTag.UI
             _killedBy = null;
             _shownTime = _shownKills = _shownRank = _shownRankOf = _shownHealth = _shownCountdown = _shownWait = -1;
             _shownBanner = BannerKind.None;
+            _bar.SetActive(!Plain);
             _banner.SetActive(false);
             _countdownText.gameObject.SetActive(false);
             _protectedLabel.SetActive(false);
@@ -151,6 +156,7 @@ namespace ARLaserTag.UI
 
         private void AddLine(string line)
         {
+            if (Plain) return;
             // Dòng mới nhất nằm trên cùng.
             for (int i = _feed.Length - 1; i > 0; i--)
             {
@@ -328,7 +334,7 @@ namespace ARLaserTag.UI
 
         private void ShowBanner(BannerKind kind, int waitSeconds)
         {
-            if (kind == _shownBanner && waitSeconds == _shownWait) return;
+            if (Plain || (kind == _shownBanner && waitSeconds == _shownWait)) return;
             bool changed = kind != _shownBanner;
             _shownBanner = kind;
             _shownWait = waitSeconds;

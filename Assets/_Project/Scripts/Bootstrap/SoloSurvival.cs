@@ -61,7 +61,8 @@ namespace ARLaserTag.Bootstrap
 
         public event Action<SurvivalRun> Finished;
 
-        public void Begin(MatchMode mode, JoinRequest me)
+        /// <param name="rules">Độ khó riêng của màn hướng dẫn; null là độ khó thường.</param>
+        public void Begin(MatchMode mode, JoinRequest me, SurvivalSettings rules = null)
         {
             Abandon();
             _mode = mode;
@@ -73,7 +74,7 @@ namespace ARLaserTag.Bootstrap
             _orbsDestroyed = 0;
             _orbHintShown = false;
             Session = new SoloSession(
-                _settings, _survival, _weaponSettings.Weapons, me, _arena(), Time.realtimeSinceStartupAsDouble);
+                _settings, rules != null ? rules : _survival, _weaponSettings.Weapons, me, _arena(), Time.realtimeSinceStartupAsDouble);
             Session.Client.EnemyHitConfirmed += OnEnemyHit;
             Session.Client.OrbEnded += OnOrbEnded;
             _versus.Begin(Session);

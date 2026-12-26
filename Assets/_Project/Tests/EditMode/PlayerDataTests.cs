@@ -302,5 +302,44 @@ namespace ARLaserTag.Tests.EditMode
             Assert.AreEqual(10, player.SoloSurvivalBestWave,
                 "SoloSurvivalBestWave được cập nhật đúng.");
         }
+
+        // ---- TutorialDone ----
+
+        [Test]
+        public void TutorialDone_DefaultIsFalse()
+        {
+            PlayerDataService player = Open();
+            Assert.IsFalse(player.TutorialDone, "Người chơi mới chưa xem hướng dẫn.");
+        }
+
+        [Test]
+        public void SetTutorialDone_SavesAndReloads()
+        {
+            Open().SetTutorialDone(true);
+            Assert.IsTrue(Open().TutorialDone, "SetTutorialDone(true) phải được lưu vào file.");
+        }
+
+        [Test]
+        public void Repair_SetsTutorialDone_WhenMatchesGreaterThanZero()
+        {
+            // Giả lập file lưu cũ: có matches nhưng không có tutorialDone.
+            WriteSave("{\"version\":1,\"name\":\"Cũ\",\"avatar\":0," +
+                      "\"primaryWeapon\":\"laser_rifle\",\"secondaryWeapon\":\"laser_pistol\"," +
+                      "\"lastMode\":\"\",\"options\":{},\"stats\":{\"matches\":5},\"records\":[]}");
+            PlayerDataService player = Open();
+            Assert.IsTrue(player.TutorialDone,
+                "Người chơi cũ có matches>0 phải được coi là đã xem hướng dẫn.");
+        }
+
+        [Test]
+        public void Repair_DoesNotSetTutorialDone_WhenNoMatches()
+        {
+            WriteSave("{\"version\":1,\"name\":\"Mới\",\"avatar\":0," +
+                      "\"primaryWeapon\":\"laser_rifle\",\"secondaryWeapon\":\"laser_pistol\"," +
+                      "\"lastMode\":\"\",\"options\":{},\"stats\":{\"matches\":0},\"records\":[]}");
+            PlayerDataService player = Open();
+            Assert.IsFalse(player.TutorialDone,
+                "Người chơi chưa có trận nào thì chưa xem hướng dẫn.");
+        }
     }
 }

@@ -33,6 +33,16 @@ namespace ARLaserTag.Player
 
         public string Name => _data.name;
         public int Avatar => _data.avatar;
+
+        /// <summary>Người chơi đã xem qua màn hướng dẫn ít nhất một lần.</summary>
+        public bool TutorialDone => _data.tutorialDone;
+
+        /// <summary>Đánh dấu đã (hoặc chưa) xem hướng dẫn rồi lưu ngay.</summary>
+        public void SetTutorialDone(bool done)
+        {
+            _data.tutorialDone = done;
+            SaveAndNotify();
+        }
         public string PrimaryWeapon => _data.primaryWeapon;
         public string SecondaryWeapon => _data.secondaryWeapon;
         public string LastMode => _data.lastMode;
@@ -210,6 +220,8 @@ namespace ARLaserTag.Player
             data.stats ??= new PlayerStats();
             data.records ??= new List<MatchRecord>();
             data.records.RemoveAll(r => r == null || r.score <= 0 || r.utcTicks < 0 || r.utcTicks > DateTime.MaxValue.Ticks);
+            // Người chơi cũ có matches>0 nhưng chưa có tutorialDone thì coi như đã xem.
+            if (!data.tutorialDone && data.stats.matches > 0) data.tutorialDone = true;
         }
 
         private static void RepairOptions(PlayerOptions options)

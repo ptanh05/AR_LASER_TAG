@@ -107,6 +107,14 @@ settings.licenses = Giấy phép
 settings.privacy = Quyền riêng tư
 settings.reset = Xóa dữ liệu
 settings.version = Phiên bản {0}
+settings.review_tutorial = Xem lại hướng dẫn
+
+tutorial.aim = Xoay người tìm robot, đưa nó vào giữa màn hình
+tutorial.shoot = Đặt tâm ngắm lên robot rồi giữ nút BẮN
+tutorial.orb = Robot bắn cầu năng lượng. Ngắm quả cầu và bắn vỡ nó!
+tutorial.reload = Bấm nút Nạp năng lượng để nạp đạn
+tutorial.done = Xong! Bạn đã sẵn sàng
+tutorial.skip = Bỏ qua
 
 licenses.title = GIẤY PHÉP
 privacy.title = QUYỀN RIÊNG TƯ
@@ -123,6 +131,7 @@ pause.title = TẠM DỪNG
 pause.detail = {0}  ·  Còn {1}  ·  {2:N0} điểm
 pause.detail_free = {0}  ·  {1:N0} điểm
 pause.detail_waves = {0}  ·  Đợt {1:N0}  ·  {2:N0} hạ gục
+pause.detail_tutorial = Đang xem hướng dẫn
 pause.resume = Tiếp tục
 pause.restart = Chơi lại
 pause.arena = Chỉnh sân

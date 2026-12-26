@@ -51,6 +51,9 @@ namespace ARLaserTag.Bootstrap
 
         public event Action PauseRequested;
 
+        internal RectTransform FireButton => (RectTransform)_fireButton.transform;
+        internal RectTransform ReloadButton => (RectTransform)_reloadButton.transform;
+
         public void Setup(PlayerWeapons weapons, IArenaCalibrationService calibration, Transform viewer)
         {
             _damage.Setup(viewer);

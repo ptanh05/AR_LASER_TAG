@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using ARLaserTag.AR;
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
@@ -46,6 +47,11 @@ namespace ARLaserTag.Bootstrap
         /// <summary>Độ khó của Sinh Tồn một mình; trong phòng dùng bộ của cấu hình nhiều người.</summary>
         [SerializeField] SurvivalSettings _soloSurvival;
 
+        [Header("Hướng dẫn")]
+        [SerializeField] TutorialSettings _tutorialSettings;
+        [SerializeField] SurvivalSettings _tutorialSurvival;
+        [SerializeField] TutorialOverlay _tutorialOverlay;
+
         [Header("Menu")]
         [SerializeField] MenuFlow _menu;
         [SerializeField] MusicPlayer _music;
@@ -81,6 +87,9 @@ namespace ARLaserTag.Bootstrap
         LeaderboardClient _online;
         MatchController _match;
         SoloSurvival _survival;
+        TutorialMatch _tutorial;
+        // Đang xem lại hướng dẫn từ Cài đặt: xong thì về trang chủ chứ không vào ván.
+        bool _reviewingTutorial;
 
         // Ván đang chơi hoặc sắp chơi trên máy này: một trong hai cái trên, theo chế độ đã chọn.
         ILocalMatch _local;
@@ -132,12 +141,19 @@ namespace ARLaserTag.Bootstrap
             _menu.ArenaRequested += OpenArenaSetup;
             _menu.HomeRequested += LeaveToHome;
             _menu.QuitRequested += Application.Quit;
+            _menu.ReviewTutorialRequested += OnReviewTutorialRequested;
 
             _arenaSetup = new ArenaSetupFlow(_arenaView.Settings);
             _room.Setup(_menu, _context, _arenaSetup);
             _survival = new SoloSurvival(_versus, _weapons, _weaponSettings, _room.Session.Settings, _soloSurvival,
                 () => _arenaSetup.Size, _matchSettings.CountdownSeconds);
             _survival.Finished += OnSurvivalFinished;
+
+            _tutorial = new TutorialMatch(
+                _survival, _context.Matches.Modes.First(m => m.IsSurvival), _tutorialSurvival, _tutorialSettings,
+                _tutorialOverlay, _versus, _weapons, _shootingHud, _context.Texts);
+            _tutorial.Ended += OnTutorialEnded;
+
             _room.CalibrationRequested += OnRoomCalibrationRequested;
             _room.MenuNeeded += () => Show(AppScreen.Menu);
             _room.HomeNeeded += GoHome;
@@ -150,6 +166,7 @@ namespace ARLaserTag.Bootstrap
             _sounds.AttachTo(_sessionStatusPanel);
             _sounds.AttachTo(_calibrationPanel);
             _sounds.AttachTo(_arenaSetupPanel);
+            _sounds.AttachTo(_tutorialOverlay);
 
             Player.Changed += ApplyOptions;
             ApplyOptions();
@@ -163,6 +180,7 @@ namespace ARLaserTag.Bootstrap
             {
                 _match.Tick(Time.deltaTime);
                 _survival.Tick(Time.deltaTime, Time.unscaledDeltaTime);
+                _tutorial.Tick(Time.deltaTime);
             }
             // Chỉ gọi máy chủ ở menu, để mạng chậm không ảnh hưởng tới lúc đang bắn.
             if (_screen == AppScreen.Menu) _online.Tick(Time.unscaledDeltaTime);
@@ -209,8 +227,19 @@ namespace ARLaserTag.Bootstrap
 
         void OnPlayRequested(MatchMode mode)
         {
+            _reviewingTutorial = false;
+            StartPlay(mode);
+        }
+
+        void OnReviewTutorialRequested()
+        {
+            _reviewingTutorial = true;
+            StartPlay(_context.Matches.FindMode(Player.LastMode));
+        }
+
+        void StartPlay(MatchMode mode)
+        {
             _mode = mode;
-            _local = mode.IsSurvival ? _survival : _match;
             if (_arStarted) EnterArena();
             else _menu.ShowSafety();
         }
@@ -483,10 +512,30 @@ namespace ARLaserTag.Bootstrap
 
         void BeginMatch()
         {
-            if (_mode.IsSurvival) _survival.Begin(_mode, _room.CreateRequest());
-            else _match.Begin(_mode, _context.LoadoutFor(_mode));
+            if (_reviewingTutorial || !Player.TutorialDone)
+            {
+                _local = _tutorial;
+                _tutorial.Begin(_room.CreateRequest());
+            }
+            else if (_mode.IsSurvival)
+            {
+                _local = _survival;
+                _survival.Begin(_mode, _room.CreateRequest());
+            }
+            else
+            {
+                _local = _match;
+                _match.Begin(_mode, _context.LoadoutFor(_mode));
+            }
             _shootingHud.ClearMessages();
             ShowMatch();
+        }
+
+        void OnTutorialEnded()
+        {
+            Player.SetTutorialDone(true);
+            if (_reviewingTutorial) GoHome();
+            else BeginMatch();
         }
 
         void ResumeMatch()
@@ -518,7 +567,8 @@ namespace ARLaserTag.Bootstrap
             if (_screen != AppScreen.Shooting || _local.IsPaused) return;
             _local.Pause();
             _shootingHud.SetOpen(false);
-            if (_survival.IsRunning) _menu.ShowPause(_survival.Run);
+            if (_local == _tutorial) _menu.ShowTutorialPause();
+            else if (_survival.IsRunning) _menu.ShowPause(_survival.Run);
             else _menu.ShowPause(_match.Current);
         }
 

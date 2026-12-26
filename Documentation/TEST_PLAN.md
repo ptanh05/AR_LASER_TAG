@@ -67,6 +67,8 @@ Chế độ chạy không cần marker hay Wi-Fi; kiểm thử chỉ cần một
 | ST-9 | Ở menu 65 giây không có ván: camera tắt (kiểm tra bằng `adb shell dumpsys media.camera`), màn hình tự tối theo cài đặt máy; bấm Home rồi mở lại game thì camera vẫn tắt; chọn chế độ → AR thức, ván bắt đầu bình thường | CHƯA THỬ |
 | ST-10 | Máy không hỗ trợ AR và thiếu con quay (Galaxy A04s): vào ván → báo "Điện thoại này không hỗ trợ AR nên không vào trận được", không mở CH Play, không có nút Thử lại | CHƯA THỬ |
 | ST-11 | Đợt 4: 2 robot thường ra trước, Chỉ Huy ra sau cùng; bắn vỡ cầu năng lượng thì máu tăng 10; chơi 2 ván, ghi số đợt và thời gian (mong đợi 5–8 đợt, khoảng 2–3 phút) | CHƯA THỬ |
+| ST-12 | Cài mới (hoặc xóa dữ liệu game), bấm CHƠI NGAY → hướng dẫn hiện trước. Làm theo từng câu tới hết: dưới 1 phút, đọc kịp, mũi tên chỉ đúng nút BẮN và nút nạp; xong thì vào ván thật | CHƯA THỬ |
+| ST-13 | Cài đặt → Xem lại hướng dẫn → Bỏ qua → về trang chủ; chơi tiếp thì không hiện hướng dẫn nữa | CHƯA THỬ |
 
 ## Điều kiện để phát hành thử
 

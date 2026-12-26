@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c393ad782c7880f48aba9a3a91856662, type: 3}
+  m_Name: SurvivalTutorial
+  m_EditorClassIdentifier: ARLaserTag.Multiplayer::ARLaserTag.Multiplayer.SurvivalSettings
+  _waveOptions: 00000000
+  _breakSeconds: 0.5
+  _healPerWave: 1
+  _graceSeconds: 10
+  _silverRatio: 0.5
+  _firstWaveCount: 1
+  _countPerWave: 0
+  _countPerExtraPlayer: 0
+  _maxAlive: 1
+  _spawnSeconds: 1
+  _leadersLast: 0
+  _escortRatio: 1
+  _lowestMeters: 1.2
+  _highestMeters: 2
+  _edgeMeters: 0.3
+  _spawnDistanceMeters: 1.5
+  _keepDistanceMeters: 1.2
+  _apartMeters: 0.7
+  _firstShotSeconds: 3
+  _fasterPerWave: 0
+  _fastestRatio: 0.5
+  _orbMetersPerSecond: 1.1
+  _orbRadiusMeters: 0.17
+  _orbDamage: 0
+  _orbHeal: 0
+  _orbSeconds: 8
+  _maxOrbs: 4
+  _enemies:
+  - _name: "Trinh S\xE1t"
+    _health: 40
+    _radiusMeters: 0.25
+    _metersPerSecond: 0.6
+    _fireSeconds: 5
+    _firstWave: 1
+    _weight: 3
+    _leadsEveryWaves: 0
+    _color: {r: 0, g: 0.898, b: 1, a: 1}

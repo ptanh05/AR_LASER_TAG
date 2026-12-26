@@ -279,6 +279,28 @@ namespace ARLaserTag.Tests.EditMode
 
         // ---- Rejoin ----
 
+        // Màn hướng dẫn không được kết thúc bằng thua, thắng hay một đàn robot che mất bài học.
+        [Test]
+        public void TutorialAsset_OneHarmlessRobotAtATime_Endless()
+        {
+            SurvivalSettings tutorial = LoadSurvival("SurvivalTutorial");
+            SoloSession session = Playing(tutorial);
+            Assert.IsTrue(session.Client.State.Rules.IsEndless);
+            for (int wave = 1; wave <= 6; wave++)
+            {
+                double end = session.Now + 20;
+                while (session.Now < end)
+                {
+                    session.Tick(1f / 60f);
+                    Assert.LessOrEqual(session.Client.Enemies.Count, 1, $"đợt {wave}");
+                }
+                Assert.AreEqual(1, session.Client.Enemies.Count, $"đợt {wave} phải có robot để tập bắn");
+                Assert.AreEqual(100f, session.Client.Me.Health, "đứng yên cho robot bắn cũng không mất máu");
+                ClearWave(session);
+                Assert.AreEqual(RoomPhase.Playing, session.Client.State.Phase);
+            }
+        }
+
         [Test]
         public void Rejoin_KeepsStats_ReloadsAmmo_UsesNewArena_GrantsSpawnProtection()
         {

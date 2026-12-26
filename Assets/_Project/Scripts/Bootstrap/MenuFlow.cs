@@ -54,6 +54,9 @@ namespace ARLaserTag.Bootstrap
 
         public event Action QuitRequested;
 
+        /// <summary>Người chơi muốn xem lại màn hướng dẫn từ cài đặt.</summary>
+        public event Action ReviewTutorialRequested;
+
         /// <summary>Màn hình đang nhận thao tác; null khi người chơi đang ở phần AR.</summary>
         public UiScreen Current => _navigator.Current;
 
@@ -78,7 +81,7 @@ namespace ARLaserTag.Bootstrap
             _home.ArmoryButton.onClick.AddListener(() => _navigator.Push(_armory));
             _home.LeaderboardButton.onClick.AddListener(() => ShowLeaderboard(context.Player.LastMode));
             _home.ProfileButton.onClick.AddListener(() => _navigator.Push(_profile));
-            _home.SettingsButton.onClick.AddListener(() => _navigator.Push(_settings));
+            _home.SettingsButton.onClick.AddListener(() => OpenSettings(inMatch: false));
 
             _modeSelect.Selected += OnModeSelected;
             _loadout.StartRequested += Play;
@@ -88,7 +91,7 @@ namespace ARLaserTag.Bootstrap
             _pause.ResumeButton.onClick.AddListener(() => ResumeRequested?.Invoke());
             _pause.RestartButton.onClick.AddListener(() => RestartRequested?.Invoke());
             _pause.ArenaButton.onClick.AddListener(() => ArenaRequested?.Invoke());
-            _pause.SettingsButton.onClick.AddListener(() => _navigator.Push(_settings));
+            _pause.SettingsButton.onClick.AddListener(() => OpenSettings(inMatch: true));
             _pause.HomeButton.onClick.AddListener(() => HomeRequested?.Invoke());
 
             _result.AgainButton.onClick.AddListener(() => Play(_resultMode));
@@ -100,6 +103,7 @@ namespace ARLaserTag.Bootstrap
             _settings.OnlineToggled += AskOnline;
             _leaderboard.OnlineRequested += () => AskOnline(true);
             _settings.ResetButton.onClick.AddListener(() => Ask("dialog.reset", ResetData));
+            _settings.ReviewTutorialButton.onClick.AddListener(() => ReviewTutorialRequested?.Invoke());
             _dialog.Answered += _navigator.Back;
 
             context.Player.SaveFailed += OnSaveFailed;
@@ -131,7 +135,12 @@ namespace ARLaserTag.Bootstrap
         /// <summary>Thay toàn bộ các màn hình đang mở.</summary>
         public void ShowOnly(UiScreen screen) => _navigator.Show(screen);
 
-        public void OpenSettings() => _navigator.Push(_settings);
+        /// <param name="inMatch">Đang dở ván thì không xem lại hướng dẫn được, vì nó sẽ thay ván đang dừng.</param>
+        public void OpenSettings(bool inMatch)
+        {
+            _settings.ReviewTutorialButton.interactable = !inMatch;
+            _navigator.Push(_settings);
+        }
 
         /// <summary>Chọn hai khẩu súng cho trận nhiều người.</summary>
         public void OpenRoomLoadout(RoomMode mode)
@@ -160,6 +169,12 @@ namespace ARLaserTag.Bootstrap
         public void ShowPause(SurvivalRun run)
         {
             _pause.SetMatch(run);
+            _navigator.Show(_pause);
+        }
+
+        public void ShowTutorialPause()
+        {
+            _pause.SetTutorial();
             _navigator.Show(_pause);
         }
 

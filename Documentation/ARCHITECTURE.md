@@ -73,6 +73,8 @@ SoloSurvival (ILocalMatch)
 
 `SoloSurvival` cài interface `ILocalMatch` (giống `MatchController` của ván tính giờ) và lo phần bắt đầu, tạm dừng, chơi tiếp, bỏ ván và tổng kết. Nó tạo `SoloSession` với `SurvivalSettings` riêng (`_soloSurvival` của `AppBootstrap`) rồi giao cho `VersusMatch.Begin(IMatchSession)`, nên hình ảnh và HUD đi cùng đường với trận trong phòng.
 
+`TutorialMatch` cũng là một `ILocalMatch`: nó mượn `SoloSurvival` với luật riêng (`SurvivalTutorial.asset`) và nghe sự kiện của `RoomClient` để chuyển bước. `TutorialSteps` giữ thứ tự các bước, không biết gì về Unity UI nên test được trong EditMode. `AppBootstrap` chọn giữa hướng dẫn và ván thật lúc bắt đầu ván.
+
 ## Scene và prefab được sinh bằng code
 
 `ARSmokeTest.unity` và phần lớn prefab do các lớp `*Builder` trong Editor tạo ra. Sửa giao diện hay scene thì sửa builder rồi chạy **Dựng lại tất cả**; chỉnh tay trong scene sẽ mất ở lần dựng sau. Thông số cân bằng nằm trong `ScriptableObjects/` và không bị ghi đè.

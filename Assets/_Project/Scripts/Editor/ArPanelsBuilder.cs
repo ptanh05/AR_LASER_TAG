@@ -379,7 +379,7 @@ namespace ARLaserTag.Editor
                 ("_rankCaption", rankCaption), ("_pingText", ping),
                 ("_healthFill", fill.rectTransform), ("_healthGraphic", fill), ("_healthText", healthText),
                 ("_protectedLabel", shield.gameObject), ("_countdownText", countdown), ("_banner", banner.gameObject),
-                ("_bannerTitle", bannerTitle), ("_bannerDetail", bannerDetail), ("_damage", damage), ("_feed", lines));
+                ("_bar", bar.gameObject), ("_bannerTitle", bannerTitle), ("_bannerDetail", bannerDetail), ("_damage", damage), ("_feed", lines));
             root.gameObject.SetActive(false);
             return (feed, ping.transform);
 
@@ -563,6 +563,37 @@ namespace ARLaserTag.Editor
             le.flexibleWidth  = 0f;
             go.GetComponentInChildren<TextMeshProUGUI>().fontSize = 72f;
             return go.GetComponent<Button>();
+        }
+
+        /// <summary>Lời hướng dẫn cho người chơi lần đầu, nằm đúng chỗ thanh điểm bị ẩn đi trong lúc học.</summary>
+        internal static TutorialOverlay BuildTutorialOverlay(Transform parent)
+        {
+            RectTransform root = BuildRect("TutorialOverlay", parent);
+            RectTransform content = BuildRect("Content", root);
+
+            Image bar = BuildPanel("TutorialBar", content, BarColor);
+            Place(bar.rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(1200f, 160f));
+            TextMeshProUGUI counter = BuildText("TutorialCounterText", bar.transform, 48f, AccentColor);
+            counter.font = TitleFont;
+            Fill(counter.rectTransform, Vector2.zero, Vector2.up, 12f, 0f, -132f);
+            TextMeshProUGUI step = BuildText("TutorialStepText", bar.transform, 44f, Color.white);
+            step.enableAutoSizing = true;
+            step.fontSizeMin = 32f;
+            step.fontSizeMax = 44f;
+            Inset(step.rectTransform, 144f, 8f, 252f, 8f);
+            Button skip = BuildMenuButton("tutorial.skip", bar.transform, null, SecondaryColor, ButtonTextColor, "SkipTutorialButton");
+            Place((RectTransform)skip.transform, new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(220f, MinTouch));
+
+            Image pointer = BuildImage("TutorialPointer", content, Icon("right"), AccentColor);
+            Place(pointer.rectTransform, Center, Vector2.zero, new Vector2(90f, 90f));
+            pointer.gameObject.SetActive(false);
+            content.gameObject.SetActive(false);
+
+            var overlay = root.gameObject.AddComponent<TutorialOverlay>();
+            Wire(overlay,
+                ("_content", content.gameObject), ("_stepText", step), ("_counterText", counter),
+                ("_skipButton", skip), ("_pointer", pointer.rectTransform));
+            return overlay;
         }
     }
 }

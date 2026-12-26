@@ -28,6 +28,8 @@ namespace ARLaserTag.UI
                 : Texts.Format("pause.detail_free", mode, match.Score);
         }
 
+        public void SetTutorial() => _detailText.text = Texts.Get("pause.detail_tutorial");
+
         /// <summary>Cập nhật dòng chi tiết cho ván Sinh Tồn một mình đang tạm dừng.</summary>
         public void SetMatch(SurvivalRun run)
         {

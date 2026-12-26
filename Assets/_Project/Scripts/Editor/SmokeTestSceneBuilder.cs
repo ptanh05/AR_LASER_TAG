@@ -35,8 +35,10 @@ namespace ARLaserTag.Editor
         const string k_MatchSettingsPath = "Assets/_Project/ScriptableObjects/MatchSettings.asset";
         const string k_MultiplayerSettingsPath = "Assets/_Project/ScriptableObjects/MultiplayerSettings.asset";
         const string k_OnlineSettingsPath = "Assets/_Project/ScriptableObjects/OnlineSettings.asset";
-        const string k_SurvivalSettingsPath    = "Assets/_Project/ScriptableObjects/SurvivalSettings.asset";
-        const string k_SurvivalSoloSettingsPath = "Assets/_Project/ScriptableObjects/SurvivalSolo.asset";
+        const string k_SurvivalSettingsPath         = "Assets/_Project/ScriptableObjects/SurvivalSettings.asset";
+        const string k_SurvivalSoloSettingsPath      = "Assets/_Project/ScriptableObjects/SurvivalSolo.asset";
+        const string k_SurvivalTutorialSettingsPath  = "Assets/_Project/ScriptableObjects/SurvivalTutorial.asset";
+        const string k_TutorialSettingsPath          = "Assets/_Project/ScriptableObjects/TutorialSettings.asset";
         const string k_SourceFont        = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
 
         const string k_ForceRebuildArg = "-forceRebuildScene";
@@ -268,6 +270,7 @@ namespace ARLaserTag.Editor
             var statusPanel     = ArPanelsBuilder.BuildSessionStatusPanel(safeAreaGo.transform);
             var calibPanel      = ArPanelsBuilder.BuildCalibrationPanel(safeAreaGo.transform);
             var shootingHud     = ArPanelsBuilder.BuildShootingHud(safeAreaGo.transform, canvasGo.transform);
+            var tutorialOverlay = ArPanelsBuilder.BuildTutorialOverlay(safeAreaGo.transform);
             var arenaSetupPanel = ArPanelsBuilder.BuildArenaSetupPanel(safeAreaGo.transform);
             var matchSettings   = GetOrCreateMatchSettings();
             var menu            = MenuUiBuilder.Build(canvasGo.transform, matchSettings);
@@ -378,6 +381,9 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_matchSettings",       matchSettings);
                 SetObjectProp(so, "_onlineSettings",      GetOrCreateOnlineSettings());
                 SetObjectProp(so, "_soloSurvival",        GetOrCreateSurvivalSoloSettings());
+                SetObjectProp(so, "_tutorialSettings",    GetOrCreateTutorialSettings());
+                SetObjectProp(so, "_tutorialSurvival",    GetOrCreateSurvivalTutorialSettings());
+                SetObjectProp(so, "_tutorialOverlay",     tutorialOverlay);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -572,6 +578,43 @@ namespace ARLaserTag.Editor
 
             var settings = ScriptableObject.CreateInstance<SurvivalSettings>();
             AssetDatabase.CreateAsset(settings, k_SurvivalSoloSettingsPath);
+            AssetDatabase.SaveAssets();
+            return settings;
+        }
+
+        /// <summary>Tải hoặc tạo luật cho màn hướng dẫn: mỗi đợt đúng một robot bậc đầu, không làm mất máu, không có hồi kết.</summary>
+        static SurvivalSettings GetOrCreateSurvivalTutorialSettings()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<SurvivalSettings>(k_SurvivalTutorialSettingsPath);
+            if (existing != null)
+                return existing;
+
+            var settings = ScriptableObject.CreateInstance<SurvivalSettings>();
+            var so = new SerializedObject(settings);
+            so.FindProperty("_waveOptions").arraySize = 1;
+            so.FindProperty("_waveOptions").GetArrayElementAtIndex(0).intValue = 0;
+            so.FindProperty("_breakSeconds").floatValue = 0.5f;
+            so.FindProperty("_firstWaveCount").floatValue = 1f;
+            so.FindProperty("_countPerWave").floatValue = 0f;
+            so.FindProperty("_countPerExtraPlayer").floatValue = 0f;
+            so.FindProperty("_maxAlive").intValue = 1;
+            so.FindProperty("_fasterPerWave").floatValue = 0f;
+            so.FindProperty("_orbDamage").floatValue = 0f;
+            so.FindProperty("_enemies").arraySize = 1;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.CreateAsset(settings, k_SurvivalTutorialSettingsPath);
+            AssetDatabase.SaveAssets();
+            return settings;
+        }
+
+        /// <summary>Tải hoặc tạo TutorialSettings.asset với giá trị mặc định.</summary>
+        static TutorialSettings GetOrCreateTutorialSettings()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<TutorialSettings>(k_TutorialSettingsPath);
+            if (existing != null) return existing;
+
+            var settings = ScriptableObject.CreateInstance<TutorialSettings>();
+            AssetDatabase.CreateAsset(settings, k_TutorialSettingsPath);
             AssetDatabase.SaveAssets();
             return settings;
         }

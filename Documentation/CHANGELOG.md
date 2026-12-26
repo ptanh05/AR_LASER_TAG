@@ -5,6 +5,14 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — Hướng dẫn lần đầu (chờ kiểm tra trên điện thoại thật)
+
+### Thêm mới
+- Màn hướng dẫn 4 bước hiện trước ván một mình đầu tiên: tìm robot, bắn, bắn vỡ cầu năng lượng, nạp đạn. Bỏ qua được, xem lại được trong Cài đặt. Người đã chơi bản cũ không bị hỏi.
+- `TutorialMatch`, `TutorialSteps`, `TutorialOverlay`, `TutorialSettings.asset`, `SurvivalTutorial.asset`; `PlayerData.tutorialDone`.
+
+---
+
 ## [Chưa phát hành] — Sinh Tồn một mình (chờ kiểm tra trên điện thoại thật)
 
 ### Thêm mới

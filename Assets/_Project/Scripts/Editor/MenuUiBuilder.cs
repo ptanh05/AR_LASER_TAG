@@ -663,19 +663,23 @@ namespace ARLaserTag.Editor
             Toggle leftHanded = ToggleRow("settings.left_handed", "LeftHandedToggle", 1);
             Toggle diagnostics = ToggleRow("settings.diagnostics", "DiagnosticsToggle", 3);
             Toggle online = ToggleRow("settings.online", "OnlineToggle", 6);
+            // Hàng cuối dùng lưới ba cột: Trực tuyến | Xem lại hướng dẫn | Đặt lại
+            PlaceInGrid((RectTransform)online.transform, 9, 3, 4, k_Gap);
             Button licenses = BuildMenuButton("settings.licenses", grid, null, CellColor, Color.white, "LicensesButton");
             // Hai nút này chia đôi một ô: lưới bốn cột có mép trùng với lưới hai cột.
             PlaceInGrid((RectTransform)licenses.transform, 10, 4, 4, k_Gap);
             Button privacy = BuildMenuButton("settings.privacy", grid, null, CellColor, Color.white, "PrivacyButton");
             PlaceInGrid((RectTransform)privacy.transform, 11, 4, 4, k_Gap);
             Button reset = BuildMenuButton("settings.reset", grid, "trashcan", new Color(0.4f, 0.06f, 0.12f, 0.95f), Color.white, "ResetButton");
-            PlaceInGrid((RectTransform)reset.transform, 7, 2, 4, k_Gap);
+            PlaceInGrid((RectTransform)reset.transform, 11, 3, 4, k_Gap);
+            Button reviewTutorial = BuildMenuButton("settings.review_tutorial", grid, "information", CellColor, Color.white, "ReviewTutorialButton");
+            PlaceInGrid((RectTransform)reviewTutorial.transform, 10, 3, 4, k_Gap);
 
             return Finish<SettingsScreen>(root,
                 ("_backButton", back), ("_musicSlider", music), ("_musicText", musicText), ("_soundSlider", sound),
                 ("_soundText", soundText), ("_hapticsToggle", haptics), ("_leftHandedToggle", leftHanded),
                 ("_diagnosticsToggle", diagnostics), ("_onlineToggle", online), ("_licensesButton", licenses), ("_privacyButton", privacy), ("_resetButton", reset),
-                ("_versionText", version));
+                ("_reviewTutorialButton", reviewTutorial), ("_versionText", version));
 
             (Slider, TMP_Text) SliderRow(string key, string icon, int cell)
             {

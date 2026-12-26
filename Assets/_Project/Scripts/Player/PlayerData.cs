@@ -19,6 +19,9 @@ namespace ARLaserTag.Player
         public PlayerOptions options = new PlayerOptions();
         public PlayerStats stats = new PlayerStats();
         public List<MatchRecord> records = new List<MatchRecord>();
+
+        /// <summary>Người chơi đã xem qua màn hướng dẫn ít nhất một lần.</summary>
+        public bool tutorialDone;
     }
 
     [Serializable]

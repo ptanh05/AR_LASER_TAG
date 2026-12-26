@@ -113,6 +113,23 @@ Sau khi sửa, 500 ván mỗi kiểu (chưa phải số đo người thật):
 
 Khó dần đều: người chơi trung bình gục ở đợt 5 với tỉ lệ 7%, đợt 6 là 12%, đợt 7 là 32%, đợt 8 là 53%. Thử với cả sáu súng và với người chơi kém hoặc giỏi hơn 30%, không đợt nào chặn đứng mọi người như trước.
 
+## Hướng dẫn cho người chơi lần đầu
+
+Lần đầu bấm chơi một mình, dù chọn chế độ nào, người chơi vào màn hướng dẫn trước rồi mới tới ván đã chọn. Không có trang chữ nào để đọc: học bằng cách bắn một con robot thật, mỗi lúc một câu ngắn ở trên cùng màn hình.
+
+| Bước | Qua bước khi |
+|---|---|
+| 1. Xoay người tìm robot | Robot ở trong màn hình đủ 1,5 giây |
+| 2. Ngắm và giữ nút BẮN | Trúng 3 phát, hoặc hạ được robot |
+| 3. Bắn vỡ cầu năng lượng | Bắn vỡ một quả |
+| 4. Nạp năng lượng | Bấm nạp, hoặc súng đã tự nạp trong lúc học |
+
+Mỗi bước tự qua sau 25 giây nên không ai bị kẹt. Nút **Bỏ qua** luôn hiện. Màn này mỗi lần chỉ có một con Trinh Sát, trúng cầu không mất máu, và không ghi điểm hay thống kê. Về trang chủ giữa chừng thì lần sau hướng dẫn hiện lại; muốn xem lại thì vào Cài đặt.
+
+Người cập nhật từ bản cũ và đã chơi ít nhất một ván thì không bị hỏi lại. Trận trong phòng không có hướng dẫn, vì người khác đang chờ.
+
+Số trên nằm trong `TutorialSettings.asset` và `SurvivalTutorial.asset`.
+
 ## Khi bị trúng đạn
 
 - Cả màn hình ngả đỏ, đậm nhất ở rìa, rồi tan trong 0,9 giây. Mất nhiều máu thì đỏ hơn.

@@ -86,7 +86,7 @@ namespace ARLaserTag.Bootstrap
             _lobby.StartButton.onClick.AddListener(() => _session.Server?.TryStartMatch());
 
             _matchMenu.ResumeButton.onClick.AddListener(CloseMatchMenu);
-            _matchMenu.SettingsButton.onClick.AddListener(menu.OpenSettings);
+            _matchMenu.SettingsButton.onClick.AddListener(() => menu.OpenSettings(inMatch: true));
             _matchMenu.LeaveButton.onClick.AddListener(AskLeave);
 
             _result.LobbyButton.onClick.AddListener(() => _session.Server?.ReturnToLobby());

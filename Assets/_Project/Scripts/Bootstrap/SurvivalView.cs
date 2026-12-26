@@ -105,7 +105,8 @@ namespace ARLaserTag.Bootstrap
         public void Begin(RoomClient client, SurvivalSettings settings)
         {
             End();
-            if (_enemyPrefabs.Length != settings.Enemies.Count)
+            // Luật chơi được dùng ít loại hơn (màn hướng dẫn chỉ có Trinh Sát).
+            if (_enemyPrefabs.Length < settings.Enemies.Count)
                 throw new InvalidOperationException(
                     $"Có {settings.Enemies.Count} loại robot nhưng chỉ có {_enemyPrefabs.Length} hình.");
             _client = client;
@@ -234,6 +235,8 @@ namespace ARLaserTag.Bootstrap
             RoomState state = _client.State;
             if (state.Wave == _wave) return;
             _wave = state.Wave;
+            // Đang học thì con robot mới không phải là một đợt mới.
+            if (_hud.Plain) return;
             if (_wave > 0 && _settings.HasLeader(_wave, state.Rules.Waves)) _weapons.Audio.Play(_weapons.Audio.Sounds.BossAlarm);
             // Đợt đầu đã có tiếng bắt đầu trận.
             else if (_wave > 1) _sounds.MatchStart();
@@ -263,6 +266,18 @@ namespace ARLaserTag.Bootstrap
             nearest = distance;
             direction = toTarget;
             return true;
+        }
+
+        /// <summary>Có robot đang nằm trong khung hình.</summary>
+        internal bool SeesEnemy
+        {
+            get
+            {
+                foreach (ShownEnemy enemy in _shownEnemies)
+                    if (enemy.Body.IsShown
+                        && !ScreenEdge.IsOffScreen(_camera, enemy.Body.transform.position, _screenEdge, out _)) return true;
+                return false;
+            }
         }
 
         private bool CanDraw => _root.activeSelf && _arena.HasOrigin && _arena.IsReliable;
