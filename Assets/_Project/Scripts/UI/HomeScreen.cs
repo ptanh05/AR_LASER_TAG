@@ -14,6 +14,7 @@ namespace ARLaserTag.UI
         [SerializeField] private TMP_Text _playDetailText;
 
         [SerializeField] private Button _playButton;
+        [SerializeField] private Button _versusButton;
         [SerializeField] private Button _practiceButton;
         [SerializeField] private Button _armoryButton;
         [SerializeField] private Button _leaderboardButton;
@@ -21,6 +22,7 @@ namespace ARLaserTag.UI
         [SerializeField] private Button _settingsButton;
 
         public Button PlayButton => _playButton;
+        public Button VersusButton => _versusButton;
         public Button PracticeButton => _practiceButton;
         public Button ArmoryButton => _armoryButton;
         public Button LeaderboardButton => _leaderboardButton;

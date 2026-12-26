@@ -9,6 +9,7 @@
         "ARLaserTag.Weapons",
         "ARLaserTag.Gameplay",
         "ARLaserTag.Player",
+        "ARLaserTag.Multiplayer",
         "ARLaserTag.UI",
         "ARLaserTag.Bootstrap",
         "Unity.XR.ARFoundation",

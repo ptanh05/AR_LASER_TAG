@@ -1,6 +1,6 @@
 {
     "name": "ARLaserTag.UI",
     "rootNamespace": "ARLaserTag.UI",
-    "references": ["ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.Combat", "ARLaserTag.Weapons", "ARLaserTag.Gameplay", "ARLaserTag.Player", "Unity.TextMeshPro", "UnityEngine.UI"],
+    "references": ["ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.Combat", "ARLaserTag.Weapons", "ARLaserTag.Gameplay", "ARLaserTag.Player", "ARLaserTag.Multiplayer", "Unity.TextMeshPro", "UnityEngine.UI"],
     "autoReferenced": false
 }

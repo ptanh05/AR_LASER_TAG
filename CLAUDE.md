@@ -71,8 +71,9 @@ Mỗi tính năng mang đúng một trạng thái — trạng thái cao nhất �
 | `ARLaserTag.Weapons` | Core, Utilities, Combat (không được tham chiếu AR hay Gameplay) |
 | `ARLaserTag.Gameplay` | Core, Utilities, Combat (không được tham chiếu AR hay AR Foundation) |
 | `ARLaserTag.Player` | Core, Utilities |
-| `ARLaserTag.UI` | Core, Utilities, Combat, Weapons, Gameplay, Player, TMP, uGUI (không được tham chiếu AR) |
-| `ARLaserTag.Bootstrap` | Core, Utilities, AR, Combat, Weapons, Gameplay, Player, UI, Input System, TMP, uGUI |
+| `ARLaserTag.Multiplayer` | Core, Utilities, Combat, Weapons, Gameplay, Player, Netcode for GameObjects (module duy nhất được dùng thư viện mạng; không được tham chiếu AR hay UI) |
+| `ARLaserTag.UI` | Core, Utilities, Combat, Weapons, Gameplay, Player, Multiplayer, TMP, uGUI (không được tham chiếu AR) |
+| `ARLaserTag.Bootstrap` | Core, Utilities, AR, Combat, Weapons, Gameplay, Player, Multiplayer, UI, Input System, TMP, uGUI |
 | `ARLaserTag.Editor` | (editor only) |
 | `ARLaserTag.Tests.EditMode` | Mọi module trên, trừ Editor |
 | `ARLaserTag.Tests.PlayMode` | Mọi module trên, trừ Editor |
@@ -128,6 +129,7 @@ Không tạo singleton `GameManager`. Điểm khởi tạo duy nhất là `AppBo
 | Google ARCore XR Plugin | 6.3.5 |
 | XR Management | 4.6.1 |
 | XR Core Utils | 2.6.0 |
+| Netcode for GameObjects | 2.14.0 |
 | Input System | Only (activeInputHandler = 1) |
 | Scripting Backend | IL2CPP |
 | Kiến trúc | ARM64 |
@@ -211,7 +213,9 @@ python -I Tools\check-16kb.py Builds\Android\ARLaserTag-dev.apk
 - `ARSession` component phải để **Disabled** trong scene; `ARSessionManager` tự bật khi vào giai đoạn Starting.
 - Ghi log với prefix `[ARLT]` tại mỗi thay đổi Phase và thay đổi TrackingStatus — đây là bằng chứng thiết bị.
 - Không log mỗi frame, không cấp phát bộ nhớ mỗi frame.
+- Trong trận nhiều người, chỉ `RoomServer` trên máy chủ phòng được đổi máu, điểm và kết quả. Máy khách gửi ý định bắn, không gửi kết quả.
+- Đừng tạo `Assets/DefaultNetworkPrefabs.asset`; game không dùng NetworkObject.
 - Nếu camera bị đen trên Vulkan, thử OpenGLES3 trước khi điều tra sâu hơn.
 - Trên máy ảo Android phải mở ứng dụng với `-force-gles30` (mục 7.1 của `Documentation/BUILD_GUIDE.md`); máy ảo không kiểm tra được AR.
-- `ReleaseManifest` bỏ quyền `INTERNET` khỏi bản phát hành. Làm M8 thì phải bỏ lớp này và viết lại chính sách quyền riêng tư.
+- `NetworkManifest` khai báo quyền `INTERNET` và `CHANGE_WIFI_MULTICAST_STATE` cho chơi qua Wi-Fi. Khi nâng targetSdk lên 37 phải xin thêm `ACCESS_LOCAL_NETWORK` lúc chạy ([nguồn](https://developer.android.com/privacy-and-security/local-network-permission)). Đổi dữ liệu gửi qua mạng thì sửa cả `privacy.txt`, `PRIVACY_POLICY.md` và mục 3 của `STORE_LISTING.md`.
 - Nếu ARCore lỗi với `GameActivity`, thử chuyển sang `Activity` trong Player Settings.

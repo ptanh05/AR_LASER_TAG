@@ -37,6 +37,10 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] PlayerWeapons _weapons;
         [SerializeField] ShootingHud _shootingHud;
 
+        [Header("Nhiều người chơi")]
+        [SerializeField] RoomFlow _room;
+        [SerializeField] VersusMatch _versus;
+
         [Header("Menu")]
         [SerializeField] MenuFlow _menu;
         [SerializeField] MusicPlayer _music;
@@ -66,9 +70,11 @@ namespace ARLaserTag.Bootstrap
         readonly Haptics _haptics = new Haptics();
         MenuContext _context;
         MatchController _match;
+        ArenaSetupFlow _arenaSetup;
         MatchMode _mode;
         AppScreen _screen;
         bool _arStarted;
+        bool _targetsWithdrawn;
 
         // Nhật ký đo — chỉ tạo khi Debug.isDebugBuild.
         MeasurementLog _measurementLog;
@@ -90,6 +96,7 @@ namespace ARLaserTag.Bootstrap
             _weapons.TargetHit += OnTargetHit;
 
             _menu.Setup(_context, _sounds);
+            _versus.Hud.Setup(_context.Texts);
             _menu.PlayRequested += OnPlayRequested;
             _menu.SafetyAccepted += OnSafetyAccepted;
             _menu.ResumeRequested += ResumeMatch;
@@ -97,6 +104,15 @@ namespace ARLaserTag.Bootstrap
             _menu.ArenaRequested += () => Show(AppScreen.ArenaSetup);
             _menu.HomeRequested += LeaveToHome;
             _menu.QuitRequested += Application.Quit;
+
+            _arenaSetup = new ArenaSetupFlow(_arenaView.Settings);
+            _room.Setup(_menu, _context, _arenaSetup);
+            _room.CalibrationRequested += OnRoomCalibrationRequested;
+            _room.MenuNeeded += () => Show(AppScreen.Menu);
+            _room.HomeNeeded += GoHome;
+            _room.MatchStarted += OnRoomMatchStarted;
+            _room.MatchEnded += OnRoomMatchEnded;
+            _room.ResumeRequested += ReturnToRoomMatch;
 
             // Không gắn tiếng bấm cho nút của phần bắn, vì ở đó đã có tiếng súng.
             _sounds.AttachTo(_menu);
@@ -113,6 +129,8 @@ namespace ARLaserTag.Bootstrap
         void Update()
         {
             if (_screen == AppScreen.Shooting) _match.Tick(Time.deltaTime);
+            _versus.Tick(_screen == AppScreen.Shooting, _menu.Current != null);
+            SyncTargets();
             _driftLog?.Tick(_arCamera.transform.position);
 
             if (_back.WasPressedThisFrame()) HandleBack();
@@ -125,7 +143,8 @@ namespace ARLaserTag.Bootstrap
         void OnApplicationPause(bool paused)
         {
             if (!paused || _context == null) return;
-            PauseMatch();
+            // Trận nhiều người không dừng được vì những người khác vẫn đang chơi.
+            if (!_room.InRoom) PauseMatch();
             Player.Flush();
         }
 
@@ -158,7 +177,8 @@ namespace ARLaserTag.Bootstrap
         void OnSafetyAccepted()
         {
             StartAr();
-            EnterArena();
+            if (_room.InRoom) OnRoomCalibrationRequested();
+            else EnterArena();
         }
 
         void StartAr()
@@ -176,20 +196,20 @@ namespace ARLaserTag.Bootstrap
                 _sessionManager,
                 _calibration.Settings);
 
-            var arenaSetup = new ArenaSetupFlow(_arenaView.Settings);
-            _arenaView.Setup(_calibration.Arena, arenaSetup);
-            _boundaryMonitor.Setup(_calibration.Arena, arenaSetup, _arCamera.transform, _arenaView.Settings);
-            _arenaSetupPanel.Setup(arenaSetup, _boundaryMonitor, _calibration.Calibration, _sessionManager);
+            _arenaView.Setup(_calibration.Arena, _arenaSetup);
+            _boundaryMonitor.Setup(_calibration.Arena, _arenaSetup, _arCamera.transform, _arenaView.Settings);
+            _arenaSetupPanel.Setup(_arenaSetup, _boundaryMonitor, _calibration.Calibration, _sessionManager);
 
             _weapons.Setup(_calibration.Arena, _arCamera);
             _shootingHud.Setup(_weapons, _calibration.Calibration);
             _boss.Setup(_arCamera.transform);
             _bossPresenter.Setup(_haptics, _arCamera);
+            _versus.Setup(_calibration.Arena, _arCamera, _haptics, _sounds);
 
-            _calibrationPanel.ContinueRequested += () => Show(AppScreen.ArenaSetup);
+            _calibrationPanel.ContinueRequested += OnCalibrationDone;
             _arenaSetupPanel.MarkerRequested += () => Show(AppScreen.Calibration);
             _arenaSetupPanel.PlayRequested += PlayInArena;
-            _shootingHud.PauseRequested += PauseMatch;
+            _shootingHud.PauseRequested += OnPauseButton;
             _calibration.Calibration.PhaseChanged += OnCalibrationPhaseChanged;
 
             if (Debug.isDebugBuild)
@@ -241,6 +261,11 @@ namespace ARLaserTag.Bootstrap
         void HandleBack()
         {
             if (_menu.HandleBack()) return;
+            if (_room.InRoom)
+            {
+                _room.LeaveArena();
+                return;
+            }
             if (_screen == AppScreen.Shooting) PauseMatch();
             else LeaveToHome();
         }
@@ -248,6 +273,11 @@ namespace ARLaserTag.Bootstrap
         // Chỉ ván tính giờ mới có điểm để mất, nên chỉ hỏi ở ván đó.
         void LeaveToHome()
         {
+            if (_room.InRoom)
+            {
+                _room.LeaveArena();
+                return;
+            }
             if (_match.Current != null && _match.Current.Mode.IsTimed) _menu.AskLeaveMatch(GoHome);
             else GoHome();
         }
@@ -255,6 +285,7 @@ namespace ARLaserTag.Bootstrap
         void GoHome()
         {
             _match.Abandon();
+            _versus.End();
             Show(AppScreen.Menu);
             _menu.ShowHome();
         }
@@ -270,12 +301,62 @@ namespace ARLaserTag.Bootstrap
         }
 
         // -----------------------------------------------------------------
+        // Nhiều người chơi
+        // -----------------------------------------------------------------
+
+        void OnRoomCalibrationRequested()
+        {
+            if (!_arStarted) _menu.ShowSafety();
+            else Show(HasOrigin ? AppScreen.ArenaSetup : AppScreen.Calibration);
+        }
+
+        void OnCalibrationDone()
+        {
+            if (_room.InMatch) ReturnToRoomMatch();
+            else Show(AppScreen.ArenaSetup);
+        }
+
+        void OnRoomMatchStarted()
+        {
+            _match.Abandon();
+            _shootingHud.ClearMessages();
+            _shootingHud.SetMatch(null);
+            _versus.Begin(_room.Session);
+            ReturnToRoomMatch();
+        }
+
+        void ReturnToRoomMatch() => Show(HasOrigin ? AppScreen.Shooting : AppScreen.Calibration);
+
+        void OnRoomMatchEnded()
+        {
+            _versus.End();
+            _sounds.MatchFinish();
+            _haptics.Pulse(_finishPulse, _pulseAmplitude);
+        }
+
+        void OnPauseButton()
+        {
+            if (_room.InRoom) _room.OpenMatchMenu();
+            else PauseMatch();
+        }
+
+        // Trong phòng thì cất mục tiêu tập bắn, kích thước sân theo chủ phòng.
+        void SyncTargets()
+        {
+            if (!_arStarted || _targetsWithdrawn == _room.InRoom) return;
+            _targetsWithdrawn = _room.InRoom;
+            _arenaView.SetTargetsWithdrawn(_targetsWithdrawn);
+            _arenaSetupPanel.SetInRoom(_targetsWithdrawn);
+        }
+
+        // -----------------------------------------------------------------
         // Ván chơi
         // -----------------------------------------------------------------
 
         void PlayInArena()
         {
-            if (_match.Current != null) ResumeMatch();
+            if (_room.InRoom) _room.FinishArena();
+            else if (_match.Current != null) ResumeMatch();
             else BeginMatch();
         }
 

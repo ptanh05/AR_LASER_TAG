@@ -5,6 +5,7 @@ using ARLaserTag.AR;
 using ARLaserTag.Bootstrap;
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
+using ARLaserTag.Multiplayer;
 using ARLaserTag.Weapons;
 using Unity.XR.CoreUtils;
 using UnityEditor;
@@ -31,6 +32,7 @@ namespace ARLaserTag.Editor
         const string k_SettingsPath      = "Assets/_Project/ScriptableObjects/ArTrackingSettings.asset";
         const string k_CalibSettingsPath = "Assets/_Project/ScriptableObjects/CalibrationSettings.asset";
         const string k_MatchSettingsPath = "Assets/_Project/ScriptableObjects/MatchSettings.asset";
+        const string k_MultiplayerSettingsPath = "Assets/_Project/ScriptableObjects/MultiplayerSettings.asset";
         const string k_SourceFont        = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
 
         const string k_ForceRebuildArg = "-forceRebuildScene";
@@ -338,6 +340,9 @@ namespace ARLaserTag.Editor
             // ---- 15d. Boss ----
             (BossEncounter boss, BossPresenter bossPresenter) = BuildBoss(arenaView, weapons, shootingHud);
 
+            // ---- 15e. Nhiều người chơi: kết nối, phòng và trận ----
+            (RoomFlow room, VersusMatch versus) = BuildMultiplayer(menu, arenaView, weapons, shootingHud);
+
             // ---- 16. App Bootstrap ----
             var bootstrapGo = new GameObject("App Bootstrap");
             var bootstrap   = bootstrapGo.AddComponent<AppBootstrap>();
@@ -358,6 +363,8 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_weapons",             weapons);
                 SetObjectProp(so, "_shootingHud",         shootingHud);
                 SetObjectProp(so, "_menu",                menu);
+                SetObjectProp(so, "_room",                room);
+                SetObjectProp(so, "_versus",              versus);
                 SetObjectProp(so, "_music",               music);
                 SetObjectProp(so, "_sounds",              sounds);
                 SetObjectProp(so, "_canvas",              canvas);
@@ -407,6 +414,35 @@ namespace ARLaserTag.Editor
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
             return weapons;
+        }
+
+        static (RoomFlow, VersusMatch) BuildMultiplayer(
+            MenuFlow menu, ArenaView arenaView, PlayerWeapons weapons, ShootingHud hud)
+        {
+            var settings = ArenaArtBuilder.GetOrCreateScriptableObject<MultiplayerSettings>(k_MultiplayerSettingsPath);
+            WeaponSettings weaponSettings = WeaponAssetBuilder.GetOrCreateSettings();
+
+            var session = new GameObject("Net Session").AddComponent<NetSession>();
+            Wire(session, ("_settings", settings), ("_weapons", weaponSettings));
+            var room = menu.gameObject.AddComponent<RoomFlow>();
+            MenuUiBuilder.BuildRooms(menu, room, session, settings);
+
+            RemotePlayer player = RemotePlayerBuilder.Rebuild();
+            var go = new GameObject("Versus Match");
+            // Hiệu ứng riêng, để người khác bắn dồn dập không lấy mất tia của súng trên máy này.
+            var effects = (ShotEffects)PrefabUtility.InstantiatePrefab(WeaponArtBuilder.EffectsPrefab, go.transform);
+            var versus = go.AddComponent<VersusMatch>();
+            Wire(versus,
+                ("_playerPrefab", player), ("_effects", effects), ("_weapons", weapons), ("_weaponSettings", weaponSettings),
+                ("_arenaView", arenaView), ("_hud", hud.GetComponentInChildren<UI.VersusHud>(true)), ("_shootingHud", hud));
+
+            var so = new SerializedObject(versus);
+            SerializedProperty colors = so.FindProperty("_slotColors");
+            var palette = new[] { AccentColor, FireColor, PurpleColor, (Color)new Color32(0x4D, 0xFF, 0x88, 0xFF) };
+            colors.arraySize = palette.Length;
+            for (int i = 0; i < palette.Length; i++) colors.GetArrayElementAtIndex(i).colorValue = palette[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return (room, versus);
         }
 
         static (BossEncounter, BossPresenter) BuildBoss(ArenaView arenaView, PlayerWeapons weapons, ShootingHud hud)

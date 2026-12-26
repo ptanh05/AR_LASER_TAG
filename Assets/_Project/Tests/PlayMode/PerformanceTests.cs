@@ -19,7 +19,7 @@ namespace ARLaserTag.Tests.PlayMode
     /// Đây không phải hiệu năng trên điện thoại.
     /// </summary>
     [TestFixture]
-    public class PerformanceTests : MatchPlayTestBase
+    public class PerformanceTests : VersusPlayTestBase
     {
         private const int k_Frames = 90;
 
@@ -29,6 +29,9 @@ namespace ARLaserTag.Tests.PlayMode
 
         // Mọi script của dự án cộng lại, lấy trung vị: khung hình bình thường không được cấp phát gì.
         private const int k_MaxTypicalAllocation = 0;
+
+        // Mỗi lần gửi, NGO đổi tên gói thành mảng byte (41 B); bắn liên tục thì khung hình nào cũng có một lần gửi.
+        private const int k_PacketAllocation = 48;
 
         private RenderTexture _screen;
 
@@ -64,6 +67,32 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
+        [UnityTest]
+        [Timeout(180000)]
+        public IEnumerator FullRoom_StaysWithinRenderAndMemoryBudget()
+        {
+            var problems = new List<string>();
+            yield return OpenGame();
+            yield return CreateRoom();
+            var guests = new[]
+            {
+                MakePlayer("An", k_InFront, 180f),
+                MakePlayer("Bình", k_InFront + Vector3.left, 180f),
+                MakePlayer("Chi", k_InFront + Vector3.right, 180f),
+            };
+            foreach (TestPlayer guest in guests) yield return JoinApp(guest);
+            yield return CalibrateFromLobby();
+            foreach (TestPlayer guest in guests) yield return MakeReady(guest);
+            yield return StartVersus();
+            yield return WaitUntilOrFail(() => Other(1) != null && Other(2) != null && Other(3) != null, 3f, "Phải thấy cả ba người");
+            _screen = new RenderTexture(2400, 1080, 24);
+            yield return Measure("Phòng đủ bốn người", problems, null);
+            Finger.Press(_hud, "FireButton");
+            yield return Measure("Đang bắn người khác", problems, null, k_PacketAllocation);
+            Finger.Release();
+            Assert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
         // Batchmode không tự vẽ camera, nên phải gọi Render và cho cả giao diện vẽ vào một ảnh cỡ điện thoại.
         private void DrawToTexture()
         {
@@ -87,7 +116,8 @@ namespace ARLaserTag.Tests.PlayMode
         private static IEnumerable<Canvas> RootCanvases() =>
             UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas);
 
-        private IEnumerator Measure(string title, List<string> problems, Func<IEnumerator> everyFrame)
+        private IEnumerator Measure(string title, List<string> problems, Func<IEnumerator> everyFrame,
+            int maxTypicalAllocation = k_MaxTypicalAllocation)
         {
             using ProfilerRecorder drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count", k_Frames);
             using ProfilerRecorder passes = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count", k_Frames);
@@ -123,7 +153,7 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.Greater(maxTriangles, 1000, "[ARLT] Camera chưa vẽ nên số đo không có nghĩa.");
             if (maxCalls > k_MaxDrawCalls) problems.Add($"{title}: {maxCalls} draw call");
             if (maxTriangles > k_MaxTriangles) problems.Add($"{title}: {maxTriangles} tam giác");
-            if (typical > k_MaxTypicalAllocation) problems.Add($"{title}: script cấp phát {typical} B mỗi khung hình");
+            if (typical > maxTypicalAllocation) problems.Add($"{title}: script cấp phát {typical} B mỗi khung hình");
         }
 
         // Bộ mô phỏng AR và test runner cấp phát nhiều, nên chỉ tính phần nằm trong script của dự án.

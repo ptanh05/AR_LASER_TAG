@@ -27,6 +27,7 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private Button _editButton;
         [SerializeField] private Button _markerButton;
         [SerializeField] private Button _playButton;
+        [SerializeField] private TMP_Text _playText;
 
         [Header("Cảnh báo biên")]
         [SerializeField] private Image _boundaryBanner;
@@ -41,6 +42,7 @@ namespace ARLaserTag.Bootstrap
         private IArenaCalibrationService _calibration;
         private IArSessionService _session;
         private bool _open;
+        private bool _inRoom;
 
         /// <summary>Người chơi muốn mở phần căn chỉnh và kiểm tra marker.</summary>
         public event Action MarkerRequested;
@@ -75,6 +77,13 @@ namespace ARLaserTag.Bootstrap
 
             Refresh();
             RefreshBoundary(_boundary.Zone);
+        }
+
+        /// <summary>Trong phòng nhiều người, sân xong thì quay lại phòng chờ chứ chưa bắn.</summary>
+        public void SetInRoom(bool inRoom)
+        {
+            _inRoom = inRoom;
+            Refresh();
         }
 
         public void SetOpen(bool open)
@@ -119,7 +128,8 @@ namespace ARLaserTag.Bootstrap
             _sizeRow.SetActive(adjusting);
             _confirmButton.gameObject.SetActive(adjusting);
             bool confirmed = tracked && step == ArenaSetupStep.Confirmed;
-            _editButton.gameObject.SetActive(confirmed);
+            _editButton.gameObject.SetActive(confirmed && !_flow.Locked);
+            _playText.text = _inRoom ? "Xong" : "Bắt đầu tập bắn";
             _playButton.gameObject.SetActive(confirmed);
             _markerButton.gameObject.SetActive(tracked);
         }

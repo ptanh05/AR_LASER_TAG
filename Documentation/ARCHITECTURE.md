@@ -15,8 +15,9 @@ Mỗi thư mục trong `Assets/_Project/Scripts/` là một assembly riêng, nê
 | Weapons | Sáu súng, đạn, hiệu ứng bắn | `PlayerWeapons`, `WeaponState` |
 | Gameplay | Sân, mục tiêu, boss, luật một ván | `PracticeMatch`, `BossBrain`, `ArenaSetupFlow` |
 | Player | Hồ sơ, cài đặt, điểm cao và file lưu | `PlayerDataService`, `SaveStore` |
+| Multiplayer | Phòng chơi, gói tin, xác nhận phát bắn | `NetSession`, `RoomServer`, `RoomClient` |
 | UI | Màn hình menu, HUD, nhạc | `ScreenNavigator`, `TextCatalog` |
-| Bootstrap | Ghép mọi thứ, chuyển màn hình | `AppBootstrap`, `MenuFlow`, `MatchController` |
+| Bootstrap | Ghép mọi thứ, chuyển màn hình | `AppBootstrap`, `MenuFlow`, `MatchController`, `RoomFlow`, `VersusMatch` |
 | Editor | Dựng scene, prefab, build | `RebuildAll`, `AndroidBuilder` |
 
 Hai ranh giới quan trọng nhất:
@@ -44,7 +45,17 @@ Phiên AR vẫn chạy khi quay về menu, nên ván sau dùng lại sân đã �
 
 Mỗi điện thoại có gốc tọa độ AR riêng, đặt ngẫu nhiên ở nơi ứng dụng khởi động. Vì vậy gameplay không dùng tọa độ AR mà dùng tọa độ sân: gốc là marker trên sàn, đơn vị mét. `ArenaCoordinateSystem` đổi qua lại giữa hai hệ. Khi ARCore chỉnh lại vị trí, chỉ có gốc sân dịch chuyển, mục tiêu vẫn đứng yên so với sàn.
 
-Đây cũng là nền cho chơi nhiều người: hai máy quét cùng một marker thì có chung hệ tọa độ sân.
+Đây cũng là nền cho chơi nhiều người: các máy quét cùng một marker thì có chung hệ tọa độ sân.
+
+## Trận nhiều người
+
+```
+Máy khách                                    Máy chủ phòng
+RoomFlow → NetSession → RoomClient  ──────→  RoomServer   (giữ RoomState thật)
+VersusMatch  ←  RoomClient (bản sao RoomState, đã làm mượt)  ←──────
+```
+
+Chủ phòng cũng chơi qua một `RoomClient` như mọi người, nên không có luật riêng cho chủ phòng. `RoomServer` và `RoomClient` không biết tới Netcode: chúng nhận và gửi qua interface, nên test được mà không cần mạng. Chỉ `NetSession` gọi thư viện mạng.
 
 ## Scene và prefab được sinh bằng code
 

@@ -52,6 +52,14 @@ namespace ARLaserTag.Weapons
             return null;
         }
 
+        /// <summary>Vị trí trong <see cref="Weapons"/>; -1 nếu không có. Mạng gửi số này thay cho mã súng.</summary>
+        public int IndexOf(WeaponDefinition weapon)
+        {
+            for (int i = 0; i < _weapons.Length; i++)
+                if (_weapons[i] == weapon) return i;
+            return -1;
+        }
+
         public float SwitchSeconds => _switchSeconds;
         public LayerMask HitMask => _hitMask;
         public float LowerMeters => _lowerMeters;

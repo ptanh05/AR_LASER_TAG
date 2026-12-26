@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using ARLaserTag.Gameplay;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace ARLaserTag.Multiplayer
+{
+    /// <summary>Gói máy khách gửi chủ phòng.</summary>
+    internal enum UpKind : byte
+    {
+        Pose,
+        Calibrated,
+        Ready,
+        Loadout,
+        Shot
+    }
+
+    /// <summary>Gói chủ phòng gửi mọi người.</summary>
+    internal enum DownKind : byte
+    {
+        Welcome,
+        State,
+        Poses,
+        Shot,
+        Explosion,
+        Hit,
+        Closing
+    }
+
+    /// <summary>Nơi chủ phòng gửi gói đi; tách riêng để thử luật chơi mà không cần mạng.</summary>
+    internal interface IServerOutput
+    {
+        void Send(ulong client, FastBufferWriter data, bool reliable);
+        void Broadcast(List<ulong> clients, FastBufferWriter data, bool reliable);
+        void Kick(ulong client);
+    }
+
+    internal interface IClientOutput
+    {
+        void Send(FastBufferWriter data, bool reliable);
+    }
+
+    internal static class RoomProtocol
+    {
+        public const int MaxPacketBytes = 4096;
+        private const float k_FarthestMeters = 100f;
+
+        /// <summary>Lỗi do nội dung gói tin chứ không phải do code.</summary>
+        public static bool IsBadPacket(Exception e) =>
+            e is OverflowException || e is ArgumentException || e is IndexOutOfRangeException;
+
+        public static bool IsSane(Vector3 v) =>
+            Mathf.Abs(v.x) < k_FarthestMeters && Mathf.Abs(v.y) < k_FarthestMeters && Mathf.Abs(v.z) < k_FarthestMeters;
+
+        public static bool TryNormalize(ref Vector3 direction)
+        {
+            float length = direction.magnitude;
+            if (!(length > 0.5f && length < 2f)) return false;
+            direction /= length;
+            return true;
+        }
+
+        public static bool TryNormalize(ref Quaternion q)
+        {
+            float length = Mathf.Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+            if (!(length > 0.5f && length < 2f)) return false;
+            q = new Quaternion(q.x / length, q.y / length, q.z / length, q.w / length);
+            return true;
+        }
+
+        public static void Write(ref FastBufferWriter writer, RoomState state)
+        {
+            writer.WriteValueSafe((byte)state.Phase);
+            writer.WriteValueSafe(state.Rules.DurationSeconds);
+            writer.WriteValueSafe(state.Rules.KillLimit);
+            writer.WriteValueSafe(state.Arena.Width);
+            writer.WriteValueSafe(state.Arena.Length);
+            writer.WriteValueSafe((byte)state.MaxPlayers);
+            writer.WriteValueSafe(state.PhaseEndsAt);
+            writer.WriteValueSafe((byte)state.PlayerList.Count);
+            foreach (RoomPlayer p in state.PlayerList)
+            {
+                writer.WriteValueSafe((byte)p.Slot);
+                writer.WriteValueSafe(p.Name);
+                writer.WriteValueSafe((byte)p.Avatar);
+                writer.WriteValueSafe((byte)p.Primary);
+                writer.WriteValueSafe((byte)p.Secondary);
+                writer.WriteValueSafe((byte)((p.Connected ? 1 : 0) | (p.Left ? 2 : 0)
+                    | (p.Calibrated ? 4 : 0) | (p.Ready ? 8 : 0)));
+                writer.WriteValueSafe(p.Health);
+                writer.WriteValueSafe(p.Kills);
+                writer.WriteValueSafe(p.Deaths);
+                writer.WriteValueSafe(p.RespawnAt);
+                writer.WriteValueSafe(p.ProtectedUntil);
+            }
+        }
+
+        public static RoomState ReadState(ref FastBufferReader reader)
+        {
+            var state = new RoomState();
+            reader.ReadValueSafe(out byte phase);
+            reader.ReadValueSafe(out int duration);
+            reader.ReadValueSafe(out int killLimit);
+            reader.ReadValueSafe(out float width);
+            reader.ReadValueSafe(out float length);
+            reader.ReadValueSafe(out byte maxPlayers);
+            reader.ReadValueSafe(out double endsAt);
+            reader.ReadValueSafe(out byte count);
+            state.Phase = (RoomPhase)phase;
+            state.Rules = new RoomRules(duration, killLimit);
+            state.Arena = new ArenaSize(width, length);
+            state.MaxPlayers = maxPlayers;
+            state.PhaseEndsAt = endsAt;
+            for (int i = 0; i < count; i++)
+            {
+                var p = new RoomPlayer();
+                reader.ReadValueSafe(out byte slot);
+                reader.ReadValueSafe(out string name);
+                reader.ReadValueSafe(out byte avatar);
+                reader.ReadValueSafe(out byte primary);
+                reader.ReadValueSafe(out byte secondary);
+                reader.ReadValueSafe(out byte flags);
+                reader.ReadValueSafe(out float health);
+                reader.ReadValueSafe(out int kills);
+                reader.ReadValueSafe(out int deaths);
+                reader.ReadValueSafe(out double respawnAt);
+                reader.ReadValueSafe(out double protectedUntil);
+                p.Slot = slot;
+                p.Name = name;
+                p.Avatar = avatar;
+                p.Primary = primary;
+                p.Secondary = secondary;
+                p.Connected = (flags & 1) != 0;
+                p.Left = (flags & 2) != 0;
+                p.Calibrated = (flags & 4) != 0;
+                p.Ready = (flags & 8) != 0;
+                p.Health = health;
+                p.Kills = kills;
+                p.Deaths = deaths;
+                p.RespawnAt = respawnAt;
+                p.ProtectedUntil = protectedUntil;
+                state.PlayerList.Add(p);
+            }
+            return state;
+        }
+    }
+}

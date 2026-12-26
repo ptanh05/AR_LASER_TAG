@@ -18,7 +18,7 @@ namespace ARLaserTag.Editor
     /// Dựng các màn hình menu. Bố cục tính theo Canvas nhỏ nhất khoảng 1660 × 940 đơn vị
     /// (điện thoại dài thì hẹp chiều cao, máy tính bảng thì hẹp chiều ngang).
     /// </summary>
-    internal static class MenuUiBuilder
+    internal static partial class MenuUiBuilder
     {
         private const string k_AvatarSetPath = "Assets/_Project/ScriptableObjects/AvatarSet.asset";
         private const string k_LicensePath   = "Assets/_Project/Localization/licenses.txt";
@@ -194,13 +194,14 @@ namespace ARLaserTag.Editor
             FitOneLine(playDetail, 20f);
             Fill(playDetail.rectTransform, Vector2.zero, new Vector2(1f, 0.38f), 36f, 24f, 36f);
 
+            Button versus = SideButton("home.versus", "star", "VersusButton", 3);
             Button practice = SideButton("home.practice", "target", "PracticeButton", 2);
             Button armory = SideButton("home.armory", "wrench", "ArmoryButton", 1);
             Button leaderboard = SideButton("home.leaderboard", "trophy", "LeaderboardButton", 0);
 
             return Finish<HomeScreen>(root,
                 ("_avatar", avatar), ("_avatars", avatars), ("_nameText", playerName), ("_summaryText", summary),
-                ("_playDetailText", playDetail), ("_playButton", play), ("_practiceButton", practice),
+                ("_playDetailText", playDetail), ("_playButton", play), ("_versusButton", versus), ("_practiceButton", practice),
                 ("_armoryButton", armory), ("_leaderboardButton", leaderboard), ("_profileButton", profile),
                 ("_settingsButton", settings));
 
@@ -365,9 +366,9 @@ namespace ARLaserTag.Editor
 
             RectTransform slots = BuildRect("Slots", root);
             Fill(slots, Vector2.zero, new Vector2(0.28f, 1f), k_Margin, footer + k_Margin, k_Gap, k_HeaderHeight);
-            WeaponCell primary = BuildWeaponCell("PrimarySlot", slots, FireColor);
+            WeaponCell primary = BuildWeaponCell("PrimarySlot", slots, FireColor, iconTop: k_SlotIconTop);
             PlaceInGrid((RectTransform)primary.transform, 0, 1, 2, k_Gap);
-            WeaponCell secondary = BuildWeaponCell("SecondarySlot", slots, FireColor);
+            WeaponCell secondary = BuildWeaponCell("SecondarySlot", slots, FireColor, iconTop: k_SlotIconTop);
             PlaceInGrid((RectTransform)secondary.transform, 1, 1, 2, k_Gap);
 
             RectTransform grid = BuildRect("Weapons", root);
@@ -402,11 +403,14 @@ namespace ARLaserTag.Editor
             return cells;
         }
 
-        private static WeaponCell BuildWeaponCell(string name, Transform parent, Color selectedColor)
+        /// <summary>Ô súng đang mang có nhãn "Súng chính/phụ" ở trên, nên hình súng phải nằm dưới nhãn.</summary>
+        private const float k_SlotIconTop = 46f;
+
+        private static WeaponCell BuildWeaponCell(string name, Transform parent, Color selectedColor, float iconTop = 14f)
         {
             Button button = BuildCell(name, parent);
             Image icon = BuildImage("Icon", button.transform, WeaponIcon("LaserPistol"), Color.white);
-            Inset(icon.rectTransform, 20f, 62f, 20f, 14f);
+            Inset(icon.rectTransform, 20f, 62f, 20f, iconTop);
             TextMeshProUGUI title = BuildText("NameText", button.transform, 30f, Color.white);
             title.fontStyle = FontStyles.Bold;
             FitOneLine(title, 22f);

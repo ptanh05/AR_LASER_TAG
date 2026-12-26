@@ -258,6 +258,7 @@ namespace ARLaserTag.Editor
                     case string text: prop.stringValue = text; break;
                     case bool flag: prop.boolValue = flag; break;
                     case float number: prop.floatValue = number; break;
+                    case Color color: prop.colorValue = color; break;
                     case Object reference when reference != null: prop.objectReferenceValue = reference; break;
                     case IReadOnlyList<Object> list:
                         prop.arraySize = list.Count;

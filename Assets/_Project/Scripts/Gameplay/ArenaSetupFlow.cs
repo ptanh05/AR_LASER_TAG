@@ -50,6 +50,9 @@ namespace ARLaserTag.Gameplay
             _settings.MinWidthMeters + _widthSteps * _settings.SizeStepMeters,
             _settings.MinLengthMeters + _lengthSteps * _settings.SizeStepMeters);
 
+        /// <summary>Kích thước do chủ phòng quyết định, máy này không được sửa.</summary>
+        public bool Locked { get; private set; }
+
         /// <summary>Gọi khi bước hoặc kích thước thay đổi.</summary>
         public event Action Changed;
 
@@ -79,10 +82,31 @@ namespace ARLaserTag.Gameplay
             Changed?.Invoke();
         }
 
+        /// <summary>Dùng kích thước của chủ phòng, coi như đã xác nhận.</summary>
+        public void Lock(ArenaSize size)
+        {
+            int width = Mathf.Clamp(Steps(size.Width - _settings.MinWidthMeters), 0, _maxWidthSteps);
+            int length = Mathf.Clamp(Steps(size.Length - _settings.MinLengthMeters), 0, _maxLengthSteps);
+            if (Locked && width == _widthSteps && length == _lengthSteps) return;
+            Locked = true;
+            _confirmed = true;
+            _widthSteps = width;
+            _lengthSteps = length;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Cho sửa lại; kích thước vừa dùng được giữ nguyên.</summary>
+        public void Unlock()
+        {
+            if (!Locked) return;
+            Locked = false;
+            Changed?.Invoke();
+        }
+
         /// <summary>Quay lại bước chỉnh kích thước.</summary>
         public void Edit()
         {
-            if (Step != ArenaSetupStep.Confirmed) return;
+            if (Locked || Step != ArenaSetupStep.Confirmed) return;
             _confirmed = false;
             Changed?.Invoke();
         }

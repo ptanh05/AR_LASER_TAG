@@ -44,8 +44,8 @@ namespace ARLaserTag.Weapons
         public ShotEffects Effects => _effects;
         public WeaponAudio Audio => _audio;
 
-        /// <summary>Vừa bắn ra một phát.</summary>
-        public event Action ShotFired;
+        /// <summary>Vừa bắn ra một phát theo tia ngắm này, trong tọa độ thế giới.</summary>
+        public event Action<WeaponDefinition, Ray> ShotFired;
 
         /// <summary>Một phát bắn vừa trúng ít nhất một mục tiêu, kể cả khi bị khiên chặn.</summary>
         public event Action<HitSummary> TargetHit;
@@ -123,11 +123,10 @@ namespace ARLaserTag.Weapons
 
         private void Fire(WeaponDefinition weapon, in ArenaFrame arena)
         {
-            ShotFired?.Invoke();
-
             // Lấy tia qua giữa màn hình chứ không dùng hướng của camera: tâm quang học của camera
             // điện thoại có thể lệch khỏi giữa ảnh.
             Ray ray = _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            ShotFired?.Invoke(weapon, ray);
             _leftMuzzle = weapon.AlternatesMuzzles && !_leftMuzzle;
             Vector3 muzzle = _rig.MuzzlePosition(_leftMuzzle);
             _rig.OnFired(_leftMuzzle);

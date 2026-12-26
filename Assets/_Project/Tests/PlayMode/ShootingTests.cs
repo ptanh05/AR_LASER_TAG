@@ -285,12 +285,15 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.Less(Vector3.Distance(seated, magazine.localPosition), 1e-4f);
         }
 
+        // Cảnh còn một bộ hiệu ứng nữa để vẽ phát bắn của đối thủ.
+        private ShotEffects OwnEffects() => _weapons.GetComponentInChildren<ShotEffects>(true);
+
         [UnityTest]
         [Timeout(120000)]
         public IEnumerator SustainedFire_StaysWithinParticleBudget_AndMakesSound()
         {
             yield return StartShooting();
-            var effects = FindInScene<ShotEffects>();
+            ShotEffects effects = OwnEffects();
             AudioSource[] voices = _weapons.GetComponentsInChildren<AudioSource>();
             int most = 0;
             for (int i = 0; i < _weapons.Inventory.Count; i++)
@@ -317,7 +320,7 @@ namespace ARLaserTag.Tests.PlayMode
         public IEnumerator TrackingLost_ClearsEffects_KeepsGun()
         {
             yield return StartShooting();
-            var effects = FindInScene<ShotEffects>();
+            ShotEffects effects = OwnEffects();
             yield return ShootOnce();
             yield return null;
             Assert.Greater(effects.LiveParticles, 0);

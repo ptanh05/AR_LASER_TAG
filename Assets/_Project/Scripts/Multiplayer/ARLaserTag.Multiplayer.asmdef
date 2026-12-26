@@ -1,0 +1,16 @@
+{
+    "name": "ARLaserTag.Multiplayer",
+    "rootNamespace": "ARLaserTag.Multiplayer",
+    "references": [
+        "ARLaserTag.Core",
+        "ARLaserTag.Utilities",
+        "ARLaserTag.Combat",
+        "ARLaserTag.Weapons",
+        "ARLaserTag.Gameplay",
+        "ARLaserTag.Player",
+        "Unity.Collections",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport"
+    ],
+    "autoReferenced": false
+}

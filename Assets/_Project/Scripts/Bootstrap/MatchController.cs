@@ -146,7 +146,7 @@ namespace ARLaserTag.Bootstrap
             CountdownChanged?.Invoke(_shownCountdown);
         }
 
-        private void OnShotFired() => Current?.OnShot();
+        private void OnShotFired(WeaponDefinition weapon, Ray ray) => Current?.OnShot();
 
         private void OnTargetHit(HitSummary hit) => Current?.OnHit(hit.Damage);
 

@@ -50,9 +50,19 @@ Script cấp phát 0 byte mỗi khung hình ở mức trung vị; khung hình ca
 
 - IL2CPP, ARM64, Android 10 trở lên, Vulkan rồi tới OpenGL ES 3.
 - R8 chưa bật, vì nó có thể xóa nhầm lớp Java của ARCore và chưa có điện thoại để kiểm tra.
-- `ReleaseManifest` bỏ quyền `INTERNET` khỏi bản phát hành. Unity tự thêm quyền này dù game không dùng mạng. Làm M8 thì phải bỏ lớp này và viết lại chính sách quyền riêng tư.
+- `NetworkManifest` khai báo quyền `INTERNET` và `CHANGE_WIFI_MULTICAST_STATE` cho chơi qua Wi-Fi. Khi nâng targetSdk lên 37 phải xin thêm `ACCESS_LOCAL_NETWORK` lúc chạy ([nguồn](https://developer.android.com/privacy-and-security/local-network-permission)). Đổi dữ liệu gửi qua mạng thì sửa cả `privacy.txt`, `PRIVACY_POLICY.md` và mục 3 của `STORE_LISTING.md`.
 - Khóa ký đọc từ biến môi trường. Player Settings được trả lại như cũ sau khi build.
 
-## Chơi mạng (chưa làm)
+## Chơi nhiều người
 
-Nền đã có là tọa độ sân chung: mỗi máy quét cùng marker rồi gửi vị trí theo tọa độ sân. Chưa chọn xong thư viện mạng. Hai điểm phải giải quyết: ai xác nhận phát bắn trúng, và làm gì khi gốc sân của hai máy lệch nhau.
+**Chủ phòng quyết định.** Máy khách gửi vị trí và ý định bắn. `RoomServer` kiểm tra tốc độ bắn, băng đạn và vị trí súng, tua lại vị trí mọi người về lúc người bắn nhìn thấy (tối đa 0,35 giây) rồi mới tính trúng. Người làm chủ phòng vẫn có thể gian lận bằng bản game bị sửa, nên kết quả không được dùng cho bảng xếp hạng.
+
+**Vị trí.** Mỗi máy gửi 30 lần mỗi giây theo tọa độ sân. Máy nhận vẽ chậm hơn 0,12 giây để có hai mốc mà nối cho mượt.
+
+**Gốc sân lệch nhau.** Thân người trong mắt chủ phòng là ống bán kính 0,3 m (`BodyRadiusMeters`). Hai máy căn marker lệch nhau quá mức đó thì ngắm đúng vẫn trượt. Số này đặt trước khi có số đo thật, phải chỉnh lại sau phần B.
+
+**Lỗi của Unity Transport 2.7.5.** Nếu gói chấp nhận kết nối bị mất hoặc tới sau gói kế tiếp, máy khách kẹt mãi ở "đang kết nối" và không có thông báo nào. Trong thử nghiệm 90 lần vào phòng qua mạng xấu giả lập, 25 lần bị kẹt. `NetSession` tự bỏ lần đang kẹt và nối lại sau mỗi 2 giây; chạy lại 90 lần thì không còn lần nào kẹt. Nâng phiên bản gói mạng thì chạy lại `NetSessionTests` trước khi bỏ đoạn này.
+
+**Cấp phát bộ nhớ.** Mỗi lần gửi, Netcode cấp phát khoảng 41 byte. Vì vậy một gói cho nhiều người được gửi bằng một lần gọi. Không gói nào được gửi cho chính máy chủ phòng qua mạng.
+
+**Gói tin lạ.** Mọi gói đều được kiểm tra độ dài và giá trị trước khi dùng; gói hỏng bị bỏ qua. Dữ liệu không được mã hóa. Game chỉ nối tới địa chỉ trong mạng nội bộ.

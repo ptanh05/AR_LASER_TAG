@@ -5,6 +5,48 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — M8 và M9 phần A (chờ hai điện thoại thật)
+
+### Thêm mới
+- Chơi nhiều người qua Wi-Fi, 2 đến 4 người trong cùng một phòng: màn hình Đấu với bạn bè, Tạo phòng, Phòng chờ.
+- Chế độ Đấu Tự Do: 3, 5 hoặc 10 phút, có thể kết thúc sớm khi có người đạt 10 hoặc 20 lần hạ; hồi sinh sau 5 giây; bảng kết quả xếp hạng.
+- Thấy đối thủ đúng chỗ trong sân, kèm tên, thanh máu và tia bắn.
+- Máy chủ phòng xác nhận từng phát trúng. Người bị rớt mạng tự nối lại trong 60 giây và giữ nguyên điểm.
+- Module `Multiplayer`, `MultiplayerSettings.asset`, `RemotePlayer.prefab`; mục 19 của `BUILD_GUIDE.md`; `M8_PLAN.md`.
+- Test chạy ba bản game riêng trên một máy tính, mỗi bản có gốc sân AR khác nhau.
+
+### Thay đổi
+- Cài Netcode for GameObjects 2.14.0 thay cho kế hoạch dùng Photon.
+- Ứng dụng dùng lại quyền `INTERNET`, thêm `CHANGE_WIFI_MULTICAST_STATE`; Unity tự thêm `ACCESS_NETWORK_STATE`. Cả ba không hỏi người chơi. Chính sách quyền riêng tư và bản khai Google Play đã sửa theo.
+- `ARSmokeTest.unity` và `ShotEffects.prefab` được tạo lại.
+
+### Sửa lỗi
+- Kết nối tới phòng đôi khi treo mãi do lỗi của Unity Transport 2.7.5; game giờ tự thử lại.
+- Chữ "Wi-Fi" bị ngắt đôi ở cuối dòng.
+- Tên dài và nhãn súng bị tràn hoặc đè lên nhau ở Phòng chờ và bảng kết quả.
+
+### Kết quả kiểm thử ngày 26/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Test EditMode | 835/835 đạt |
+| Test PlayMode bằng XR Simulation | 78/78 đạt, gồm trận Đấu Tự Do chơi từ đầu đến cuối bằng nút bấm và Wi-Fi xấu giả lập. Lượt chạy cuối hỏng 2 bài vì bài kiểm tra lấy nhầm bộ hiệu ứng của đối thủ; đã sửa bài kiểm tra và chạy lại nhóm bắn súng: 11/11 |
+| Ba bản game riêng trên một máy tính | 3/3 đạt: thấy nhau lệch trung bình 0,02 m, tối đa 0,03 m; ba bảng điểm giống hệt nhau. Căn chỉnh bằng marker giả lập nên chưa nói được gì về độ lệch ngoài đời |
+| Giao diện | Đã xem ảnh chụp các màn hình nhiều người ở 2400×1080 và 1600×1200 |
+| APK phát hành | Thành công, 0 lỗi; 51,3 MB |
+| Căn chỉnh trang nhớ 16 KB | `check-16kb.py` và `zipalign` đều đạt |
+| Máy ảo Pixel 9, OpenGL ES 3, bản phát hành | Đạt: vào phòng do máy tính mở bằng mã phòng; mở phòng cho máy tính vào; mất mạng 12 giây và xuống nền 8 giây đều tự nối lại. Mới thử tới Phòng chờ, vì máy ảo không có AR |
+| Điện thoại thật, Wi-Fi thật | **Chưa kiểm tra** |
+
+### Vấn đề đã biết
+- Chưa đo được hai điện thoại căn marker lệch nhau bao nhiêu. Lệch quá 0,3 m thì ngắm đúng vẫn trượt.
+- Chủ phòng có thể gian lận, vì máy đó quyết định kết quả. Kết quả không ghi vào hồ sơ hay bảng xếp hạng.
+- Đồ đạc thật không chặn đạn.
+- Chủ phòng đưa game xuống nền thì trận của mọi người đứng lại. Tắt hẳn game thì không nối lại được.
+- Dữ liệu trong phòng không được mã hóa.
+
+---
+
 ## [Chưa phát hành] — M13 phần A (chờ tài khoản Google Play và điện thoại thật)
 
 ### Thêm mới

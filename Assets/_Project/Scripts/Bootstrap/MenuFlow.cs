@@ -30,6 +30,7 @@ namespace ARLaserTag.Bootstrap
 
         // Tin báo chờ tới lúc có màn hình menu, để không che màn hình khi đang bắn.
         private readonly Queue<string> _notices = new Queue<string>();
+        private readonly Dictionary<UiScreen, Action> _backActions = new Dictionary<UiScreen, Action>();
         private ScreenNavigator _navigator;
         private MenuContext _context;
         private UiSounds _sounds;
@@ -37,6 +38,10 @@ namespace ARLaserTag.Bootstrap
         private bool _saveFailureReported;
 
         public event Action<MatchMode> PlayRequested;
+
+        /// <summary>Muốn chơi nhiều người.</summary>
+        public event Action VersusRequested;
+
         public event Action SafetyAccepted;
         public event Action ResumeRequested;
         public event Action RestartRequested;
@@ -66,6 +71,7 @@ namespace ARLaserTag.Bootstrap
             _splash.Finished += ShowHome;
 
             _home.PlayButton.onClick.AddListener(() => Play(context.Matches.FindMode(context.Player.LastMode)));
+            _home.VersusButton.onClick.AddListener(() => VersusRequested?.Invoke());
             _home.PracticeButton.onClick.AddListener(() => _navigator.Push(_modeSelect));
             _home.ArmoryButton.onClick.AddListener(() => _navigator.Push(_armory));
             _home.LeaderboardButton.onClick.AddListener(() => ShowLeaderboard(context.Player.LastMode));
@@ -102,6 +108,44 @@ namespace ARLaserTag.Bootstrap
         public void ShowSafety() => _navigator.Push(_safety);
         public void CloseAll() => _navigator.CloseAll();
 
+        /// <summary>Nhận thêm màn hình của phần khác vào chung một đường đi.</summary>
+        /// <param name="onBack">Việc làm khi bấm quay lại; null là về màn hình trước.</param>
+        public void Register(MenuScreen screen, Action onBack = null)
+        {
+            Action back = onBack ?? _navigator.Back;
+            screen.Setup(_context);
+            screen.BackRequested += back;
+            _backActions.Add(screen, back);
+        }
+
+        /// <summary>Mở chồng lên màn hình đang có.</summary>
+        public void Open(UiScreen screen) => _navigator.Push(screen);
+
+        /// <summary>Về màn hình trước.</summary>
+        public void Back() => _navigator.Back();
+
+        /// <summary>Thay toàn bộ các màn hình đang mở.</summary>
+        public void ShowOnly(UiScreen screen) => _navigator.Show(screen);
+
+        public void OpenSettings() => _navigator.Push(_settings);
+
+        /// <summary>Chọn hai khẩu súng cho trận nhiều người.</summary>
+        public void OpenRoomLoadout()
+        {
+            _loadout.SetForRoom();
+            _navigator.Push(_loadout);
+        }
+
+        /// <summary>Hỏi trước khi làm một việc không quay lại được.</summary>
+        public void Ask(string key, Action onConfirmed)
+        {
+            _dialog.SetQuestion(key, onConfirmed);
+            _navigator.Push(_dialog);
+        }
+
+        /// <summary>Báo tin ngay khi có màn hình menu đang mở.</summary>
+        public void Notify(string key) => _notices.Enqueue(key);
+
         public void ShowPause(PracticeMatch match)
         {
             _pause.SetMatch(match);
@@ -130,6 +174,7 @@ namespace ARLaserTag.Bootstrap
             if (current == _home) Ask("dialog.quit", () => QuitRequested?.Invoke());
             else if (current == _pause) ResumeRequested?.Invoke();
             else if (current == _result) HomeRequested?.Invoke();
+            else if (_backActions.TryGetValue(current, out Action back)) back();
             else _navigator.Back();
             return true;
         }
@@ -165,12 +210,6 @@ namespace ARLaserTag.Bootstrap
         {
             _leaderboard.SelectMode(modeId);
             _navigator.Push(_leaderboard);
-        }
-
-        private void Ask(string key, Action onConfirmed)
-        {
-            _dialog.SetQuestion(key, onConfirmed);
-            _navigator.Push(_dialog);
         }
 
         private void ResetData()

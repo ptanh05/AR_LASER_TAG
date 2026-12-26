@@ -1,6 +1,6 @@
 # Thiết kế game — AR Laser Tag
 
-Mô tả game đang có trong bản 0.1.0. Bảng số được chép từ `Assets/_Project/ScriptableObjects/` ngày 26/12/2026; khi hai bên khác nhau thì file asset đúng.
+Mô tả game đang có. Bảng số được chép từ `Assets/_Project/ScriptableObjects/` ngày 26/12/2026; khi hai bên khác nhau thì file asset đúng.
 
 ## Ý tưởng
 
@@ -25,7 +25,23 @@ Chọn thời gian và hai khẩu súng → đọc cảnh báo an toàn → đ�
 
 Sân mặc định 4 × 5 m, nhỏ nhất 2 × 2 m, lớn nhất 5 × 6 m. Cảnh báo hiện khi người chơi còn cách biên 0,5 m.
 
-## Điểm
+## Đấu Tự Do
+
+Hai đến bốn người trong cùng căn phòng, chung Wi-Fi, ai cũng là đối thủ của nhau. Một người tạo phòng, đặt sân và bấm bắt đầu; những người còn lại quét cùng marker A.
+
+| Luật | Giá trị |
+|---|---|
+| Thời gian | 3, 5 hoặc 10 phút |
+| Giới hạn hạ gục | Không giới hạn, 10 hoặc 20 |
+| Máu | 100 |
+| Hồi sinh | Sau 5 giây, được bảo vệ 2 giây |
+| Đếm ngược | 5 giây |
+
+Người có nhiều lần hạ nhất thắng; bằng nhau thì người bị hạ ít hơn xếp trên. Người bị hạ được nhắc đứng yên, không phải chạy về chỗ nào. Không có boss hay mục tiêu trong trận. Kết quả không tính vào kỷ lục cá nhân.
+
+Đồ đạc thật trong phòng không chắn đạn, vì game không biết chúng ở đâu.
+
+## Điểm (khi chơi một mình)
 
 - Mỗi điểm sát thương được 1 điểm, cộng thêm điểm hạ theo loại mục tiêu.
 - Hạ mục tiêu tiếp theo trong 4 giây thì tăng hệ số nhân, tối đa ×3.
@@ -62,4 +78,4 @@ Sáu súng mở sẵn ngay từ đầu. Ván tính giờ mang hai súng, tập t
 
 ## Chưa có trong bản này
 
-Đấu Tự Do, Đấu Theo Đội và Sinh Tồn Đồng Đội (M8 đến M11), cấp độ và phần thưởng (M10). Độ khó mới được thử bằng test tự động, chưa có người chơi thật.
+Đấu Theo Đội và Sinh Tồn Đồng Đội (M11), cấp độ và phần thưởng (M10). Độ khó mới được thử bằng test tự động, chưa có người chơi thật.

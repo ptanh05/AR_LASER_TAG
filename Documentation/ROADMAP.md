@@ -2,7 +2,7 @@
 
 Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo. Ngày 25/12/2026 Developer đã duyệt trước toàn bộ các milestone, nên không phải chờ duyệt từng bước.
 
-**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 và phần A của M2 đến M7 và M13 đã xong phần code và kiểm thử trên máy tính. M13 làm trước M8 vì không cần tài khoản hay hai điện thoại. Tất cả đang chờ điện thoại thật.
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1 và phần A của M2 đến M9 và M13 đã xong phần code và kiểm thử trên máy tính. Tất cả đang chờ điện thoại thật.
 
 ---
 
@@ -195,21 +195,21 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## M8 — Kiến trúc multiplayer
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** PHẦN A XONG TRÊN MÁY TÍNH, chờ hai điện thoại (`M8_PLAN.md`)
 
-**Phụ thuộc:** Tài khoản Photon; hai điện thoại thật.
+**Phụ thuộc:** Hai điện thoại thật. Developer đã duyệt dùng Netcode for GameObjects qua Wi-Fi thay cho Photon (26/12/2026), nên không cần tài khoản.
 
 **Mục tiêu:** Hai máy vào chung phòng và thấy vị trí của nhau.
 
 **Tiêu chí nghiệm thu:**
-- Hai điện thoại vào chung phòng Fusion và thấy vị trí nhau trong hệ tọa độ sân đấu.
+- Hai điện thoại vào chung phòng và thấy vị trí nhau trong hệ tọa độ sân đấu.
 - Vị trí được đồng bộ với độ trễ chấp nhận được trong mạng LAN.
 
 ---
 
 ## M9 — Chế độ Đấu Tự Do
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** PHẦN A XONG TRÊN MÁY TÍNH, chờ hai điện thoại (`M8_PLAN.md`)
 
 **Phụ thuộc:** M8 hoàn thành; hai điện thoại thật.
 
@@ -217,7 +217,7 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 **Tiêu chí nghiệm thu:**
 - Trận Đấu Tự Do nhiều người chơi hoàn chỉnh từ đầu đến cuối không có lỗi.
-- Trúng đạn được xác thực phía server (Cloud Code hoặc host, tuỳ kiến trúc).
+- Trúng đạn được máy chủ phòng xác thực.
 - Mất kết nối và kết nối lại hoạt động không mất trận.
 
 ---

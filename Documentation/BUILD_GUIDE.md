@@ -328,7 +328,7 @@ Script sẽ liệt kê từng file `.so` trong APK và cho biết có đạt că
 
 Dòng cuối phải là `Verification successful`. Lệnh này chỉ kiểm tra vị trí file trong APK; phần bên trong từng file `.so` do script Python ở trên kiểm tra.
 
-> Unity 6 đã hỗ trợ 16 KB. Rủi ro nằm ở thư viện `.so` của bên thứ ba (ARCore, Photon). Nếu có thư viện không đạt, cần cập nhật lên phiên bản mới hoặc thay thế.
+> Unity 6 đã hỗ trợ 16 KB. Rủi ro nằm ở thư viện `.so` của bên thứ ba (ARCore, Unity Transport). Nếu có thư viện không đạt, cần cập nhật lên phiên bản mới hoặc thay thế.
 
 ---
 
@@ -590,7 +590,7 @@ Không đặt biến nào thì file được ký bằng khóa debug: cài thử 
 
 | Kiểm tra | Lệnh | Đạt khi |
 |---|---|---|
-| Quyền | `"<BT>\aapt2.exe" dump permissions Builds\Android\ARLaserTag-release.apk` | Chỉ có `CAMERA`, `VIBRATE` và một quyền nội bộ tên `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; không có `INTERNET` |
+| Quyền | `"<BT>\aapt2.exe" dump permissions Builds\Android\ARLaserTag-release.apk` | Chỉ có `CAMERA`, `VIBRATE`, `INTERNET`, `ACCESS_NETWORK_STATE`, `CHANGE_WIFI_MULTICAST_STATE` và một quyền nội bộ tên `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` |
 | Trang nhớ 16 KB | Mục 10, với file `ARLaserTag-release.apk` | Cả hai lệnh đều đạt |
 | Chữ ký của AAB | `jarsigner.exe -verify -verbose -certs Builds\Android\ARLaserTag-release.aab` (cùng thư mục với `keytool`) | `jar verified`, và tên trong chứng chỉ là của bạn |
 | Chạy thử | Cài `ARLaserTag-release.apk`, chơi một ván | Không lỗi. Bản này không ghi file số đo |
@@ -599,4 +599,28 @@ Nội dung điền vào Play Console: `STORE_LISTING.md`.
 
 ---
 
-*Cập nhật lần cuối: M13 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+## 19. Thử chơi nhiều người (M8 và M9, phần B)
+
+Cần ít nhất hai điện thoại hỗ trợ ARCore, cài cùng một bản APK, và một marker A đã in. Dọn sân như mục 14; hai người chơi luôn giữ khoảng cách ít nhất 1 m.
+
+1. Nối hai máy vào cùng một Wi-Fi. Nếu Wi-Fi chặn các máy nối với nhau (thường gặp ở trường học, quán cà phê), bật điểm phát sóng trên một máy rồi cho máy kia nối vào.
+2. Máy 1: **Đấu với bạn bè** → **Tạo phòng**. Giữ game mở suốt trận.
+3. Máy 2: **Đấu với bạn bè** → **Tham gia phòng**. Phòng tự hiện trong danh sách; nếu không thấy thì gõ mã phòng.
+4. Cả hai quét cùng một marker A, bấm **SẴN SÀNG**, rồi chủ phòng bấm **BẮT ĐẦU**.
+
+| Mục | Cần ghi lại |
+|---|---|
+| Tìm phòng | Phòng có tự hiện không, sau bao nhiêu giây; gõ mã phòng có vào được không |
+| Lệch vị trí | Đứng cách nhau 2 m rồi 4 m: hình đối thủ trên màn hình lệch người thật bao nhiêu cm |
+| Bắn trúng | Ngắm giữa ngực, bắn 20 phát ở mỗi khoảng cách, đếm số phát trúng |
+| Độ trễ | Số ms hiện trong trận trên máy 2 (máy chủ phòng không hiện), qua Wi-Fi nhà và qua điểm phát sóng |
+| Rớt mạng | Tắt Wi-Fi máy 2 khoảng 10 giây giữa trận rồi bật lại: có tự vào lại và giữ nguyên điểm không |
+| Kết quả | Bảng kết quả hai máy có giống nhau không |
+| Trận 10 phút | FPS, nhiệt độ và phần trăm pin trước và sau |
+| An toàn | Có lúc nào hai người suýt va vào nhau không |
+
+Nếu hình đối thủ lệch nhiều, cho cả hai máy quét lại marker rồi đo lại trước khi chỉnh `BodyRadiusMeters` trong `Assets/_Project/ScriptableObjects/MultiplayerSettings.asset`.
+
+---
+
+*Cập nhật lần cuối: M8 và M9 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

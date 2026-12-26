@@ -53,11 +53,13 @@ Cột "Phiên bản thực tế" lấy từ `Packages/packages-lock.json` ngày 
 
 ---
 
-## Package M8 trở đi (chưa cài)
+## Package M8 (chơi nhiều người)
 
-| Package | Phiên bản kế hoạch | Mốc | Mục đích | Nguồn | Trạng thái |
-|---|---|---|---|---|---|
-| Photon Fusion 2 | 2.1.4 | M8 | Multiplayer peer-to-peer hoặc client-host | Tải trực tiếp từ Photon, không có trên registry Unity | chưa cài |
+| Package | Phiên bản thực tế | Mục đích | Giấy phép | Trạng thái |
+|---|---|---|---|---|
+| `com.unity.netcode.gameobjects` | 2.14.0 | Kết nối và gửi gói tin giữa các máy cùng Wi-Fi | Unity Companion | đã cài |
+| `com.unity.transport` | 2.7.5 | Lớp UDP; tự cài theo Netcode | Unity Companion | đã cài |
+| `com.unity.nuget.mono-cecil` | 1.11.4 | Sinh code lúc biên dịch; không vào APK | MIT | đã cài |
 
 ---
 
@@ -91,7 +93,7 @@ Cột "Phiên bản thực tế" lấy từ `Packages/packages-lock.json` ngày 
 | Package | Lý do |
 |---|---|
 | `com.unity.services.cloud-diagnostics` | Đã ngừng phát triển từ Unity 6.2; thay bằng Unity Dashboard |
-| `com.unity.netcode.gameobjects` | Trùng vai trò với Photon Fusion 2 |
+| Photon Fusion 2 | Cần tài khoản và internet; mọi người chơi luôn ở cùng một phòng nên dùng Netcode for GameObjects qua Wi-Fi (duyệt 26/12/2026) |
 | `com.unity.xr.interaction.toolkit` | Chủ yếu cho kính VR và tay cầm; chưa thấy cần cho game AR điện thoại |
 
 ---

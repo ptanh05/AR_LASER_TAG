@@ -17,6 +17,9 @@ namespace ARLaserTag.UI
             NumberGroupSeparator = "."
         };
 
+        // TextMeshPro được phép xuống dòng sau dấu gạch nối, làm "Wi-Fi" bị cắt đôi.
+        private const string k_WholeWifi = "<nobr>Wi-Fi</nobr>";
+
         private readonly Dictionary<string, string> _texts = new Dictionary<string, string>();
 
         /// <exception cref="FormatException">Một dòng sai cú pháp hoặc một khóa bị lặp.</exception>
@@ -31,7 +34,8 @@ namespace ARLaserTag.UI
                 if (equals <= 0) throw new FormatException($"Dòng {i + 1} của file chữ thiếu dấu '='.");
                 string key = line.Substring(0, equals).TrimEnd();
                 if (_texts.ContainsKey(key)) throw new FormatException($"Khóa '{key}' bị lặp ở dòng {i + 1}.");
-                _texts.Add(key, line.Substring(equals + 1).TrimStart().Replace("\\n", "\n"));
+                _texts.Add(key, line.Substring(equals + 1).TrimStart().Replace("\\n", "\n")
+                    .Replace("Wi-Fi", k_WholeWifi));
             }
         }
 

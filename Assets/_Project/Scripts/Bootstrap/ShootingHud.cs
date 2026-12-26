@@ -79,6 +79,9 @@ namespace ARLaserTag.Bootstrap
         /// <summary>Xóa thông báo còn lại của ván trước.</summary>
         public void ClearMessages() => _boss.Clear();
 
+        /// <summary>Báo trúng theo kết luận của chủ phòng.</summary>
+        public void ShowHit(HitSummary summary) => OnTargetHit(summary);
+
         /// <summary>Đặt nút bắn bên trái cho người thuận tay trái.</summary>
         public void SetLeftHanded(bool leftHanded) => _layout.SetMirrored(leftHanded);
 

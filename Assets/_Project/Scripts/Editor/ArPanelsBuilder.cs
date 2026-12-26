@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using ARLaserTag.Bootstrap;
 using ARLaserTag.UI;
 using TMPro;
@@ -144,6 +145,7 @@ namespace ARLaserTag.Editor
             SetObjectProp(so, "_editButton",        editBtn);
             SetObjectProp(so, "_markerButton",      markerBtn);
             SetObjectProp(so, "_playButton",        playBtn);
+            SetObjectProp(so, "_playText",          playBtn.GetComponentInChildren<TextMeshProUGUI>());
             SetObjectProp(so, "_boundaryBanner",    bannerImg);
             SetObjectProp(so, "_boundaryText",      bannerTmp);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -248,6 +250,7 @@ namespace ARLaserTag.Editor
 
             BossHud boss = BuildBossHud(content, canvas);
             MatchHud match = BuildMatchHud(content);
+            (Transform feed, Transform ping) = BuildVersusHud(content, canvas);
 
             // Thông báo khi mất theo dõi, ngay dưới giữa màn hình.
             Image message = BuildPanel("Message", content, PanelColor);
@@ -258,7 +261,7 @@ namespace ARLaserTag.Editor
             content.gameObject.SetActive(false);
 
             var mirror = root.gameObject.AddComponent<MirroredLayout>();
-            Wire(mirror, ("_items", new Object[] { fire.transform, reload.transform, pause.transform }));
+            Wire(mirror, ("_items", new Object[] { fire.transform, reload.transform, pause.transform, feed, ping }));
 
             var hud = root.gameObject.AddComponent<ShootingHud>();
             Wire(hud,
@@ -298,6 +301,95 @@ namespace ARLaserTag.Editor
             var hud = root.gameObject.AddComponent<MatchHud>();
             Wire(hud, ("_timeText", time), ("_scoreText", score), ("_multiplierText", multiplier), ("_countdownText", countdown));
             return hud;
+        }
+
+        /// <summary>Thông tin trận nhiều người. Trả về hai phần phải đổi bên theo tay cầm máy.</summary>
+        private static (Transform feed, Transform ping) BuildVersusHud(Transform parent, Transform canvas)
+        {
+            Transform root = BuildRect("VersusHud", parent);
+
+            Image flash = BuildImage("VersusFlash", canvas, UiSprite("UI_Vignette"), new Color(1f, 0.16f, 0.12f));
+            flash.preserveAspect = false;
+            flash.enabled = false;
+            flash.transform.SetAsFirstSibling();
+
+            Image bar = BuildPanel("VersusBar", root, BarColor);
+            Place(bar.rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(760f, 120f));
+            TextMeshProUGUI time = Number("VersusTimeText", "versus.time", 0, Color.white);
+            TextMeshProUGUI kills = Number("VersusKillsText", "versus.kills", 1, AccentColor);
+            TextMeshProUGUI rank = Number("VersusRankText", "versus.rank", 2, FireColor);
+
+            // Máu nằm ngay trên thanh súng, gần chỗ mắt nhìn số đạn.
+            Image health = BuildPanel("HealthBar", root, BarColor);
+            Place(health.rectTransform, BottomCenter, new Vector2(0f, 212f), new Vector2(800f, 60f));
+            Image track = BuildMark("Track", health.transform, Vector2.zero, Vector2.zero, 0f, TrackColor);
+            Fill(track.rectTransform, Vector2.zero, Vector2.one, 130f, 16f, 20f, 16f);
+            Image fill = BuildMark("Fill", track.transform, Vector2.zero, Vector2.zero, 0f, AccentColor);
+            SetFullStretch(fill.rectTransform);
+            TextMeshProUGUI healthText = BuildText("HealthText", health.transform, 42f, Color.white);
+            healthText.font = TitleFont;
+            Fill(healthText.rectTransform, Vector2.zero, new Vector2(0f, 1f), 10f, 0f, -120f);
+            TextMeshProUGUI shield = BuildLabel("versus.protected", root, 34f, SecondaryColor);
+            shield.fontStyle = FontStyles.Bold;
+            Place(shield.rectTransform, BottomCenter, new Vector2(0f, 278f), new Vector2(800f, 46f));
+
+            Image banner = BuildPanel("StateBanner", root, PanelColor);
+            Place(banner.rectTransform, TopCenter, new Vector2(0f, -k_BannerTop - 104f), new Vector2(980f, 180f));
+            TextMeshProUGUI bannerTitle = BuildText("TitleText", banner.transform, 56f, FireColor);
+            bannerTitle.font = TitleFont;
+            OneLine(bannerTitle, 32f);
+            Fill(bannerTitle.rectTransform, new Vector2(0f, 0.46f), Vector2.one, 28f, 0f, 28f, 12f);
+            TextMeshProUGUI bannerDetail = BuildText("DetailText", banner.transform, 36f, Color.white);
+            OneLine(bannerDetail, 24f);
+            Fill(bannerDetail.rectTransform, Vector2.zero, new Vector2(1f, 0.46f), 28f, 14f, 28f);
+
+            TextMeshProUGUI countdown = BuildText("VersusCountdownText", root, 220f, Color.white);
+            countdown.font = TitleFont;
+            Place(countdown.rectTransform, Center, new Vector2(0f, 20f), new Vector2(500f, 260f));
+
+            RectTransform feed = BuildRect("KillFeed", root);
+            Place(feed, TopRight, new Vector2(-20f, -20f), new Vector2(430f, 132f));
+            var lines = new List<Object>();
+            for (int i = 0; i < 3; i++)
+            {
+                TextMeshProUGUI line = BuildText($"Line{i}", feed, 28f, Color.white);
+                line.alignment = TextAlignmentOptions.Right;
+                OneLine(line, 18f);
+                PlaceInGrid(line.rectTransform, i, 1, 3, 4f);
+                lines.Add(line);
+            }
+            TextMeshProUGUI ping = BuildText("PingText", root, 26f, MutedTextColor);
+            Place(ping.rectTransform, TopLeft, new Vector2(204f, -24f), new Vector2(140f, 44f));
+
+            var hud = root.gameObject.AddComponent<VersusHud>();
+            Wire(hud,
+                ("_timeText", time), ("_killsText", kills), ("_rankText", rank), ("_pingText", ping),
+                ("_healthFill", fill.rectTransform), ("_healthGraphic", fill), ("_healthText", healthText),
+                ("_protectedLabel", shield.gameObject), ("_countdownText", countdown), ("_banner", banner.gameObject),
+                ("_bannerTitle", bannerTitle), ("_bannerDetail", bannerDetail), ("_flash", flash), ("_feed", lines));
+            root.gameObject.SetActive(false);
+            return (feed, ping.transform);
+
+            TextMeshProUGUI Number(string name, string captionKey, int column, Color color)
+            {
+                RectTransform cell = BuildRect(name + "Cell", bar.transform);
+                PlaceInGrid(cell, column, 3, 1, 0f);
+                TextMeshProUGUI number = BuildText(name, cell, 60f, color);
+                number.font = TitleFont;
+                OneLine(number, 36f);
+                Fill(number.rectTransform, new Vector2(0f, 0.3f), Vector2.one, 8f, 0f, 8f);
+                Fill(BuildLabel(captionKey, cell, 26f, MutedTextColor).rectTransform, Vector2.zero, new Vector2(1f, 0.34f), 0f, 8f);
+                return number;
+            }
+
+            static void OneLine(TMP_Text text, float smallest)
+            {
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                text.enableAutoSizing = true;
+                text.fontSizeMin = smallest;
+                text.fontSizeMax = text.fontSize;
+                text.overflowMode = TextOverflowModes.Ellipsis;
+            }
         }
 
         private static BossHud BuildBossHud(Transform parent, Transform canvas)

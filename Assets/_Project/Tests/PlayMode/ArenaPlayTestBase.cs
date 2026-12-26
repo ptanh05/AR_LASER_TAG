@@ -47,8 +47,15 @@ namespace ARLaserTag.Tests.PlayMode
         // Đi tới bước chỉnh sân.
         protected IEnumerator CalibrateAndOpenSetup(string mode = "free")
         {
-            LogAssert.ignoreFailingMessages = false;
             var session = FindInScene<ARSessionManager>();
+            FindArena();
+            yield return AcceptWarningAndWaitForRunning(session, mode);
+            yield return CalibrateAtMarker();
+        }
+
+        protected void FindArena()
+        {
+            LogAssert.ignoreFailingMessages = false;
             _calibration = FindInScene<ArenaCalibrationBehaviour>();
             _calibrationPanel = FindInScene<CalibrationPanel>();
             _setupPanel = FindInScene<ArenaSetupPanel>();
@@ -57,8 +64,11 @@ namespace ARLaserTag.Tests.PlayMode
 
             _tracking = new StubTrackingMonitor(TrackingStatus.Good);
             _calibration.SetTrackingMonitor(_tracking);
+        }
 
-            yield return AcceptWarningAndWaitForRunning(session, mode);
+        /// <summary>Quét marker A rồi mở bước đặt sân; đang ở bảng căn chỉnh.</summary>
+        protected IEnumerator CalibrateAtMarker()
+        {
             Assert.IsFalse(_view.ArenaRoot.gameObject.activeInHierarchy, "[ARLT] Chưa có gốc sân thì không vẽ sân.");
             Assert.IsNull(FindVisibleContent(_setupPanel), "[ARLT] Phần đặt sân phải ẩn khi chưa căn chỉnh.");
 

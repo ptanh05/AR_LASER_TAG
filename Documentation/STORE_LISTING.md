@@ -1,6 +1,6 @@
 # Hồ sơ Google Play — AR Laser Tag
 
-Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, ngoại tuyến). Thêm chơi mạng hoặc tài khoản thì phải trả lời lại mục 3 và 4.
+Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, và chơi tới 4 người qua cùng mạng Wi-Fi). Thêm tài khoản hoặc chơi qua internet thì phải trả lời lại mục 3 và 4.
 
 ## 1. Trang giới thiệu
 
@@ -22,6 +22,7 @@ Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, n
 > • Boss bật khiên và bắn trả ở nửa sau mỗi ván tính giờ.
 > • Ván 1, 2, 3 phút hoặc tập tự do không giới hạn thời gian.
 > • Hạ mục tiêu liên tiếp để nhân điểm và phá kỷ lục của chính bạn.
+> • Đấu Tự Do: 2 đến 4 người bắn nhau trong cùng một căn phòng, chung mạng Wi-Fi.
 > • Có bố cục cho người thuận tay trái.
 >
 > CẦN CHUẨN BỊ
@@ -32,7 +33,7 @@ Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, n
 > Dọn trống sân trước khi chơi, không chạy, giữ khoảng cách với người xung quanh và đồ đạc. Trẻ em cần có người lớn đi kèm.
 >
 > RIÊNG TƯ
-> Không cần tài khoản, không quảng cáo, không cần mạng. Hình ảnh camera chỉ được xử lý trên điện thoại của bạn.
+> Không cần tài khoản, không quảng cáo. Chơi một mình không cần mạng; chơi cùng bạn bè thì các máy gửi thẳng cho nhau qua Wi-Fi. Hình ảnh camera chỉ được xử lý trên điện thoại của bạn.
 >
 > Ứng dụng này chạy trên Google Play Services for AR (ARCore), do Google cung cấp và tuân theo Chính sách quyền riêng tư của Google.
 
@@ -54,8 +55,15 @@ Màn hình 2424 × 1080 có tỉ lệ 2,24 nên dùng được nguyên ảnh ch�
 
 | Câu hỏi | Trả lời | Căn cứ |
 |---|---|---|
-| Ứng dụng có thu thập hoặc chia sẻ loại dữ liệu nào không? | Không | Google định nghĩa thu thập là đưa dữ liệu ra khỏi thiết bị; dữ liệu chỉ xử lý trên máy không phải khai ([nguồn](https://support.google.com/googleplay/android-developer/answer/10787469)). Bản phát hành không có quyền INTERNET |
-| Đường dẫn chính sách quyền riêng tư | Địa chỉ trang công khai | Vẫn bắt buộc dù không thu thập gì. Nội dung: `PRIVACY_POLICY.md` |
+| Ứng dụng có thu thập hoặc chia sẻ loại dữ liệu nào không? | Có, thu thập | Google định nghĩa thu thập là đưa dữ liệu ra khỏi thiết bị ([nguồn](https://support.google.com/googleplay/android-developer/answer/10787469)). Tên hiển thị được gửi sang máy bạn chơi khi vào phòng. Trang này không nói riêng về truyền trong mạng nội bộ, nên chọn cách khai chặt hơn |
+| Loại dữ liệu | Thông tin cá nhân → Tên | Google tính cả biệt danh là tên |
+| Có chia sẻ với bên thứ ba không? | Không | Chỉ gửi khi người chơi tự vào phòng, là trường hợp được miễn khai |
+| Xử lý tạm thời? | Có | Chỉ giữ trong bộ nhớ khi phòng còn mở |
+| Bắt buộc hay tùy chọn? | Tùy chọn | Chơi một mình thì không gửi gì |
+| Mục đích | Chức năng của ứng dụng | |
+| Mã hóa khi truyền? | Không | Các máy gửi thẳng cho nhau, chưa mã hóa |
+| Người dùng yêu cầu xóa được không? | Không cần | Nhà phát triển không giữ dữ liệu nào; xóa trên máy bằng nút "Xóa dữ liệu" |
+| Đường dẫn chính sách quyền riêng tư | Địa chỉ trang công khai | Nội dung: `PRIVACY_POLICY.md` |
 
 Kiểm tra lại quyền của file trước mỗi lần tải lên, theo mục 18 của `BUILD_GUIDE.md`.
 
@@ -70,10 +78,11 @@ Kiểm tra lại quyền của file trước mỗi lần tải lên, theo mục 
 
 **Phân loại nội dung (IARC).** Trả lời đúng với game hiện tại:
 
-- Có bắn súng, nhưng chỉ vào bia, drone và robot. Không có người, không máu, không thương tích.
+- Có bắn súng vào bia, drone, robot và người chơi khác. Người chơi khác hiện thành hình robot; bị hạ thì biến mất rồi trở lại, không máu, không thương tích.
 - Vũ khí là súng laser tưởng tượng.
 - Không có nội dung tình dục, ngôn từ tục, chất kích thích, cờ bạc.
-- Người chơi không trao đổi với nhau, không chia sẻ vị trí, không mua hàng.
+- Người chơi tương tác với nhau trong trận qua mạng Wi-Fi chung và thấy tên hiển thị do người khác tự đặt. Không có trò chuyện bằng chữ hay giọng nói.
+- Không chia sẻ vị trí địa lý, không mua hàng.
 
 ## 5. Trước khi bấm gửi
 

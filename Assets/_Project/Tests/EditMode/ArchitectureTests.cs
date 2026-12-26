@@ -10,7 +10,8 @@ namespace ARLaserTag.Tests.EditMode
     /// Kiểm tra kiến trúc: tải các file asmdef và xác nhận chiều phụ thuộc được phép
     /// theo hợp đồng: Core → không có gì; Utilities → Core; AR → Core, Utilities, ARFoundation;
     /// Combat → Core, Utilities; Weapons và Gameplay → Core, Utilities, Combat (không biết AR);
-    /// Player → Core, Utilities; UI → các module trò chơi, TMP, uGUI (không biết AR);
+    /// Player → Core, Utilities; Multiplayer → các module trò chơi và gói mạng (không biết AR, UI);
+    /// UI → các module trò chơi, TMP, uGUI (không biết AR);
     /// Bootstrap → mọi module trên, TMP, uGUI.
     /// </summary>
     [TestFixture]
@@ -198,6 +199,32 @@ namespace ARLaserTag.Tests.EditMode
             CollectionAssert.AreEquivalent(new[] { "ARLaserTag.Core", "ARLaserTag.Utilities" }, data.references);
         }
 
+        // Phòng chơi tính bằng tọa độ sân, nên không được biết AR và không được gọi ngược giao diện.
+        [Test]
+        public void Multiplayer_DoesNotKnowArOrUi()
+        {
+            var data = ReadAsmdef("Multiplayer/ARLaserTag.Multiplayer.asmdef");
+            CollectionAssert.AreEquivalent(
+                new[]
+                {
+                    "ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.Combat", "ARLaserTag.Weapons",
+                    "ARLaserTag.Gameplay", "ARLaserTag.Player", "Unity.Collections", "Unity.Netcode.Runtime",
+                    "Unity.Networking.Transport"
+                }, data.references);
+        }
+
+        // Đổi gói mạng thì chỉ phải sửa một module.
+        [Test]
+        public void OnlyMultiplayerKnowsTheNetworkPackage()
+        {
+            foreach (string path in Directory.GetFiles(ScriptsRoot, "*.asmdef", SearchOption.AllDirectories))
+            {
+                string name = Path.GetFileNameWithoutExtension(path);
+                if (name == "ARLaserTag.Multiplayer") continue;
+                StringAssert.DoesNotContain("Unity.Net", File.ReadAllText(path), name);
+            }
+        }
+
         // Menu phải chạy được khi máy không có AR.
         [Test]
         public void Ui_DoesNotKnowArOrBootstrap()
@@ -207,7 +234,8 @@ namespace ARLaserTag.Tests.EditMode
                 new[]
                 {
                     "ARLaserTag.Core", "ARLaserTag.Utilities", "ARLaserTag.Combat", "ARLaserTag.Weapons",
-                    "ARLaserTag.Gameplay", "ARLaserTag.Player", "Unity.TextMeshPro", "UnityEngine.UI"
+                    "ARLaserTag.Gameplay", "ARLaserTag.Player", "ARLaserTag.Multiplayer", "Unity.TextMeshPro",
+                    "UnityEngine.UI"
                 }, data.references);
         }
 
@@ -255,6 +283,7 @@ namespace ARLaserTag.Tests.EditMode
                 { "Weapons/ARLaserTag.Weapons.asmdef", "ARLaserTag.Weapons" },
                 { "Gameplay/ARLaserTag.Gameplay.asmdef", "ARLaserTag.Gameplay" },
                 { "Player/ARLaserTag.Player.asmdef", "ARLaserTag.Player" },
+                { "Multiplayer/ARLaserTag.Multiplayer.asmdef", "ARLaserTag.Multiplayer" },
                 { "UI/ARLaserTag.UI.asmdef", "ARLaserTag.UI" },
                 { "Bootstrap/ARLaserTag.Bootstrap.asmdef", "ARLaserTag.Bootstrap" },
             };

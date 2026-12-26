@@ -1,0 +1,241 @@
+using System;
+using ARLaserTag.Multiplayer;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ARLaserTag.UI
+{
+    /// <summary>
+    /// Phần giao diện riêng của trận nhiều người: máu, giờ, số lần hạ, thứ hạng, tin hạ gục và lúc chờ hồi sinh.
+    /// Chỉ hiện số liệu chủ phòng gửi, không tự tính.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class VersusHud : MonoBehaviour
+    {
+        [Header("Thanh trên")]
+        [SerializeField] private TMP_Text _timeText;
+        [SerializeField] private Color _timeColor = Color.white;
+        [SerializeField] private Color _lastSecondsColor = new Color(1f, 0.54f, 0f);
+        [SerializeField, Min(0)] private int _lastSeconds = 10;
+        [SerializeField] private TMP_Text _killsText;
+        [SerializeField] private TMP_Text _rankText;
+        [SerializeField] private TMP_Text _pingText;
+        [SerializeField, Min(0.1f)] private float _pingSeconds = 1f;
+
+        [Header("Máu")]
+        [SerializeField] private RectTransform _healthFill;
+        [SerializeField] private Graphic _healthGraphic;
+        [SerializeField] private TMP_Text _healthText;
+        [SerializeField] private Color _healthColor = Color.cyan;
+        [SerializeField] private Color _lowHealthColor = new Color(1f, 0.3f, 0.25f);
+        [SerializeField, Range(0f, 1f)] private float _lowHealthRatio = 0.35f;
+        [Tooltip("Hiện khi vừa hồi sinh và chưa thể bị thương.")]
+        [SerializeField] private GameObject _protectedLabel;
+
+        [Header("Giữa màn hình")]
+        [SerializeField] private TMP_Text _countdownText;
+        [SerializeField] private GameObject _banner;
+        [SerializeField] private TMP_Text _bannerTitle;
+        [SerializeField] private TMP_Text _bannerDetail;
+        [SerializeField] private Image _flash;
+        [SerializeField, Min(0.05f)] private float _flashSeconds = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float _flashAlpha = 0.8f;
+
+        [Header("Tin hạ gục")]
+        [SerializeField] private TMP_Text[] _feed;
+        [SerializeField, Min(0.5f)] private float _feedSeconds = 5f;
+
+        private TextCatalog _texts;
+        private NetSession _session;
+        private double[] _feedUntil;
+        private string _killedBy;
+        private float _flashLeft;
+        private float _nextPing;
+        private int _shownTime;
+        private int _shownKills;
+        private int _shownRank;
+        private int _shownRankOf;
+        private int _shownHealth;
+        private int _shownCountdown;
+        private int _shownWait;
+        private BannerKind _shownBanner;
+
+        private enum BannerKind { None, Dead, Reconnecting }
+
+        public bool IsShown => gameObject.activeSelf;
+        public string BannerTitle => _banner.activeSelf ? _bannerTitle.text : null;
+
+        /// <summary>Số đếm ngược vừa đổi; 0 nghĩa là trận bắt đầu.</summary>
+        public event Action<int> CountdownChanged;
+
+        public void Setup(TextCatalog texts)
+        {
+            _texts = texts ?? throw new ArgumentNullException(nameof(texts));
+            _feedUntil = new double[_feed.Length];
+            Hide();
+        }
+
+        public void Show(NetSession session)
+        {
+            _session = session;
+            _killedBy = null;
+            _shownTime = _shownKills = _shownRank = _shownRankOf = _shownHealth = _shownCountdown = _shownWait = -1;
+            _shownBanner = BannerKind.None;
+            _banner.SetActive(false);
+            _countdownText.gameObject.SetActive(false);
+            _protectedLabel.SetActive(false);
+            _pingText.text = "";
+            _nextPing = 0f;
+            foreach (TMP_Text line in _feed) line.gameObject.SetActive(false);
+            SetFlash(0f);
+            gameObject.SetActive(true);
+            Update();
+        }
+
+        public void Hide()
+        {
+            _session = null;
+            SetFlash(0f);
+            gameObject.SetActive(false);
+        }
+
+        public void ShowHurt() => SetFlash(1f);
+
+        /// <summary>Ghi một lần hạ gục; người chơi trên máy này bị hạ thì nhớ tên để báo khi chờ hồi sinh.</summary>
+        public void ShowKill(string shooter, string victim, bool victimIsMe)
+        {
+            if (victimIsMe) _killedBy = shooter;
+            // Dòng mới nhất nằm trên cùng.
+            for (int i = _feed.Length - 1; i > 0; i--)
+            {
+                _feed[i].text = _feed[i - 1].text;
+                _feedUntil[i] = _feedUntil[i - 1];
+                _feed[i].gameObject.SetActive(_feed[i - 1].gameObject.activeSelf);
+            }
+            _feed[0].text = _texts.Format("versus.kill", shooter, victim);
+            _feedUntil[0] = NetSession.Now + _feedSeconds;
+            _feed[0].gameObject.SetActive(true);
+        }
+
+        private void OnDisable() => SetFlash(0f);
+
+        private void Update()
+        {
+            RoomState state = _session != null ? _session.Client?.State : null;
+            if (state == null) return;
+            double now = NetSession.Now;
+            for (int i = 0; i < _feed.Length; i++)
+                if (_feed[i].gameObject.activeSelf && now >= _feedUntil[i]) _feed[i].gameObject.SetActive(false);
+            if (_flashLeft > 0f) SetFlash(_flashLeft - Time.deltaTime / _flashSeconds);
+
+            RoomPlayer me = _session.Client.Me;
+            if (_session.Status != SessionStatus.Online || me == null)
+            {
+                ShowBanner(BannerKind.Reconnecting, 0);
+                return;
+            }
+
+            double hostTime = _session.Client.HostTime(now);
+            int left = Mathf.Max(0, Mathf.CeilToInt((float)(state.PhaseEndsAt - hostTime)));
+            bool counting = state.Phase == RoomPhase.Countdown;
+            RefreshTime(counting ? state.Rules.DurationSeconds : state.Phase == RoomPhase.Playing ? left : 0);
+            RefreshCountdown(counting ? Mathf.Max(1, left) : 0);
+            RefreshScore(state, me);
+            RefreshHealth(me, hostTime);
+            RefreshPing();
+            if (me.IsAlive) ShowBanner(BannerKind.None, 0);
+            else ShowBanner(BannerKind.Dead, Mathf.Max(1, Mathf.CeilToInt((float)(me.RespawnAt - hostTime))));
+        }
+
+        // Chỉ ghi lại chữ khi giá trị đổi, vì mỗi lần ghi là một lần dựng lại lưới chữ.
+        private void RefreshTime(int seconds)
+        {
+            if (seconds == _shownTime) return;
+            _shownTime = seconds;
+            _timeText.text = TextCatalog.Clock(seconds);
+            _timeText.color = seconds <= _lastSeconds ? _lastSecondsColor : _timeColor;
+        }
+
+        private void RefreshCountdown(int number)
+        {
+            if (number == _shownCountdown) return;
+            bool wasCounting = _shownCountdown > 0;
+            _shownCountdown = number;
+            _countdownText.gameObject.SetActive(number > 0);
+            if (number > 0) _countdownText.SetText("{0}", number);
+            if (number > 0 || wasCounting) CountdownChanged?.Invoke(number);
+        }
+
+        private void RefreshScore(RoomState state, RoomPlayer me)
+        {
+            if (me.Kills != _shownKills)
+            {
+                _shownKills = me.Kills;
+                if (state.Rules.KillLimit > 0) _killsText.SetText("{0}/{1}", me.Kills, state.Rules.KillLimit);
+                else _killsText.SetText("{0}", me.Kills);
+            }
+            int rank = state.RankOf(me);
+            if (rank == _shownRank && state.Players.Count == _shownRankOf) return;
+            _shownRank = rank;
+            _shownRankOf = state.Players.Count;
+            _rankText.SetText("{0}/{1}", rank, _shownRankOf);
+        }
+
+        private void RefreshHealth(RoomPlayer me, double hostTime)
+        {
+            bool isProtected = me.IsAlive && me.ProtectedUntil > hostTime;
+            if (_protectedLabel.activeSelf != isProtected) _protectedLabel.SetActive(isProtected);
+
+            // Còn máu dù rất ít thì không được hiện số 0.
+            int health = Mathf.CeilToInt(me.Health);
+            if (health == _shownHealth) return;
+            _shownHealth = health;
+            float ratio = Mathf.Clamp01(me.Health / _session.Settings.Health);
+            _healthFill.anchorMax = new Vector2(ratio, 1f);
+            _healthGraphic.color = ratio <= _lowHealthRatio ? _lowHealthColor : _healthColor;
+            _healthText.SetText("{0}", health);
+        }
+
+        private void RefreshPing()
+        {
+            if (_session.IsHost || Time.unscaledTime < _nextPing) return;
+            _nextPing = Time.unscaledTime + _pingSeconds;
+            _pingText.SetText("{0} ms", _session.PingMilliseconds);
+        }
+
+        private void ShowBanner(BannerKind kind, int waitSeconds)
+        {
+            if (kind == _shownBanner && waitSeconds == _shownWait) return;
+            bool changed = kind != _shownBanner;
+            _shownBanner = kind;
+            _shownWait = waitSeconds;
+            if (changed) _banner.SetActive(kind != BannerKind.None);
+            switch (kind)
+            {
+                case BannerKind.Dead:
+                    if (changed)
+                        _bannerTitle.text = _killedBy != null
+                            ? _texts.Format("versus.killed_by", _killedBy)
+                            : _texts.Get("versus.killed");
+                    _bannerDetail.text = _texts.Format("versus.respawn_in", waitSeconds);
+                    break;
+                case BannerKind.Reconnecting:
+                    _bannerTitle.text = _texts.Get("versus.reconnecting");
+                    _bannerDetail.text = _texts.Get("versus.reconnecting_detail");
+                    break;
+            }
+        }
+
+        private void SetFlash(float left)
+        {
+            _flashLeft = Mathf.Max(0f, left);
+            if (_flash == null) return;
+            _flash.enabled = _flashLeft > 0f;
+            if (!_flash.enabled) return;
+            Color color = _flash.color;
+            color.a = _flashLeft * _flashAlpha;
+            _flash.color = color;
+        }
+    }
+}

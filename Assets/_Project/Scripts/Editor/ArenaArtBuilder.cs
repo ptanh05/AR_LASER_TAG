@@ -34,6 +34,7 @@ namespace ARLaserTag.Editor
 
         public static Material EdgeMaterial => GetOrCreateMaterial("ArenaCyan", s_Cyan);
         public static Material PostMaterial => GetOrCreateMaterial("ArenaPurple", s_Purple);
+        public static Material DarkMaterial => GetOrCreateMaterial("ArenaDark", s_Dark);
         public static Mesh CubeMesh => Resources.GetBuiltinResource<Mesh>("Cube.fbx");
 
         [MenuItem("AR Laser Tag/Dựng lại asset sân")]
@@ -105,7 +106,7 @@ namespace ARLaserTag.Editor
             bar.SetParent(parent, false);
             bar.localPosition = new Vector3(0f, height, 0f);
             bar.localScale = new Vector3(0.45f, 1f, 1f);
-            CreateBlock("Back", bar, new Vector3(1.04f, 0.05f, 0.01f), GetOrCreateMaterial("ArenaDark", s_Dark));
+            CreateBlock("Back", bar, new Vector3(1.04f, 0.05f, 0.01f), DarkMaterial);
             return (bar, CreateBlock("Fill", bar, new Vector3(1f, 0.03f, 0.016f), EdgeMaterial));
         }
 
