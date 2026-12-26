@@ -39,8 +39,10 @@ namespace ARLaserTag.Bootstrap
 
         public bool IsShown => gameObject.activeSelf;
 
-        public void Setup(string playerName, Color color)
+        /// <param name="isAlly">Đồng đội không chặn tia bắn của mình.</param>
+        public void Setup(string playerName, Color color, bool isAlly)
         {
+            _collider.enabled = !isAlly;
             _nameText.text = playerName;
             _nameText.color = color;
             var tint = new MaterialPropertyBlock();

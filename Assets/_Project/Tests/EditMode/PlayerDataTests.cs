@@ -173,6 +173,18 @@ namespace ARLaserTag.Tests.EditMode
         }
 
         [Test]
+        public void RecordVersus_CountsMatchesAndWins()
+        {
+            PlayerDataService player = Open();
+            player.RecordVersus(true, 60f);
+            player.RecordVersus(false, 30f);
+            Assert.AreEqual(2, Open().Stats.versusMatches);
+            Assert.AreEqual(1, player.Stats.versusWins);
+            Assert.AreEqual(90f, player.Stats.playSeconds);
+            Assert.AreEqual(0, player.Stats.matches, "Không lẫn với ván chơi một mình.");
+        }
+
+        [Test]
         public void RecordMatch_RanksPerMode_KeepsTenBest_OlderWinsTie()
         {
             PlayerDataService player = Open();

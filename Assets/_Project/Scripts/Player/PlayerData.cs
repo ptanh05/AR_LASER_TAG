@@ -39,6 +39,8 @@ namespace ARLaserTag.Player
         public int shots;
         public int hits;
         public float playSeconds;
+        public int versusMatches;
+        public int versusWins;
     }
 
     [Serializable]

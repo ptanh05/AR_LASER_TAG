@@ -11,18 +11,26 @@ namespace ARLaserTag.Multiplayer
         Ended
     }
 
+    public enum RoomMode : byte
+    {
+        FreeForAll,
+        Teams
+    }
+
     /// <summary>Luật do chủ phòng chọn khi tạo phòng.</summary>
     public readonly struct RoomRules
     {
-        public RoomRules(int durationSeconds, int killLimit)
+        public RoomRules(int durationSeconds, int killLimit, RoomMode mode = RoomMode.FreeForAll)
         {
             DurationSeconds = durationSeconds;
             KillLimit = killLimit;
+            Mode = mode;
         }
 
+        public RoomMode Mode { get; }
         public int DurationSeconds { get; }
 
-        /// <summary>Số lần hạ để thắng sớm; 0 là không giới hạn.</summary>
+        /// <summary>Số lần hạ để thắng sớm, tính theo người hoặc theo đội; 0 là không giới hạn.</summary>
         public int KillLimit { get; }
     }
 
@@ -31,6 +39,9 @@ namespace ARLaserTag.Multiplayer
     {
         public int Slot { get; internal set; }
         public string Name { get; internal set; }
+
+        /// <summary>0 hoặc 1; chỉ có nghĩa khi đấu theo đội.</summary>
+        public int Team { get; internal set; }
         public int Avatar { get; internal set; }
 
         /// <summary>Vị trí hai khẩu súng mang theo trong danh sách súng.</summary>
@@ -61,6 +72,8 @@ namespace ARLaserTag.Multiplayer
     /// <summary>Toàn bộ tình trạng phòng. Chủ phòng giữ bản gốc và gửi lại cả bản mỗi khi có thay đổi.</summary>
     public sealed class RoomState
     {
+        public const int TeamCount = 2;
+
         internal readonly List<RoomPlayer> PlayerList = new List<RoomPlayer>(8);
 
         public RoomPhase Phase { get; internal set; }
@@ -70,6 +83,9 @@ namespace ARLaserTag.Multiplayer
 
         /// <summary>Giờ chủ phòng mà giai đoạn hiện tại kết thúc.</summary>
         public double PhaseEndsAt { get; internal set; }
+
+        /// <summary>Đội thắng do chủ phòng kết luận khi hết trận; -1 là hòa hoặc không đấu theo đội.</summary>
+        public int WinningTeam { get; internal set; } = -1;
 
         /// <summary>Đang đếm ngược hoặc đang đấu.</summary>
         public bool InMatch => Phase == RoomPhase.Countdown || Phase == RoomPhase.Playing;
@@ -83,12 +99,36 @@ namespace ARLaserTag.Multiplayer
             return null;
         }
 
-        /// <summary>Có thể bắt đầu: từ hai người, ai cũng căn chỉnh xong, khách đều đã sẵn sàng.</summary>
+        /// <summary>Hai người cùng phe nên không gây sát thương cho nhau.</summary>
+        public bool AreAllies(RoomPlayer a, RoomPlayer b) => Rules.Mode == RoomMode.Teams && a.Team == b.Team;
+
+        public int TeamSize(int team)
+        {
+            int count = 0;
+            for (int i = 0; i < PlayerList.Count; i++)
+                if (PlayerList[i].Team == team) count++;
+            return count;
+        }
+
+        /// <summary>Điểm của một đội, tính cả người đã rời giữa trận.</summary>
+        public int TeamScore(int team)
+        {
+            int score = 0;
+            for (int i = 0; i < PlayerList.Count; i++)
+                if (PlayerList[i].Team == team) score += PlayerList[i].Kills;
+            return score;
+        }
+
+        /// <summary>Đủ người, và đủ hai đội nếu đấu theo đội.</summary>
+        public bool HasEnoughPlayers =>
+            PlayerList.Count >= 2 && (Rules.Mode != RoomMode.Teams || (TeamSize(0) > 0 && TeamSize(1) > 0));
+
+        /// <summary>Có thể bắt đầu: đủ người, ai cũng căn chỉnh xong, khách đều đã sẵn sàng.</summary>
         public bool CanStart
         {
             get
             {
-                if (Phase != RoomPhase.Lobby || PlayerList.Count < 2) return false;
+                if (Phase != RoomPhase.Lobby || !HasEnoughPlayers) return false;
                 for (int i = 0; i < PlayerList.Count; i++)
                 {
                     RoomPlayer p = PlayerList[i];
@@ -109,6 +149,16 @@ namespace ARLaserTag.Multiplayer
                 return order != 0 ? order : a.Slot.CompareTo(b.Slot);
             });
             return ranking;
+        }
+
+        /// <summary>Thắng trận: thuộc đội thắng, hoặc một mình đứng đầu khi không chia đội.</summary>
+        public bool IsWinner(RoomPlayer player)
+        {
+            if (Rules.Mode == RoomMode.Teams) return player.Team == WinningTeam;
+            if (RankOf(player) != 1) return false;
+            for (int i = 0; i < PlayerList.Count; i++)
+                if (PlayerList[i] != player && RankOf(PlayerList[i]) == 1) return false;
+            return true;
         }
 
         /// <summary>Thứ hạng từ 1; những người bằng điểm nhau cùng hạng.</summary>

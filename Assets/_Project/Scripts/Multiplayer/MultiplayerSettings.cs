@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ARLaserTag.Multiplayer
 {
-    /// <summary>Thông số phòng chơi mạng nội bộ và luật Đấu Tự Do.</summary>
+    /// <summary>Thông số phòng chơi mạng nội bộ và luật đấu giữa người với người.</summary>
     [CreateAssetMenu(menuName = "AR Laser Tag/Chơi mạng", fileName = "MultiplayerSettings")]
     public sealed class MultiplayerSettings : ScriptableObject
     {
@@ -46,7 +46,7 @@ namespace ARLaserTag.Multiplayer
         [SerializeField, Range(0f, 1f)] private float _burstSeconds = 0.3f;
         [SerializeField, Range(0f, 1f)] private float _reloadToleranceSeconds = 0.25f;
 
-        [Header("Đấu Tự Do")]
+        [Header("Luật đấu")]
         [SerializeField, Min(1f)] private float _health = 100f;
         [SerializeField, Min(0f)] private float _respawnSeconds = 5f;
         [SerializeField, Min(0f)] private float _spawnProtectionSeconds = 2f;
@@ -54,6 +54,8 @@ namespace ARLaserTag.Multiplayer
         [SerializeField] private int[] _durationsSeconds = { 180, 300, 600 };
         [Tooltip("Số lần hạ để thắng sớm; 0 là không giới hạn.")]
         [SerializeField] private int[] _killLimits = { 0, 10, 20 };
+        [Tooltip("Màu nhận diện của hai đội; tên đội trong vi.txt phải khớp với màu.")]
+        [SerializeField] private Color[] _teamColors = { new Color(0f, 0.898f, 1f), new Color(1f, 0.54f, 0f) };
 
         public int GamePort => _gamePort;
         public int DiscoveryPort => _discoveryPort;
@@ -80,5 +82,6 @@ namespace ARLaserTag.Multiplayer
         public float CountdownSeconds => _countdownSeconds;
         public IReadOnlyList<int> DurationsSeconds => _durationsSeconds;
         public IReadOnlyList<int> KillLimits => _killLimits;
+        public IReadOnlyList<Color> TeamColors => _teamColors;
     }
 }

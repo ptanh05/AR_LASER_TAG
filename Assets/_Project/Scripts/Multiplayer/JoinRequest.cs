@@ -8,7 +8,7 @@ namespace ARLaserTag.Multiplayer
     public sealed class JoinRequest
     {
         /// <summary>Tăng khi đổi định dạng gói tin.</summary>
-        internal const byte Protocol = 1;
+        internal const byte Protocol = 2;
 
         public JoinRequest(string version, Guid token, string name, int avatar, int primary, int secondary)
         {

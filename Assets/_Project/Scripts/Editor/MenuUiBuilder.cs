@@ -256,16 +256,17 @@ namespace ARLaserTag.Editor
             Inset(stats, 28f, 28f, 28f, 96f);
             TMP_Text matches = StatRow("profile.matches", 0), kills = StatRow("profile.kills", 1);
             TMP_Text accuracy = StatRow("profile.accuracy", 2), time = StatRow("profile.time", 3);
+            TMP_Text versus = StatRow("profile.versus", 4);
 
             return Finish<ProfileScreen>(root,
                 ("_backButton", back), ("_avatars", avatars), ("_avatar", avatar), ("_nameInput", input),
                 ("_avatarButtons", buttons), ("_avatarMarks", marks), ("_matchesText", matches), ("_killsText", kills),
-                ("_accuracyText", accuracy), ("_timeText", time));
+                ("_accuracyText", accuracy), ("_timeText", time), ("_versusText", versus));
 
             TMP_Text StatRow(string key, int row)
             {
                 Image panel = BuildPanel(key, stats, CellColor);
-                PlaceInGrid(panel.rectTransform, row, 1, 4, 14f);
+                PlaceInGrid(panel.rectTransform, row, 1, 5, 14f);
                 TextMeshProUGUI label = BuildLabel(key, panel.transform, 32f, MutedTextColor);
                 label.alignment = TextAlignmentOptions.Left;
                 Inset(label.rectTransform, 28f, 0f, 240f, 0f);
@@ -839,6 +840,8 @@ namespace ARLaserTag.Editor
             text.fontSizeMin      = smallest;
             text.fontSizeMax      = text.fontSize;
             text.textWrappingMode = TextWrappingModes.NoWrap;
+            // Co chữ tính theo bước chữ, còn nét đậm vẽ lấn ra ngoài bước chữ một chút.
+            text.margin           = new Vector4(3f, 0f, 3f, 0f);
         }
 
         // ---------------------------------------------------------------------

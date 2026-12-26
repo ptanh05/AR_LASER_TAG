@@ -17,6 +17,8 @@ namespace ARLaserTag.UI
         public IReadOnlyList<Button> Buttons => _buttons;
         public int Selected { get; private set; }
 
+        public event Action<int> Changed;
+
         public void Setup(IReadOnlyList<string> labels, int selected)
         {
             if (labels.Count != _buttons.Length)
@@ -34,6 +36,7 @@ namespace ARLaserTag.UI
         {
             Selected = index;
             for (int i = 0; i < _marks.Length; i++) _marks[i].SetActive(i == index);
+            Changed?.Invoke(index);
         }
     }
 }

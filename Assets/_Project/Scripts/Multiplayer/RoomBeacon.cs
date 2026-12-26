@@ -18,6 +18,7 @@ namespace ARLaserTag.Multiplayer
         public int Players { get; internal set; }
         public int MaxPlayers { get; internal set; }
         public bool InLobby { get; internal set; }
+        public RoomMode Mode { get; internal set; }
 
         /// <summary>Địa chỉ nơi gửi; lấy từ gói tin chứ không tin nội dung.</summary>
         public IPAddress Address { get; internal set; }
@@ -33,6 +34,7 @@ namespace ARLaserTag.Multiplayer
             writer.Write((byte)Players);
             writer.Write((byte)MaxPlayers);
             writer.Write(InLobby);
+            writer.Write((byte)Mode);
             writer.Write(Version);
             writer.Write(HostName);
             writer.Flush();
@@ -49,15 +51,17 @@ namespace ARLaserTag.Multiplayer
                 foreach (byte expected in k_Magic)
                     if (reader.ReadByte() != expected) return null;
                 if (reader.ReadByte() != JoinRequest.Protocol) return null;
-                return new RoomNotice
+                var notice = new RoomNotice
                 {
                     Port = reader.ReadUInt16(),
                     Players = reader.ReadByte(),
                     MaxPlayers = reader.ReadByte(),
                     InLobby = reader.ReadBoolean(),
+                    Mode = (RoomMode)reader.ReadByte(),
                     Version = reader.ReadString(),
                     HostName = Player.PlayerDataService.CleanName(reader.ReadString())
                 };
+                return Enum.IsDefined(typeof(RoomMode), notice.Mode) ? notice : null;
             }
             catch (Exception e) when (e is IOException || e is FormatException || e is ArgumentException)
             {
@@ -180,7 +184,7 @@ namespace ARLaserTag.Multiplayer
                 RoomNotice old = _rooms[i];
                 if (!old.Address.Equals(notice.Address) || old.Port != notice.Port) continue;
                 _rooms[i] = notice;
-                return old.Players != notice.Players || old.InLobby != notice.InLobby
+                return old.Players != notice.Players || old.InLobby != notice.InLobby || old.Mode != notice.Mode
                     || old.HostName != notice.HostName || old.Version != notice.Version;
             }
             if (_rooms.Count >= 16) return false;

@@ -37,9 +37,20 @@ Hai đến bốn người trong cùng căn phòng, chung Wi-Fi, ai cũng là đ�
 | Hồi sinh | Sau 5 giây, được bảo vệ 2 giây |
 | Đếm ngược | 5 giây |
 
-Người có nhiều lần hạ nhất thắng; bằng nhau thì người bị hạ ít hơn xếp trên. Người bị hạ được nhắc đứng yên, không phải chạy về chỗ nào. Không có boss hay mục tiêu trong trận. Kết quả không tính vào kỷ lục cá nhân.
+Người có nhiều lần hạ nhất thắng; bằng nhau thì người bị hạ ít hơn xếp trên. Người bị hạ được nhắc đứng yên, không phải chạy về chỗ nào. Không có boss hay mục tiêu trong trận. Hồ sơ chỉ đếm số trận và số lần thắng trên máy, không tính vào kỷ lục cá nhân.
 
 Đồ đạc thật trong phòng không chắn đạn, vì game không biết chúng ở đâu.
+
+## Đấu Theo Đội
+
+Dùng chung luật và bảng số với Đấu Tự Do, khác ở các điểm sau:
+
+- Hai đội: Đội Xanh và Đội Cam. Người vào phòng được xếp vào đội ít người hơn và tự đổi đội được ở Phòng chờ. Mỗi đội cần ít nhất một người.
+- Điểm đội là tổng số lần hạ của cả đội, kể cả người đã rời trận. Đội đạt giới hạn trước, hoặc nhiều điểm hơn khi hết giờ, thì thắng; bằng nhau thì hòa.
+- Bắn trúng đồng đội không gây sát thương và tia đạn đi xuyên qua.
+- Một đội không còn ai trong trận thì đội kia thắng ngay.
+
+Màu đội luôn đi kèm tên đội, để người khó phân biệt màu vẫn chơi được.
 
 ## Điểm (khi chơi một mình)
 
@@ -78,4 +89,4 @@ Sáu súng mở sẵn ngay từ đầu. Ván tính giờ mang hai súng, tập t
 
 ## Chưa có trong bản này
 
-Đấu Theo Đội và Sinh Tồn Đồng Đội (M11), cấp độ và phần thưởng (M10). Độ khó mới được thử bằng test tự động, chưa có người chơi thật.
+Sinh Tồn Đồng Đội (M11), cấp độ và phần thưởng (M10). Độ khó mới được thử bằng test tự động, chưa có người chơi thật.

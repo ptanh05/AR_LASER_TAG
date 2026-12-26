@@ -5,6 +5,35 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — M11 Đấu Theo Đội (chờ hai điện thoại thật)
+
+### Thêm mới
+- Chế độ Đấu Theo Đội: Đội Xanh và Đội Cam, điểm tính chung cả đội, đồng đội bắn trúng nhau không mất máu.
+- Chọn chế độ ở màn hình Tạo phòng; nút Đổi đội ở Phòng chờ; tên đội luôn đi kèm màu.
+- Hồ sơ đếm số trận đấu với bạn bè và số trận thắng. Số này chỉ để tự xem, không dùng để trao thưởng.
+- `RoomTexts.cs`, `M11_PLAN.md`.
+
+### Thay đổi
+- Giao thức phòng lên số 2. Hai máy khác giao thức không thấy phòng của nhau.
+- `ARSmokeTest.unity` và `ShotEffects.prefab` được tạo lại.
+
+### Sửa lỗi
+- Chữ trên nút Căn chỉnh lại lấn quá mép ô.
+
+### Kết quả kiểm thử ngày 26/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Test EditMode | 844/844 đạt |
+| Test PlayMode bằng XR Simulation | 79/79 đạt, gồm một trận Đấu Theo Đội chơi từ đầu đến cuối bằng nút bấm |
+| Giao diện | Đã xem ảnh chụp các màn hình phòng ở 2400×1080 và 1600×1200 |
+| Điện thoại thật, Wi-Fi thật | **Chưa kiểm tra** |
+
+### Vấn đề đã biết
+- Đội không tự cân lại khi có người rời giữa trận.
+
+---
+
 ## [Chưa phát hành] — M8 và M9 phần A (chờ hai điện thoại thật)
 
 ### Thêm mới

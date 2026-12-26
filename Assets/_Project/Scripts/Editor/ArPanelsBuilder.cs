@@ -315,9 +315,9 @@ namespace ARLaserTag.Editor
 
             Image bar = BuildPanel("VersusBar", root, BarColor);
             Place(bar.rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(760f, 120f));
-            TextMeshProUGUI time = Number("VersusTimeText", "versus.time", 0, Color.white);
-            TextMeshProUGUI kills = Number("VersusKillsText", "versus.kills", 1, AccentColor);
-            TextMeshProUGUI rank = Number("VersusRankText", "versus.rank", 2, FireColor);
+            (TextMeshProUGUI time, _) = Number("VersusTimeText", "versus.time", 0, Color.white);
+            (TextMeshProUGUI kills, TMP_Text killsCaption) = Number("VersusKillsText", "versus.kills", 1, AccentColor);
+            (TextMeshProUGUI rank, TMP_Text rankCaption) = Number("VersusRankText", "versus.rank", 2, FireColor);
 
             // Máu nằm ngay trên thanh súng, gần chỗ mắt nhìn số đạn.
             Image health = BuildPanel("HealthBar", root, BarColor);
@@ -343,9 +343,10 @@ namespace ARLaserTag.Editor
             OneLine(bannerDetail, 24f);
             Fill(bannerDetail.rectTransform, Vector2.zero, new Vector2(1f, 0.46f), 28f, 14f, 28f);
 
-            TextMeshProUGUI countdown = BuildText("VersusCountdownText", root, 220f, Color.white);
+            // Nằm dưới bảng tin giữa màn hình vì hai thứ cùng hiện lúc đếm ngược.
+            TextMeshProUGUI countdown = BuildText("VersusCountdownText", root, 180f, Color.white);
             countdown.font = TitleFont;
-            Place(countdown.rectTransform, Center, new Vector2(0f, 20f), new Vector2(500f, 260f));
+            Place(countdown.rectTransform, BottomCenter, new Vector2(0f, 280f), new Vector2(500f, 200f));
 
             RectTransform feed = BuildRect("KillFeed", root);
             Place(feed, TopRight, new Vector2(-20f, -20f), new Vector2(430f, 132f));
@@ -363,14 +364,15 @@ namespace ARLaserTag.Editor
 
             var hud = root.gameObject.AddComponent<VersusHud>();
             Wire(hud,
-                ("_timeText", time), ("_killsText", kills), ("_rankText", rank), ("_pingText", ping),
+                ("_timeText", time), ("_killsText", kills), ("_killsCaption", killsCaption), ("_rankText", rank),
+                ("_rankCaption", rankCaption), ("_pingText", ping),
                 ("_healthFill", fill.rectTransform), ("_healthGraphic", fill), ("_healthText", healthText),
                 ("_protectedLabel", shield.gameObject), ("_countdownText", countdown), ("_banner", banner.gameObject),
                 ("_bannerTitle", bannerTitle), ("_bannerDetail", bannerDetail), ("_flash", flash), ("_feed", lines));
             root.gameObject.SetActive(false);
             return (feed, ping.transform);
 
-            TextMeshProUGUI Number(string name, string captionKey, int column, Color color)
+            (TextMeshProUGUI, TMP_Text) Number(string name, string captionKey, int column, Color color)
             {
                 RectTransform cell = BuildRect(name + "Cell", bar.transform);
                 PlaceInGrid(cell, column, 3, 1, 0f);
@@ -378,8 +380,10 @@ namespace ARLaserTag.Editor
                 number.font = TitleFont;
                 OneLine(number, 36f);
                 Fill(number.rectTransform, new Vector2(0f, 0.3f), Vector2.one, 8f, 0f, 8f);
-                Fill(BuildLabel(captionKey, cell, 26f, MutedTextColor).rectTransform, Vector2.zero, new Vector2(1f, 0.34f), 0f, 8f);
-                return number;
+                TextMeshProUGUI caption = BuildLabel(captionKey, cell, 26f, MutedTextColor);
+                caption.name = name.Replace("Text", "Caption");
+                Fill(caption.rectTransform, Vector2.zero, new Vector2(1f, 0.34f), 0f, 8f);
+                return (number, caption);
             }
 
             static void OneLine(TMP_Text text, float smallest)

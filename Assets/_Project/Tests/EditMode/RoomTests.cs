@@ -43,9 +43,9 @@ namespace ARLaserTag.Tests.EditMode
         public readonly List<ExplosionSeen> Explosions = new List<ExplosionSeen>();
         public double Now = 100;
 
-        public RoomRig(int duration = 180, int killLimit = 0)
+        public RoomRig(int duration = 180, int killLimit = 0, RoomMode mode = RoomMode.FreeForAll)
         {
-            Server = new RoomServer(Settings, Weapons, "1", new RoomRules(duration, killLimit),
+            Server = new RoomServer(Settings, Weapons, "1", new RoomRules(duration, killLimit, mode),
                 new ArenaSize(4f, 5f), this);
             Server.ShotRejected += (_, verdict) => Rejected.Add(verdict);
         }
@@ -483,6 +483,156 @@ namespace ARLaserTag.Tests.EditMode
         }
     }
 
+    public class RoomTeamTests
+    {
+        /// <summary>An và Chi (0, 2) đội Xanh, Bình (1) đội Cam; An đứng đối diện Bình.</summary>
+        private static RoomRig ThreePlaying(int primary = RoomRig.Sniper, int killLimit = 0, int duration = 180)
+        {
+            var rig = new RoomRig(duration, killLimit, RoomMode.Teams);
+            for (ulong i = 0; i < 3; i++) rig.Join(i, primary: primary, secondary: RoomRig.Pistol);
+            rig.Play(0, 1, 2);
+            return rig;
+        }
+
+        private static void Kill(RoomRig rig, ulong from, ulong to)
+        {
+            int before = rig.Player((int)from).Kills;
+            for (int i = 0; i < 12 && rig.Player((int)from).Kills == before; i++)
+            {
+                rig.ShootAt(from, to, RoomRig.Sniper);
+                rig.Run(1.5);
+            }
+            Assert.AreEqual(before + 1, rig.Player((int)from).Kills, "phải hạ được");
+        }
+
+        [Test]
+        public void Join_FillsTheSmallerTeam_AndEveryoneSeesTheSameTeams()
+        {
+            var rig = new RoomRig(mode: RoomMode.Teams);
+            for (ulong i = 0; i < 4; i++) rig.Join(i);
+            CollectionAssert.AreEqual(new[] { 0, 1, 0, 1 }, rig.Clients[3].State.Players.Select(p => p.Team));
+            Assert.AreEqual(RoomMode.Teams, rig.Clients[3].State.Rules.Mode);
+            rig.Drop(0);
+            rig.Drop(2);
+            rig.Join(5);
+            Assert.AreEqual(0, rig.Clients[5].Me.Team);
+        }
+
+        [Test]
+        public void SwitchTeam_OnlyForYourselfInTheLobby()
+        {
+            var rig = new RoomRig(mode: RoomMode.Teams);
+            rig.Join(0);
+            rig.Join(1);
+            rig.Clients[1].SendTeam(0);
+            rig.Server.Tick(rig.Now);
+            Assert.AreEqual(0, rig.Clients[0].State.Find(1).Team);
+            foreach (ulong id in new ulong[] { 0, 1 })
+            {
+                rig.Clients[id].SendCalibrated(true);
+                rig.Clients[id].SendReady(true);
+            }
+            Assert.IsFalse(rig.Server.TryStartMatch(), "một đội không có ai thì không bắt đầu được");
+            rig.Clients[1].SendTeam(1);
+            rig.Play(0, 1);
+            rig.Clients[1].SendTeam(0);
+            Assert.AreEqual(1, rig.Player(1).Team, "đang đấu thì không đổi đội được");
+
+            var solo = new RoomRig();
+            solo.Join(0);
+            solo.Clients[0].SendTeam(1);
+            Assert.AreEqual(0, solo.Player(0).Team, "không chia đội thì bỏ qua");
+        }
+
+        [Test]
+        public void Ally_IsNotHurt_AndDoesNotShieldTheEnemy()
+        {
+            RoomRig rig = ThreePlaying();
+            rig.ShootAt(0, 2, RoomRig.Sniper);
+            CollectionAssert.IsEmpty(rig.Hits);
+            Assert.AreEqual(100f, rig.Player(2).Health);
+
+            rig.Run(1.5);
+            rig.Place(2, new Vector3(0f, 1.4f, 1.5f), 180f);
+            rig.Run(0.4);
+            rig.ShootAt(0, 1, RoomRig.Sniper);
+            Assert.AreEqual(1, rig.Hits.Single().Victim, "tia bắn xuyên qua đồng đội");
+            CollectionAssert.IsEmpty(rig.Rejected);
+        }
+
+        [Test]
+        public void Blast_SparesAllies()
+        {
+            RoomRig rig = ThreePlaying(RoomRig.Cannon);
+            rig.ShootAt(0, 1, RoomRig.Cannon);
+            rig.Run(0.6);
+            Assert.AreEqual(1, rig.Hits.Single().Victim);
+            Assert.AreEqual(100f, rig.Player(2).Health);
+        }
+
+        [Test]
+        public void TeamLimit_AddsUpBothPlayers_AndNamesTheWinner()
+        {
+            RoomRig rig = ThreePlaying(killLimit: 2);
+            Kill(rig, 0, 1);
+            Assert.AreEqual(RoomPhase.Playing, rig.Server.State.Phase);
+            rig.Run(rig.Settings.RespawnSeconds + rig.Settings.SpawnProtectionSeconds);
+            rig.Place(2, new Vector3(1.5f, 1.4f, 0f));
+            rig.Run(0.4);
+            Kill(rig, 2, 1);
+            RoomState seen = rig.Clients[1].State;
+            Assert.AreEqual(RoomPhase.Ended, seen.Phase);
+            Assert.AreEqual(2, seen.TeamScore(0));
+            Assert.AreEqual(0, seen.WinningTeam);
+            Assert.IsTrue(seen.IsWinner(seen.Find(2)));
+            Assert.IsFalse(seen.IsWinner(seen.Find(1)));
+
+            rig.Server.ReturnToLobby();
+            Assert.AreEqual(1, rig.Player(1).Team, "về phòng chờ vẫn giữ đội");
+            rig.Play(0, 1, 2);
+            Assert.AreEqual(-1, rig.Clients[1].State.WinningTeam);
+        }
+
+        [Test]
+        public void Time_EndsInADrawOrWithTheLeader()
+        {
+            RoomRig draw = ThreePlaying(duration: 5);
+            draw.Run(5);
+            Assert.AreEqual(RoomPhase.Ended, draw.Server.State.Phase);
+            Assert.AreEqual(-1, draw.Clients[0].State.WinningTeam);
+            Assert.IsFalse(draw.Server.State.IsWinner(draw.Player(0)));
+
+            RoomRig ahead = ThreePlaying(duration: 10);
+            Kill(ahead, 1, 0);
+            ahead.Run(10);
+            Assert.AreEqual(1, ahead.Clients[0].State.WinningTeam);
+        }
+
+        [Test]
+        public void TeamThatLeavesForGood_Loses_ButOneMissingMateDoesNotEndIt()
+        {
+            RoomRig rig = ThreePlaying(duration: 600);
+            rig.Drop(2);
+            rig.Run(rig.Settings.ReconnectSeconds + 1);
+            Assert.AreEqual(RoomPhase.Playing, rig.Server.State.Phase, "đội Xanh vẫn còn An");
+            Kill(rig, 1, 0);
+            rig.Drop(1);
+            rig.Run(rig.Settings.ReconnectSeconds + 1);
+            Assert.AreEqual(RoomPhase.Ended, rig.Server.State.Phase);
+            Assert.AreEqual(0, rig.Server.State.WinningTeam, "đội bỏ đi thua dù đang dẫn điểm");
+        }
+
+        [Test]
+        public void FreeForAll_WinnerIsAloneAtTheTop()
+        {
+            RoomRig rig = RoomRig.TwoPlaying(RoomRig.Sniper);
+            Assert.IsFalse(rig.Server.State.IsWinner(rig.Player(0)), "hòa");
+            Kill(rig, 0, 1);
+            Assert.IsTrue(rig.Server.State.IsWinner(rig.Player(0)));
+            Assert.IsFalse(rig.Server.State.IsWinner(rig.Player(1)));
+        }
+    }
+
     public class RoomPieceTests
     {
         [Test]
@@ -546,10 +696,11 @@ namespace ARLaserTag.Tests.EditMode
         public void Notice_RoundTripsAndIgnoresOtherPrograms()
         {
             byte[] bytes = new RoomNotice
-                { Port = 47777, Players = 2, MaxPlayers = 4, InLobby = true, HostName = "Bình", Version = "0.1" }.ToBytes();
+                { Port = 47777, Players = 2, MaxPlayers = 4, InLobby = true, Mode = RoomMode.Teams, HostName = "Bình", Version = "0.1" }.ToBytes();
             RoomNotice back = RoomNotice.FromBytes(bytes, bytes.Length);
             Assert.AreEqual("Bình", back.HostName);
             Assert.AreEqual(47777, back.Port);
+            Assert.AreEqual(RoomMode.Teams, back.Mode);
             Assert.IsNull(RoomNotice.FromBytes(new byte[] { 1, 2, 3 }, 3));
             for (int length = 0; length < bytes.Length; length++) Assert.IsNull(RoomNotice.FromBytes(bytes, length));
         }

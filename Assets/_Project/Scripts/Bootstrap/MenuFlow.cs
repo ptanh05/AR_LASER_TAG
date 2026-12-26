@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ARLaserTag.Gameplay;
+using ARLaserTag.Multiplayer;
 using ARLaserTag.Player;
 using ARLaserTag.UI;
 using UnityEngine;
@@ -130,9 +131,9 @@ namespace ARLaserTag.Bootstrap
         public void OpenSettings() => _navigator.Push(_settings);
 
         /// <summary>Chọn hai khẩu súng cho trận nhiều người.</summary>
-        public void OpenRoomLoadout()
+        public void OpenRoomLoadout(RoomMode mode)
         {
-            _loadout.SetForRoom();
+            _loadout.SetForRoom(mode);
             _navigator.Push(_loadout);
         }
 

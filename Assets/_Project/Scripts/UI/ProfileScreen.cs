@@ -21,6 +21,7 @@ namespace ARLaserTag.UI
         [SerializeField] private TMP_Text _killsText;
         [SerializeField] private TMP_Text _accuracyText;
         [SerializeField] private TMP_Text _timeText;
+        [SerializeField] private TMP_Text _versusText;
 
         protected override void OnSetup()
         {
@@ -50,6 +51,7 @@ namespace ARLaserTag.UI
             _killsText.text = stats.kills.ToString("N0", TextCatalog.Numbers);
             _accuracyText.text = Texts.Format("format.percent", stats.shots > 0 ? 100f * stats.hits / stats.shots : 0f);
             _timeText.text = Texts.Format("format.minutes", stats.playSeconds / 60f);
+            _versusText.text = Texts.Format("profile.versus_value", stats.versusMatches, stats.versusWins);
         }
 
         private void SetName(string name)

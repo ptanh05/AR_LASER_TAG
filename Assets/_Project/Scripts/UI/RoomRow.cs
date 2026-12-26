@@ -23,7 +23,7 @@ namespace ARLaserTag.UI
             _statusText.text = !sameVersion ? texts.Get("join.other_version")
                 : !room.InLobby ? texts.Get("join.in_match")
                 : full ? texts.Get("join.full")
-                : texts.Format("join.players", room.Players, room.MaxPlayers);
+                : texts.Format("join.players", room.Players, room.MaxPlayers, RoomTexts.ModeName(texts, room.Mode));
             _button.interactable = sameVersion && room.InLobby && !full;
         }
     }

@@ -126,6 +126,16 @@ namespace ARLaserTag.Player
             return rank;
         }
 
+        /// <summary>Ghi một trận nhiều người đã chơi hết. Chỉ để người chơi tự xem, không dùng để trao thưởng.</summary>
+        public void RecordVersus(bool won, float seconds)
+        {
+            PlayerStats stats = _data.stats;
+            stats.versusMatches++;
+            if (won) stats.versusWins++;
+            stats.playSeconds += Mathf.Max(0f, seconds);
+            SaveAndNotify();
+        }
+
         /// <summary>Điểm cao của một chế độ, cao nhất đứng đầu; bằng điểm thì ván cũ đứng trước.</summary>
         public List<MatchRecord> Records(string modeId)
         {

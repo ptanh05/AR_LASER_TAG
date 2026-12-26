@@ -77,6 +77,8 @@ namespace ARLaserTag.Multiplayer
 
         public void SendReady(bool ready) => SendFlag(UpKind.Ready, ready);
 
+        public void SendTeam(int team) => SendFlag(UpKind.Team, team == 1);
+
         public void SendLoadout(int primary, int secondary)
         {
             if (Slot < 0) return;

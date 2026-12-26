@@ -35,6 +35,7 @@ namespace ARLaserTag.Bootstrap
         private bool? _sentCalibrated;
         private int _sentPrimary;
         private int _sentSecondary;
+        private double _matchStartedAt;
 
         /// <summary>Chỉ mở phòng trong máy này, dùng khi chạy test trên máy tính.</summary>
         internal static bool LoopbackForTests;
@@ -77,9 +78,10 @@ namespace ARLaserTag.Bootstrap
             _join.CancelButton.onClick.AddListener(_session.Leave);
             _create.CreateRequested += Create;
 
-            _lobby.PrimaryButton.onClick.AddListener(menu.OpenRoomLoadout);
-            _lobby.SecondaryButton.onClick.AddListener(menu.OpenRoomLoadout);
+            _lobby.PrimaryButton.onClick.AddListener(OpenLoadout);
+            _lobby.SecondaryButton.onClick.AddListener(OpenLoadout);
             _lobby.CalibrateButton.onClick.AddListener(OpenArena);
+            _lobby.TeamButton.onClick.AddListener(SwitchTeam);
             _lobby.ReadyButton.onClick.AddListener(ToggleReady);
             _lobby.StartButton.onClick.AddListener(() => _session.Server?.TryStartMatch());
 
@@ -194,7 +196,11 @@ namespace ARLaserTag.Bootstrap
             _phase = state.Phase;
             if (before != _phase)
             {
-                if (InMatch && !wasInMatch) MatchStarted?.Invoke();
+                if (InMatch && !wasInMatch)
+                {
+                    _matchStartedAt = NetSession.Now;
+                    MatchStarted?.Invoke();
+                }
                 else if (_phase == RoomPhase.Ended) ShowResult(state);
                 else if (_phase == RoomPhase.Lobby) ShowLobby();
             }
@@ -217,6 +223,9 @@ namespace ARLaserTag.Bootstrap
         private void ShowResult(RoomState state)
         {
             MatchEnded?.Invoke();
+            RoomPlayer me = _session.Client.Me;
+            if (me != null)
+                _context.Player.RecordVersus(state.IsWinner(me), (float)(NetSession.Now - _matchStartedAt));
             _result.Show(state, _session.Client.Slot);
             MenuNeeded?.Invoke();
             _menu.ShowOnly(_result);
@@ -259,6 +268,17 @@ namespace ARLaserTag.Bootstrap
         {
             RoomPlayer me = _session.Client?.Me;
             if (me != null) _session.Client.SendReady(!me.Ready);
+        }
+
+        private void OpenLoadout()
+        {
+            if (_session.Client != null) _menu.OpenRoomLoadout(_session.Client.State.Rules.Mode);
+        }
+
+        private void SwitchTeam()
+        {
+            RoomPlayer me = _session.Client?.Me;
+            if (me != null) _session.Client.SendTeam(1 - me.Team);
         }
 
         private void CloseMatchMenu()

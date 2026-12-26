@@ -24,6 +24,8 @@ profile.matches = Số ván
 profile.kills = Mục tiêu đã hạ
 profile.accuracy = Độ chính xác
 profile.time = Thời gian chơi
+profile.versus = Đấu với bạn bè
+profile.versus_value = {0:N0} trận  ·  thắng {1:N0}
 
 mode.title = CHỌN CHẾ ĐỘ
 mode.best = Điểm cao: {0:N0}
@@ -124,7 +126,6 @@ boss.shield = ĐANG BẬT KHIÊN
 boss.arrived = BOSS XUẤT HIỆN
 boss.defeated = ĐÃ HẠ BOSS
 
-versus.name = Đấu Tự Do
 versus.time = Thời gian
 versus.kills = Hạ gục
 versus.rank = Hạng
@@ -136,6 +137,17 @@ versus.respawn_in = Trở lại sau {0} giây. Đứng yên và nhìn xung quanh
 versus.reconnecting = MẤT KẾT NỐI
 versus.reconnecting_detail = Đang nối lại với phòng. Kiểm tra Wi-Fi nếu chờ lâu.
 versus.lost_position = (mất vị trí)
+versus.my_team = {0} (bạn)
+versus.your_team = BẠN Ở {0}
+versus.team_note = Đồng đội mang cùng màu với bạn. Bắn trúng đồng đội không gây sát thương.
+
+team.first = Đội Xanh
+team.second = Đội Cam
+
+room_mode.free_for_all.name = Đấu Tự Do
+room_mode.free_for_all.desc = Ai cũng là đối thủ của nhau. Người hạ được nhiều nhất sẽ thắng.
+room_mode.teams.name = Đấu Theo Đội
+room_mode.teams.desc = Chia thành Đội Xanh và Đội Cam, điểm tính chung cả đội. Mỗi đội cần ít nhất một người.
 
 room.minutes = {0} phút
 room.kill_limit = {0} lần hạ
@@ -146,7 +158,7 @@ join.list = Phòng đang mở quanh đây
 join.searching = Đang tìm phòng…\nMọi người phải chung một mạng Wi-Fi.
 join.cannot_search = Máy này không tìm phòng tự động được.\nHãy nhập mã phòng ở bên cạnh.
 join.room_of = Phòng của {0}
-join.players = {0}/{1} người  ·  Chạm để vào
+join.players = {0}/{1} người  ·  {2}  ·  Chạm để vào
 join.full = Phòng đã đủ người
 join.in_match = Đang trong trận
 join.other_version = Khác phiên bản game
@@ -159,17 +171,20 @@ join.create = TẠO PHÒNG
 join.connecting = Đang vào phòng…
 
 create.title = TẠO PHÒNG
+create.mode = Chế độ chơi
 create.duration = Thời gian trận
-create.kill_limit = Kết thúc sớm khi có người đạt
+create.kill_limit = Thắng sớm khi đạt
 create.note = Tối đa 4 người, chung một mạng Wi-Fi và chung một căn phòng. Máy này làm chủ phòng, nên hãy giữ game mở suốt trận.
 create.open = MỞ PHÒNG
 
 lobby.title = PHÒNG CHỜ
 lobby.code = Mã phòng
-lobby.rules = {0} phút  ·  {1}
+lobby.rules = {0}  ·  {1} phút  ·  {2}
 lobby.empty = Chỗ trống
 lobby.me = {0} (bạn)
 lobby.host = Chủ phòng  ·  {0}
+lobby.in_team = {0}  ·  {1}
+lobby.switch_team = Đổi đội
 lobby.not_calibrated = Chưa căn chỉnh
 lobby.not_ready = Chưa sẵn sàng
 lobby.ready = Sẵn sàng
@@ -183,6 +198,7 @@ lobby.hint_calibrate = Hãy căn chỉnh bằng marker A. Mọi người phải 
 lobby.hint_ready = Đã căn chỉnh xong. Bấm Sẵn sàng khi bạn đã vào vị trí.
 lobby.hint_wait_host = Chờ chủ phòng bắt đầu trận.
 lobby.hint_need_players = Cần ít nhất 2 người. Hãy đọc mã phòng cho bạn bè.
+lobby.hint_need_teams = Mỗi đội cần ít nhất 1 người. Bấm Đổi đội để chia lại.
 lobby.hint_wait_players = Chờ mọi người căn chỉnh và sẵn sàng.
 lobby.hint_start = Mọi người đã sẵn sàng. Bạn có thể bắt đầu.
 
@@ -195,6 +211,9 @@ match_menu.leave = Rời trận
 room_result.win = BẠN THẮNG
 room_result.winner = {0} THẮNG
 room_result.draw = HÒA
+room_result.team_win = {0} THẮNG  {1} – {2}
+room_result.team_draw = HÒA  {0} – {1}
+room_result.in_team = {0}  ·  {1}
 room_result.rank = Hạng
 room_result.name = Người chơi
 room_result.kills = Hạ gục

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ARLaserTag.Gameplay;
+using ARLaserTag.Multiplayer;
 using ARLaserTag.Weapons;
 using TMPro;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace ARLaserTag.UI
         [SerializeField] private Button _startButton;
 
         private MatchMode _mode;
+        private RoomMode _roomMode;
         private bool _editingPrimary = true;
 
         public event Action<MatchMode> StartRequested;
@@ -31,7 +33,11 @@ namespace ARLaserTag.UI
         }
 
         /// <summary>Chọn súng cho trận nhiều người: chọn xong thì quay lại phòng chờ, không vào trận từ đây.</summary>
-        public void SetForRoom() => SetMode(null);
+        public void SetForRoom(RoomMode mode)
+        {
+            _roomMode = mode;
+            SetMode(null);
+        }
 
         protected override void OnSetup()
         {
@@ -52,7 +58,7 @@ namespace ARLaserTag.UI
 
         protected override void Refresh()
         {
-            _modeText.text = _mode != null ? Context.ModeName(_mode) : Texts.Get("versus.name");
+            _modeText.text = _mode != null ? Context.ModeName(_mode) : RoomTexts.ModeName(Texts, _roomMode);
             _startButton.gameObject.SetActive(_mode != null);
             WeaponDefinition primary = Context.Primary, secondary = Context.Secondary;
             _primarySlot.Show(primary, Texts.Get("weapon.primary"), _editingPrimary);

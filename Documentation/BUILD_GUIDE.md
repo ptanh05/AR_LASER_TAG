@@ -616,6 +616,7 @@ Cần ít nhất hai điện thoại hỗ trợ ARCore, cài cùng một bản A
 | Độ trễ | Số ms hiện trong trận trên máy 2 (máy chủ phòng không hiện), qua Wi-Fi nhà và qua điểm phát sóng |
 | Rớt mạng | Tắt Wi-Fi máy 2 khoảng 10 giây giữa trận rồi bật lại: có tự vào lại và giữ nguyên điểm không |
 | Kết quả | Bảng kết quả hai máy có giống nhau không |
+| Đấu Theo Đội | Tạo phòng chế độ Đấu Theo Đội: có nhận ra ngay ai là đồng đội không; bắn đồng đội có mất máu không (đúng là không); đội thắng có đúng không |
 | Trận 10 phút | FPS, nhiệt độ và phần trăm pin trước và sau |
 | An toàn | Có lúc nào hai người suýt va vào nhau không |
 
@@ -623,4 +624,4 @@ Nếu hình đối thủ lệch nhiều, cho cả hai máy quét lại marker r�
 
 ---
 
-*Cập nhật lần cuối: M8 và M9 phần A (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+*Cập nhật lần cuối: M11, Đấu Theo Đội (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

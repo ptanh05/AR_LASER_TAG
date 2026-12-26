@@ -223,6 +223,7 @@ namespace ARLaserTag.Multiplayer
                 Version = _me.Version,
                 Players = connected,
                 MaxPlayers = Server.State.MaxPlayers,
+                Mode = Server.State.Rules.Mode,
                 InLobby = Server.State.Phase == RoomPhase.Lobby
             };
         }

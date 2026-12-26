@@ -92,6 +92,7 @@ namespace ARLaserTag.Multiplayer
                 Player = new RoomPlayer
                 {
                     Slot = FreeSlot(),
+                    Team = State.TeamSize(1) < State.TeamSize(0) ? 1 : 0,
                     // Không tin dữ liệu máy khác gửi: tên phải qua cùng bộ lọc như khi nhập tay.
                     Name = PlayerDataService.CleanName(request.Name),
                     Avatar = request.Avatar,
@@ -185,6 +186,7 @@ namespace ARLaserTag.Multiplayer
                 Revive(seat);
             }
             _projectiles.Clear();
+            State.WinningTeam = -1;
             State.Phase = RoomPhase.Countdown;
             State.PhaseEndsAt = _now + _settings.CountdownSeconds;
             _dirty = true;
@@ -267,8 +269,10 @@ namespace ARLaserTag.Multiplayer
 
         private void CheckEnd()
         {
-            int present = 0;
-            bool limitReached = false;
+            int present = 0, limit = State.Rules.KillLimit;
+            bool limitReached = false, teams = State.Rules.Mode == RoomMode.Teams;
+            // Bit thứ n bật khi đội n còn người.
+            int teamsPresent = 0;
             foreach (Seat seat in _seats)
             {
                 RoomPlayer p = seat.Player;
@@ -277,16 +281,29 @@ namespace ARLaserTag.Multiplayer
                     p.Left = true;
                     _dirty = true;
                 }
-                if (!p.Left) present++;
-                if (State.Rules.KillLimit > 0 && p.Kills >= State.Rules.KillLimit) limitReached = true;
+                if (!p.Left)
+                {
+                    present++;
+                    teamsPresent |= 1 << p.Team;
+                }
+                if (limit > 0 && (teams ? State.TeamScore(p.Team) : p.Kills) >= limit) limitReached = true;
             }
+            bool enough = present >= 2 && (!teams || teamsPresent == 3);
             bool timeUp = State.Phase == RoomPhase.Playing && _now >= State.PhaseEndsAt;
-            if (present >= 2 && !limitReached && !timeUp) return;
+            if (enough && !limitReached && !timeUp) return;
 
+            if (teams) State.WinningTeam = WinnerOf(teamsPresent);
             State.Phase = RoomPhase.Ended;
             State.PhaseEndsAt = _now;
             _projectiles.Clear();
             _dirty = true;
+        }
+
+        private int WinnerOf(int teamsPresent)
+        {
+            if (teamsPresent == 1 || teamsPresent == 2) return teamsPresent - 1;
+            int first = State.TeamScore(0), second = State.TeamScore(1);
+            return first == second ? -1 : first > second ? 0 : 1;
         }
 
         private void SendPoses()
@@ -343,6 +360,12 @@ namespace ARLaserTag.Multiplayer
                     reader.ReadValueSafe(out byte primary);
                     reader.ReadValueSafe(out byte secondary);
                     if (State.Phase == RoomPhase.Lobby) SetLoadout(seat.Player, primary, secondary);
+                    break;
+                case UpKind.Team:
+                    reader.ReadValueSafe(out bool second);
+                    if (State.Phase != RoomPhase.Lobby || State.Rules.Mode != RoomMode.Teams) break;
+                    seat.Player.Team = second ? 1 : 0;
+                    _dirty = true;
                     break;
                 case UpKind.Shot:
                     reader.ReadValueSafe(out byte weapon);
@@ -432,7 +455,7 @@ namespace ARLaserTag.Multiplayer
             Seat found = null;
             foreach (Seat seat in _seats)
             {
-                if (seat == shooter || !IsInField(seat) || !seat.Poses.TrySample(time, out Pose pose)) continue;
+                if (!CanHurt(shooter, seat) || !seat.Poses.TrySample(time, out Pose pose)) continue;
                 if (!new PlayerBody(pose, _settings).TryHit(origin, direction, distance, padding, out float d)) continue;
                 distance = d;
                 found = seat;
@@ -440,7 +463,9 @@ namespace ARLaserTag.Multiplayer
             return found;
         }
 
-        private static bool IsInField(Seat seat) => seat.Player.Connected && seat.Player.IsAlive;
+        private bool CanHurt(Seat shooter, Seat victim) =>
+            shooter != victim && victim.Player.Connected && victim.Player.IsAlive
+            && !State.AreAllies(shooter.Player, victim.Player);
 
         private void StepProjectiles(float deltaTime)
         {
@@ -478,7 +503,7 @@ namespace ARLaserTag.Multiplayer
             WeaponDefinition weapon = _weapons[p.WeaponIndex];
             foreach (Seat seat in _seats)
             {
-                if (seat == p.Owner || !IsInField(seat) || !seat.Poses.TrySample(_now, out Pose pose)) continue;
+                if (!CanHurt(p.Owner, seat) || !seat.Poses.TrySample(_now, out Pose pose)) continue;
                 float damage = seat == direct
                     ? weapon.Damage
                     : BlastDamage.At(new PlayerBody(pose, _settings).DistanceTo(point),

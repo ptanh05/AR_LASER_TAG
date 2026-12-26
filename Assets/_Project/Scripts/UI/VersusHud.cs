@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace ARLaserTag.UI
 {
     /// <summary>
-    /// Phần giao diện riêng của trận nhiều người: máu, giờ, số lần hạ, thứ hạng, tin hạ gục và lúc chờ hồi sinh.
+    /// Phần giao diện riêng của trận nhiều người: máu, giờ, điểm của mình hoặc của hai đội, tin hạ gục và lúc chờ hồi sinh.
     /// Chỉ hiện số liệu chủ phòng gửi, không tự tính.
     /// </summary>
     [DisallowMultipleComponent]
@@ -19,7 +19,10 @@ namespace ARLaserTag.UI
         [SerializeField] private Color _lastSecondsColor = new Color(1f, 0.54f, 0f);
         [SerializeField, Min(0)] private int _lastSeconds = 10;
         [SerializeField] private TMP_Text _killsText;
+        [SerializeField] private TMP_Text _killsCaption;
+        [Tooltip("Thứ hạng; khi đấu theo đội thì là điểm đội kia.")]
         [SerializeField] private TMP_Text _rankText;
+        [SerializeField] private TMP_Text _rankCaption;
         [SerializeField] private TMP_Text _pingText;
         [SerializeField, Min(0.1f)] private float _pingSeconds = 1f;
 
@@ -53,6 +56,8 @@ namespace ARLaserTag.UI
         private float _flashLeft;
         private float _nextPing;
         private int _shownTime;
+        private Color _killsColor;
+        private Color _rankColor;
         private int _shownKills;
         private int _shownRank;
         private int _shownRankOf;
@@ -61,7 +66,7 @@ namespace ARLaserTag.UI
         private int _shownWait;
         private BannerKind _shownBanner;
 
-        private enum BannerKind { None, Dead, Reconnecting }
+        private enum BannerKind { None, Briefing, Dead, Reconnecting }
 
         public bool IsShown => gameObject.activeSelf;
         public string BannerTitle => _banner.activeSelf ? _bannerTitle.text : null;
@@ -73,6 +78,8 @@ namespace ARLaserTag.UI
         {
             _texts = texts ?? throw new ArgumentNullException(nameof(texts));
             _feedUntil = new double[_feed.Length];
+            _killsColor = _killsText.color;
+            _rankColor = _rankText.color;
             Hide();
         }
 
@@ -86,6 +93,7 @@ namespace ARLaserTag.UI
             _countdownText.gameObject.SetActive(false);
             _protectedLabel.SetActive(false);
             _pingText.text = "";
+            ShowCaptions();
             _nextPing = 0f;
             foreach (TMP_Text line in _feed) line.gameObject.SetActive(false);
             SetFlash(0f);
@@ -144,7 +152,8 @@ namespace ARLaserTag.UI
             RefreshScore(state, me);
             RefreshHealth(me, hostTime);
             RefreshPing();
-            if (me.IsAlive) ShowBanner(BannerKind.None, 0);
+            if (counting && state.Rules.Mode == RoomMode.Teams) ShowBanner(BannerKind.Briefing, 0);
+            else if (me.IsAlive) ShowBanner(BannerKind.None, 0);
             else ShowBanner(BannerKind.Dead, Mathf.Max(1, Mathf.CeilToInt((float)(me.RespawnAt - hostTime))));
         }
 
@@ -167,14 +176,40 @@ namespace ARLaserTag.UI
             if (number > 0 || wasCounting) CountdownChanged?.Invoke(number);
         }
 
+        // Điểm đội mình luôn nằm bên trái, màu và tên cho biết là đội nào.
+        private void ShowCaptions()
+        {
+            RoomState state = _session.Client.State;
+            RoomPlayer me = _session.Client.Me;
+            bool teams = state.Rules.Mode == RoomMode.Teams && me != null;
+            _killsCaption.text = teams
+                ? _texts.Format("versus.my_team", RoomTexts.TeamName(_texts, me.Team)) : _texts.Get("versus.kills");
+            _rankCaption.text = teams ? RoomTexts.TeamName(_texts, 1 - me.Team) : _texts.Get("versus.rank");
+            _killsText.color = teams ? _session.Settings.TeamColors[me.Team] : _killsColor;
+            _rankText.color = teams ? _session.Settings.TeamColors[1 - me.Team] : _rankColor;
+        }
+
+        private void RefreshTeamScores(RoomState state, RoomPlayer me)
+        {
+            int mine = state.TeamScore(me.Team), theirs = state.TeamScore(1 - me.Team);
+            if (mine != _shownKills) ShowCount(_killsText, _shownKills = mine, state.Rules.KillLimit);
+            if (theirs != _shownRank) ShowCount(_rankText, _shownRank = theirs, state.Rules.KillLimit);
+        }
+
+        private static void ShowCount(TMP_Text text, int count, int limit)
+        {
+            if (limit > 0) text.SetText("{0}/{1}", count, limit);
+            else text.SetText("{0}", count);
+        }
+
         private void RefreshScore(RoomState state, RoomPlayer me)
         {
-            if (me.Kills != _shownKills)
+            if (state.Rules.Mode == RoomMode.Teams)
             {
-                _shownKills = me.Kills;
-                if (state.Rules.KillLimit > 0) _killsText.SetText("{0}/{1}", me.Kills, state.Rules.KillLimit);
-                else _killsText.SetText("{0}", me.Kills);
+                RefreshTeamScores(state, me);
+                return;
             }
+            if (me.Kills != _shownKills) ShowCount(_killsText, _shownKills = me.Kills, state.Rules.KillLimit);
             int rank = state.RankOf(me);
             if (rank == _shownRank && state.Players.Count == _shownRankOf) return;
             _shownRank = rank;
@@ -213,6 +248,11 @@ namespace ARLaserTag.UI
             if (changed) _banner.SetActive(kind != BannerKind.None);
             switch (kind)
             {
+                case BannerKind.Briefing:
+                    _bannerTitle.text = _texts.Format("versus.your_team",
+                        RoomTexts.TeamNameUpper(_texts, _session.Client.Me.Team));
+                    _bannerDetail.text = _texts.Get("versus.team_note");
+                    break;
                 case BannerKind.Dead:
                     if (changed)
                         _bannerTitle.text = _killedBy != null

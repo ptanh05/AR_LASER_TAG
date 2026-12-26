@@ -23,7 +23,7 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private VersusHud _hud;
         [SerializeField] private ShootingHud _shootingHud;
 
-        [Tooltip("Màu của người chơi theo số ghế.")]
+        [Tooltip("Màu của người chơi theo số ghế khi không chia đội.")]
         [SerializeField] private Color[] _slotColors;
 
         [Tooltip("Nòng súng của người khác nằm thấp hơn tia ngắm bao nhiêu mét.")]
@@ -147,14 +147,16 @@ namespace ARLaserTag.Bootstrap
                 if (_players[slot] == null)
                 {
                     _players[slot] = Instantiate(_playerPrefab, _arenaView.ArenaRoot, false);
-                    _players[slot].Setup(player.Name, ColorOf(slot));
+                    _players[slot].Setup(player.Name, ColorOf(player), state.AreAllies(me, player));
                 }
                 _players[slot].Show(pose, _session.Settings, _client.IsTracking(slot),
                     player.ProtectedUntil > hostTime, _camera.transform.position);
             }
         }
 
-        private Color ColorOf(int slot) => _slotColors[slot % _slotColors.Length];
+        private Color ColorOf(RoomPlayer player) => _client.State.Rules.Mode == RoomMode.Teams
+            ? _session.Settings.TeamColors[player.Team]
+            : _slotColors[player.Slot % _slotColors.Length];
 
         private void OnCountdownChanged(int number)
         {
@@ -224,8 +226,9 @@ namespace ARLaserTag.Bootstrap
 
             _hud.ShowKill(NameOf(hit.Shooter), NameOf(hit.Victim), hit.Victim == me);
             RemotePlayer victim = PlayerAt(hit.Victim);
-            if (victim == null || !victim.isActiveAndEnabled) return;
-            _effects.PlayBreak(victim.Center, ColorOf(hit.Victim));
+            RoomPlayer fallen = _client.State.Find(hit.Victim);
+            if (fallen == null || victim == null || !victim.isActiveAndEnabled) return;
+            _effects.PlayBreak(victim.Center, ColorOf(fallen));
             audio.PlayAt(audio.Sounds.TargetBreak, victim.Center);
         }
 

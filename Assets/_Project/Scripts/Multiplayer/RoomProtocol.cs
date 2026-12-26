@@ -13,7 +13,8 @@ namespace ARLaserTag.Multiplayer
         Calibrated,
         Ready,
         Loadout,
-        Shot
+        Shot,
+        Team
     }
 
     /// <summary>Gói chủ phòng gửi mọi người.</summary>
@@ -72,6 +73,8 @@ namespace ARLaserTag.Multiplayer
         public static void Write(ref FastBufferWriter writer, RoomState state)
         {
             writer.WriteValueSafe((byte)state.Phase);
+            writer.WriteValueSafe((byte)state.Rules.Mode);
+            writer.WriteValueSafe((sbyte)state.WinningTeam);
             writer.WriteValueSafe(state.Rules.DurationSeconds);
             writer.WriteValueSafe(state.Rules.KillLimit);
             writer.WriteValueSafe(state.Arena.Width);
@@ -87,7 +90,7 @@ namespace ARLaserTag.Multiplayer
                 writer.WriteValueSafe((byte)p.Primary);
                 writer.WriteValueSafe((byte)p.Secondary);
                 writer.WriteValueSafe((byte)((p.Connected ? 1 : 0) | (p.Left ? 2 : 0)
-                    | (p.Calibrated ? 4 : 0) | (p.Ready ? 8 : 0)));
+                    | (p.Calibrated ? 4 : 0) | (p.Ready ? 8 : 0) | (p.Team == 1 ? 16 : 0)));
                 writer.WriteValueSafe(p.Health);
                 writer.WriteValueSafe(p.Kills);
                 writer.WriteValueSafe(p.Deaths);
@@ -100,6 +103,8 @@ namespace ARLaserTag.Multiplayer
         {
             var state = new RoomState();
             reader.ReadValueSafe(out byte phase);
+            reader.ReadValueSafe(out byte mode);
+            reader.ReadValueSafe(out sbyte winningTeam);
             reader.ReadValueSafe(out int duration);
             reader.ReadValueSafe(out int killLimit);
             reader.ReadValueSafe(out float width);
@@ -108,7 +113,8 @@ namespace ARLaserTag.Multiplayer
             reader.ReadValueSafe(out double endsAt);
             reader.ReadValueSafe(out byte count);
             state.Phase = (RoomPhase)phase;
-            state.Rules = new RoomRules(duration, killLimit);
+            state.Rules = new RoomRules(duration, killLimit, (RoomMode)mode);
+            state.WinningTeam = winningTeam;
             state.Arena = new ArenaSize(width, length);
             state.MaxPlayers = maxPlayers;
             state.PhaseEndsAt = endsAt;
@@ -135,6 +141,7 @@ namespace ARLaserTag.Multiplayer
                 p.Left = (flags & 2) != 0;
                 p.Calibrated = (flags & 4) != 0;
                 p.Ready = (flags & 8) != 0;
+                p.Team = (flags & 16) != 0 ? 1 : 0;
                 p.Health = health;
                 p.Kills = kills;
                 p.Deaths = deaths;

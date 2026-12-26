@@ -21,11 +21,13 @@ namespace ARLaserTag.UI
         [SerializeField] private Image _primary;
         [SerializeField] private Image _secondary;
         [SerializeField] private GameObject _mark;
+        [SerializeField] private Image _teamStripe;
 
         public string Status => _statusText.text;
 
         /// <param name="player">null là chỗ trống.</param>
-        public void Show(RoomPlayer player, bool isMe, WeaponSettings weapons, TextCatalog texts)
+        /// <param name="teamColor">null là không chia đội.</param>
+        public void Show(RoomPlayer player, bool isMe, WeaponSettings weapons, TextCatalog texts, Color? teamColor)
         {
             _content.SetActive(player != null);
             _empty.SetActive(player == null);
@@ -40,6 +42,12 @@ namespace ARLaserTag.UI
             bool ready = player.Calibrated && (player.IsHost || player.Ready);
             string status = texts.Get(!player.Calibrated ? "lobby.not_calibrated" : ready ? "lobby.ready" : "lobby.not_ready");
             _statusText.text = player.IsHost ? texts.Format("lobby.host", status) : status;
+            _teamStripe.gameObject.SetActive(teamColor.HasValue);
+            if (teamColor.HasValue)
+            {
+                _teamStripe.color = teamColor.Value;
+                _statusText.text = texts.Format("lobby.in_team", RoomTexts.TeamName(texts, player.Team), _statusText.text);
+            }
             _statusText.color = ready ? _readyColor : _waitingColor;
         }
     }

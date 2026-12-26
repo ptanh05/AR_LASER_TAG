@@ -112,8 +112,13 @@ namespace ARLaserTag.Editor
             Button back = BuildHeader(root, "create.title");
             RectTransform column = BuildColumn("Rules", root, 0f, 1f);
 
-            ChoiceRow durations = Choices("create.duration", "Durations", settings.DurationsSeconds.Count, 24f);
-            ChoiceRow limits = Choices("create.kill_limit", "KillLimits", settings.KillLimits.Count, 284f);
+            ChoiceRow modes = Choices("create.mode", "Modes", System.Enum.GetValues(typeof(RoomMode)).Length, 12f, 0f, 1f);
+            TextMeshProUGUI modeText = BuildText("ModeText", column, 32f, Color.white);
+            modeText.alignment = TextAlignmentOptions.TopLeft;
+            Fill(modeText.rectTransform, new Vector2(0f, 1f), Vector2.one, 40f, -254f, 40f, 208f);
+            FitOneLine(modeText, 24f);
+            ChoiceRow durations = Choices("create.duration", "Durations", settings.DurationsSeconds.Count, 268f, 0f, 0.46f);
+            ChoiceRow limits = Choices("create.kill_limit", "KillLimits", settings.KillLimits.Count, 268f, 0.46f, 1f);
 
             TextMeshProUGUI note = BuildLabel("create.note", column, 32f, MutedTextColor);
             note.alignment = TextAlignmentOptions.Left;
@@ -125,16 +130,17 @@ namespace ARLaserTag.Editor
             label.fontSize = 64f;
 
             return Finish<CreateRoomScreen>(root,
-                ("_backButton", back), ("_settings", settings), ("_durations", durations), ("_killLimits", limits),
+                ("_backButton", back), ("_settings", settings), ("_modes", modes), ("_modeText", modeText), ("_durations", durations), ("_killLimits", limits),
                 ("_createButton", create));
 
-            ChoiceRow Choices(string key, string name, int count, float top)
+            ChoiceRow Choices(string key, string name, int count, float top, float from, float to)
             {
                 TextMeshProUGUI title = BuildLabel(key, column, 34f, AccentColor);
                 title.alignment = TextAlignmentOptions.Left;
-                Place(title.rectTransform, TopLeft, new Vector2(40f, -top), new Vector2(1200f, 56f));
+                float left = from > 0f ? k_Gap / 2f : 32f, right = to < 1f ? k_Gap / 2f : 32f;
+                Fill(title.rectTransform, new Vector2(from, 1f), new Vector2(to, 1f), left + 8f, -top - 50f, right, top);
                 RectTransform row = BuildRect(name, column);
-                Fill(row, new Vector2(0f, 1f), Vector2.one, 32f, -top - 64f - 150f, 32f, top + 64f);
+                Fill(row, new Vector2(from, 1f), new Vector2(to, 1f), left, -top - 54f - MinTouch, right, top + 54f);
                 var buttons = new List<Object>();
                 var labels = new List<Object>();
                 var marks = new List<Object>();
@@ -143,7 +149,9 @@ namespace ARLaserTag.Editor
                     Button button = BuildButton(row, "", CellColor, Color.white, $"Choice{i}").GetComponent<Button>();
                     PlaceInGrid((RectTransform)button.transform, i, count, 1, k_Gap);
                     var text = button.GetComponentInChildren<TextMeshProUGUI>();
-                    text.fontSize = 44f;
+                    text.fontSize = 40f;
+                    FitOneLine(text, 26f);
+                    Inset(text.rectTransform, 16f, 8f, 16f, 8f);
                     buttons.Add(button);
                     labels.Add(text);
                     marks.Add(BuildOutline(button.transform, FireColor).gameObject);
@@ -189,18 +197,34 @@ namespace ARLaserTag.Editor
             WeaponCell secondary = BuildWeaponCell("SecondarySlot", slots, FireColor, iconTop: k_SlotIconTop);
             PlaceInGrid((RectTransform)secondary.transform, 1, 2, 1, k_Gap);
 
-            Button calibrate = BuildMenuButton("lobby.calibrate", side, "target", SecondaryColor, ButtonTextColor, "CalibrateButton");
-            Fill((RectTransform)calibrate.transform, new Vector2(0f, 1f), Vector2.one, 24f, -272f - MinTouch, 24f, 272f);
+            // Nút đổi đội tự ẩn khi không chia đội, nút căn chỉnh giãn ra lấp chỗ trống.
+            RectTransform steps = BuildRect("Steps", side);
+            Fill(steps, new Vector2(0f, 1f), Vector2.one, 24f, -272f - MinTouch, 24f, 272f);
+            var stepsLayout = steps.gameObject.AddComponent<HorizontalLayoutGroup>();
+            stepsLayout.spacing = k_Gap;
+            stepsLayout.childControlWidth = stepsLayout.childControlHeight = true;
+            stepsLayout.childForceExpandWidth = false;
+            Button calibrate = Step(BuildMenuButton("lobby.calibrate", steps, "target", SecondaryColor, ButtonTextColor, "CalibrateButton"), 2f);
+            Button team = Step(BuildMenuButton("lobby.switch_team", steps, null, CellColor, Color.white, "TeamButton"), 1f);
+            FitOneLine(calibrate.GetComponentInChildren<TextMeshProUGUI>(), 26f);
             TextMeshProUGUI hint = BuildText("HintText", side, 32f, Color.white);
             Fill(hint.rectTransform, Vector2.zero, new Vector2(1f, 0f), 28f, 184f, 28f, -338f);
             Button ready = MainButton("lobby.get_ready", "ReadyButton", AccentColor);
             Button start = MainButton("lobby.start", "StartButton", FireColor);
 
             return Finish<LobbyScreen>(root,
-                ("_backButton", back), ("_codeText", code), ("_rulesText", rules), ("_rows", rows),
+                ("_backButton", back), ("_settings", settings), ("_teamButton", team), ("_codeText", code), ("_rulesText", rules), ("_rows", rows),
                 ("_primarySlot", primary), ("_secondarySlot", secondary), ("_calibrateButton", calibrate),
                 ("_calibrateText", calibrate.GetComponentInChildren<TextMeshProUGUI>()), ("_readyButton", ready),
                 ("_readyText", ready.GetComponentInChildren<TextMeshProUGUI>()), ("_startButton", start), ("_hintText", hint));
+
+            static Button Step(Button button, float share)
+            {
+                var layout = button.gameObject.AddComponent<LayoutElement>();
+                layout.minWidth = layout.preferredWidth = 0f;
+                layout.flexibleWidth = share;
+                return button;
+            }
 
             Button MainButton(string key, string name, Color color)
             {
@@ -231,11 +255,12 @@ namespace ARLaserTag.Editor
             Fill(status.rectTransform, Vector2.zero, new Vector2(1f, 0.46f), 180f, 10f, 300f);
             Image primary = Weapon("PrimaryIcon", -158f), secondary = Weapon("SecondaryIcon", -24f);
             Image mark = BuildOutline(content, AccentColor);
+            Image stripe = BuildTeamStripe(content);
 
             var row = cell.gameObject.AddComponent<LobbyRow>();
             Wire(row, ("_content", content.gameObject), ("_empty", empty.gameObject), ("_avatars", avatars), ("_avatar", avatar),
                 ("_nameText", playerName), ("_statusText", status), ("_waitingColor", FireColor), ("_readyColor", AccentColor),
-                ("_primary", primary), ("_secondary", secondary), ("_mark", mark.gameObject));
+                ("_primary", primary), ("_secondary", secondary), ("_mark", mark.gameObject), ("_teamStripe", stripe));
             return row;
 
             Image Weapon(string name, float x)
@@ -244,6 +269,14 @@ namespace ARLaserTag.Editor
                 Place(icon.rectTransform, new Vector2(1f, 0.5f), new Vector2(x, 0f), new Vector2(126f, 84f));
                 return icon;
             }
+        }
+
+        private static Image BuildTeamStripe(Transform row)
+        {
+            Image stripe = BuildImage("TeamStripe", row, null, AccentColor);
+            stripe.preserveAspect = false;
+            Fill(stripe.rectTransform, Vector2.zero, new Vector2(0f, 1f), 4f, 10f, -14f, 10f);
+            return stripe;
         }
 
         private static MatchMenuScreen BuildMatchMenu(Transform area)
@@ -304,9 +337,10 @@ namespace ARLaserTag.Editor
                 Place(avatar.rectTransform, new Vector2(s_RankColumns[1], 0.5f), new Vector2(12f, 0f), new Vector2(88f, 88f));
                 avatar.rectTransform.pivot = new Vector2(0f, 0.5f);
                 Image mark = BuildOutline(line.transform, AccentColor);
+                Image stripe = BuildTeamStripe(line.transform);
                 var row = line.gameObject.AddComponent<RankRow>();
                 Wire(row, ("_rankText", rank), ("_avatars", avatars), ("_avatar", avatar), ("_nameText", playerName),
-                    ("_killsText", kills), ("_deathsText", deaths), ("_mark", mark.gameObject));
+                    ("_killsText", kills), ("_deathsText", deaths), ("_mark", mark.gameObject), ("_teamStripe", stripe));
                 rows.Add(row);
 
                 TMP_Text Column(int column, Color color)
@@ -328,7 +362,7 @@ namespace ARLaserTag.Editor
             PlaceInGrid((RectTransform)leave.transform, 1, 2, 1, k_Gap);
 
             return Finish<RoomResultScreen>(root,
-                ("_overlay", true), ("_headlineText", headline), ("_rows", rows), ("_lobbyButton", lobby),
+                ("_overlay", true), ("_settings", settings), ("_headlineText", headline), ("_headlineColor", FireColor), ("_rows", rows), ("_lobbyButton", lobby),
                 ("_waitText", wait.gameObject), ("_leaveButton", leave));
 
             static void PlaceColumn(TMP_Text text, int column) =>
