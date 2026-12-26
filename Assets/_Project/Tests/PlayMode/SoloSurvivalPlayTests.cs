@@ -289,6 +289,32 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.AreEqual(kills, Client.Me?.Kills ?? 0, "[ARLT] Số hạ phải giữ nguyên sau khi đặt lại sân.");
         }
 
+        // ========= Mẹo bắn cầu =========
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator HitByTwoOrbs_ShowsTheHintOnce()
+        {
+            yield return StartSolo(waitCountdown: false);
+            // Phải chỉnh trước khi robot đầu tiên ra sân: nhịp bắn được tính lúc nó xuất hiện.
+            TuneSurvival("{\"_firstShotSeconds\":0.1,\"_orbDamage\":1,\"_orbMetersPerSecond\":3,\"_firstWaveCount\":3}");
+            yield return WaitForSurvivalCountdown();
+            var feed = GetField<TMPro.TMP_Text[]>(_versus.Hud, "_feed");
+            int Hints() => feed.Count(line => line.gameObject.activeSelf && line.text.Contains("Bắn vỡ cầu năng lượng"));
+            int hits = 0;
+            Client.OrbEnded += orb => { if (orb.End == OrbEnd.HitPlayer) hits++; };
+
+            JsonUtility.FromJsonOverwrite("{\"_feedSeconds\":600}", _versus.Hud);
+            yield return WaitUntilOrFail(() => hits >= 1, 40f, "Phải trúng cầu thứ nhất");
+            Assert.AreEqual(0, Hints(), "[ARLT] Mới trúng một cầu thì chưa nhắc.");
+            yield return WaitUntilOrFail(() => hits >= 2, 40f, "Phải trúng cầu thứ hai");
+            yield return null;
+            Assert.AreEqual(1, Hints(), "[ARLT] Trúng hai cầu liên tiếp thì phải nhắc.");
+            yield return WaitUntilOrFail(() => hits >= 5, 60f, "Phải trúng thêm cầu");
+            yield return null;
+            Assert.AreEqual(1, Hints(), "[ARLT] Mỗi ván chỉ nhắc một lần.");
+        }
+
         // ========= f) Gục → kết quả → chơi lại =========
 
         [UnityTest]

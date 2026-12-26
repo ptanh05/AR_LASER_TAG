@@ -16,7 +16,7 @@ namespace ARLaserTag.Weapons
         [Tooltip("Súng hạ xuống bao nhiêu khi đổi.")]
         [SerializeField, Min(0f)] private float _lowerMeters = 0.3f;
         [SerializeField] private float _lowerDegrees = 40f;
-        [SerializeField] private Vector3 _reloadAngles = new Vector3(-14f, -12f, 22f);
+        [SerializeField] private Vector3 _reloadAngles = new Vector3(20f, -22f, -12f);
         [SerializeField, Min(0f)] private float _magazineDropMeters = 0.16f;
         [SerializeField, Min(0f)] private float _breathingMeters = 0.002f;
         [SerializeField, Min(0.1f)] private float _breathingSeconds = 4f;

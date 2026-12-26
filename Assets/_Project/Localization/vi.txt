@@ -174,6 +174,7 @@ survival.standing = Còn đứng
 survival.briefing = CÙNG NHAU SỐNG SÓT
 survival.solo_briefing = TRỤ ĐƯỢC CÀNG LÂU CÀNG TỐT
 survival.briefing_detail = Không cần chạy. Hãy bắn vỡ cầu năng lượng trước khi chúng chạm vào bạn.
+survival.orb_hint = Mẹo: Bắn vỡ cầu năng lượng để hồi máu!
 survival.cleared = ĐÃ VƯỢT QUA ĐỢT {0}
 survival.next = Đợt {0} bắt đầu sau {1} giây.
 survival.next_leader = Đợt {0} có Chỉ Huy, bắt đầu sau {1} giây.

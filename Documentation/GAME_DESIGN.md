@@ -85,25 +85,33 @@ Chế độ này lấp chỗ trống giữa Luyện tập tính giờ (mục ti�
 | Luật | Giá trị |
 |---|---|
 | Số robot đợt đầu | 2 |
-| Thêm mỗi đợt | 0,7 con (lũy tích làm tròn: 2, 3, 4, 5, 5, 6, …) |
+| Thêm mỗi đợt | 0,6 con, làm tròn lên: 2, 3, 4, 4, 5, 5, 6, … |
 | Tối đa cùng lúc | 4 con |
 | Nhịp bắn | Mỗi đợt, thời gian giữa hai phát ngắn đi 4% so với đợt đầu; không ngắn hơn 40% (từ đợt 16) |
 | Hồi máu | Hồi 20% máu tối đa sau mỗi đợt qua |
 | Nghỉ giữa đợt | 7 giây |
-| Chỉ Huy | Xuất hiện mỗi 4 đợt |
+| Chỉ Huy | Mỗi 4 đợt có một con, ra sau cùng; đợt đó số robot thường còn một nửa |
+| Cầu năng lượng | Trúng mất 15 máu; bắn vỡ thì hồi 10 máu. Trúng hai quả liên tiếp mà chưa bắn vỡ quả nào thì hiện một dòng nhắc, mỗi ván một lần |
 | Chỗ robot bay | Trong sân, tức là phía trước chỗ người chơi đứng lúc vào ván; đi vào giữa sân thì có thể có robot ở sau lưng |
 | Tạm dừng | Được; chơi tiếp đếm ngược 3 giây |
 | Kỷ lục | Số đợt đã vượt qua; lưu trên máy, không lên bảng xếp hạng |
 
 Số trên nằm trong `Assets/_Project/ScriptableObjects/SurvivalSolo.asset`.
 
-Mô phỏng máy tính 1.000 ván mỗi kiểu (chưa phải số đo người thật):
+### Vì sao chọn các số này
 
-| Kiểu người chơi | Trung vị đợt | Thời gian |
-|---|---|---|
-| Người mới | 3 đợt | 2–3 phút |
-| Trung bình | 4 đợt | 3–4 phút |
-| Giỏi | 11 đợt | 8–10 phút |
+Hai ván thật đầu tiên (27/12/2026, J5 Pro) đều gục ở đợt 4: Chỉ Huy ra trước rồi cả đợt robot ra theo. Mô phỏng bằng chính luật chơi của game, với người chơi máy được chỉnh cho giống hai ván đó, cho thấy đợt 4 là một bức tường: 88–100% số ván dừng ở đó, kể cả người chơi giỏi. Quay sang bắn cầu còn làm người chơi chậm gục sớm hơn là mặc kệ cầu, trái với ý của chế độ này.
+
+Sau khi sửa, 500 ván mỗi kiểu (chưa phải số đo người thật):
+
+| Kiểu người chơi | Trung vị | Nửa số ván nằm trong khoảng | Thời gian trung vị |
+|---|---|---|---|
+| Người mới | 3 đợt | 2–5 | 1 phút 25 giây |
+| Giống hai ván đã ghi hình | 6 đợt | 5–8 | 2 phút 10 giây – 2 phút 25 giây |
+| Trung bình | 7 đợt | 5–9 | 2 phút 30 giây |
+| Nhanh và chính xác | 14 đợt | 11–17 | 5 phút |
+
+Khó dần đều: người chơi trung bình gục ở đợt 5 với tỉ lệ 7%, đợt 6 là 12%, đợt 7 là 32%, đợt 8 là 53%. Thử với cả sáu súng và với người chơi kém hoặc giỏi hơn 30%, không đợt nào chặn đứng mọi người như trước.
 
 ## Khi bị trúng đạn
 

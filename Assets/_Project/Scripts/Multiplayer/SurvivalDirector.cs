@@ -32,6 +32,7 @@ namespace ARLaserTag.Multiplayer
     {
         void CollectTargets(List<SurvivalTarget> into);
         void HurtPlayer(int slot, float amount);
+        void HealPlayer(int slot, float amount);
         void RestoreTeam();
         void OnEnemyHit(in EnemyHit hit);
         void OnOrbLaunched(in RoomOrb orb);
@@ -136,9 +137,13 @@ namespace ARLaserTag.Multiplayer
             int wave = ++_state.Wave;
             _resting = false;
             _state.NextWaveAt = 0;
-            for (int i = _settings.CountFor(wave, _players); i > 0; i--) _waiting.Add(PickKind(wave));
+            int count = _settings.HasLeader(wave, _state.Rules.Waves)
+                ? _settings.EscortFor(wave, _players)
+                : _settings.CountFor(wave, _players);
+            for (; count > 0; count--) _waiting.Add(PickKind(wave));
             for (int kind = 0; kind < _settings.Enemies.Count; kind++)
-                if (_settings.Enemies[kind].LeadsWave(wave, _state.Rules.Waves)) _waiting.Add(kind);
+                if (_settings.Enemies[kind].LeadsWave(wave, _state.Rules.Waves))
+                    _waiting.Insert(_settings.LeadersLast ? 0 : _waiting.Count, kind);
             _nextSpawn = _now;
             RefreshLeft();
         }
@@ -310,6 +315,12 @@ namespace ARLaserTag.Multiplayer
             }
         }
 
+        private void BreakOrb(int index, int shooter, Vector3 point)
+        {
+            RemoveOrb(index, OrbEnd.Shot, shooter, point);
+            if (_settings.OrbHeal > 0f) _host.HealPlayer(shooter, _settings.OrbHeal);
+        }
+
         private void RemoveOrb(int index, OrbEnd end, int slot, Vector3 point)
         {
             int id = _orbs[index].Id;
@@ -361,7 +372,7 @@ namespace ARLaserTag.Multiplayer
             for (int i = 0; i < _orbs.Count; i++)
             {
                 if (_orbs[i].Id != id) continue;
-                RemoveOrb(i, OrbEnd.Shot, shooter, _orbs[i].At(_now));
+                BreakOrb(i, shooter, _orbs[i].At(_now));
                 return false;
             }
             for (int i = 0; i < _enemies.Count; i++)
@@ -377,7 +388,7 @@ namespace ARLaserTag.Multiplayer
             {
                 Vector3 position = _orbs[i].At(_now);
                 if (_orbs[i].Id == direct || Vector3.Distance(position, point) - _settings.OrbRadiusMeters <= radius)
-                    RemoveOrb(i, OrbEnd.Shot, shooter, position);
+                    BreakOrb(i, shooter, position);
             }
             int killed = 0;
             for (int i = _enemies.Count - 1; i >= 0; i--)

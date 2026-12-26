@@ -82,6 +82,10 @@ namespace ARLaserTag.Multiplayer
         [SerializeField, Min(0f)] private float _countPerExtraPlayer = 0.5f;
         [SerializeField, Range(1, 12)] private int _maxAlive = 6;
         [SerializeField, Min(0.1f)] private float _spawnSeconds = 1f;
+        [Tooltip("Tắt: chỉ huy ra đầu tiên. Bật: chỉ huy ra sau khi mọi robot thường đã ra.")]
+        [SerializeField] private bool _leadersLast;
+        [Tooltip("Ở đợt có chỉ huy, số robot thường còn chừng này lần.")]
+        [SerializeField, Range(0f, 1f)] private float _escortRatio = 1f;
 
         [Header("Chỗ bay, trong sân")]
         [SerializeField, Min(0.3f)] private float _lowestMeters = 1.2f;
@@ -101,6 +105,8 @@ namespace ARLaserTag.Multiplayer
         [SerializeField, Range(0.2f, 3f)] private float _orbMetersPerSecond = 1.1f;
         [SerializeField, Min(0.02f)] private float _orbRadiusMeters = 0.17f;
         [SerializeField, Min(0f)] private float _orbDamage = 20f;
+        [Tooltip("Bắn vỡ một quả cầu thì được hồi chừng này máu, để quay sang bắn cầu đáng công hơn là mặc kệ nó.")]
+        [SerializeField, Min(0f)] private float _orbHeal;
         [SerializeField, Min(0.5f)] private float _orbSeconds = 8f;
         [SerializeField, Range(1, 12)] private int _maxOrbs = 4;
 
@@ -118,6 +124,7 @@ namespace ARLaserTag.Multiplayer
         public float GraceSeconds => _graceSeconds;
         public int MaxAlive => _maxAlive;
         public float SpawnSeconds => _spawnSeconds;
+        public bool LeadersLast => _leadersLast;
         public float LowestMeters => _lowestMeters;
         public float HighestMeters => Mathf.Max(_lowestMeters, _highestMeters);
         public float EdgeMeters => _edgeMeters;
@@ -128,6 +135,7 @@ namespace ARLaserTag.Multiplayer
         public float OrbMetersPerSecond => _orbMetersPerSecond;
         public float OrbRadiusMeters => _orbRadiusMeters;
         public float OrbDamage => _orbDamage;
+        public float OrbHeal => _orbHeal;
         public float OrbSeconds => _orbSeconds;
         public int MaxOrbs => _maxOrbs;
         public IReadOnlyList<EnemyDefinition> Enemies => _enemies;
@@ -135,6 +143,9 @@ namespace ARLaserTag.Multiplayer
         /// <summary>Số robot thường của một đợt, chưa kể chỉ huy.</summary>
         public int CountFor(int wave, int players) => Mathf.Max(1, Mathf.CeilToInt(
             (_firstWaveCount + _countPerWave * (wave - 1)) * (1f + _countPerExtraPlayer * (players - 1)) - 0.001f));
+
+        /// <summary>Số robot thường đi cùng chỉ huy.</summary>
+        public int EscortFor(int wave, int players) => Mathf.CeilToInt(CountFor(wave, players) * _escortRatio - 0.001f);
 
         /// <summary>Khoảng cách giữa hai phát bắn của một robot ở một đợt.</summary>
         public float FireSecondsFor(int kind, int wave) =>

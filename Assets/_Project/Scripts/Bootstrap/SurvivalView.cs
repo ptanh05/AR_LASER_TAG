@@ -244,7 +244,10 @@ namespace ARLaserTag.Bootstrap
         {
             direction = default;
             float nearest = float.MaxValue;
-            foreach (ShownOrb orb in _shownOrbs) Consider(orb.Body.transform.position, ref nearest, ref direction);
+            // Chỉ xét cầu đang hiện; cầu bị ẩn nhưng chưa xóa khỏi _shownOrbs có thể cho vị trí lỗi.
+            foreach (ShownOrb orb in _shownOrbs)
+                if (orb.Body.gameObject.activeSelf)
+                    Consider(orb.Body.transform.position, ref nearest, ref direction);
             if (nearest < float.MaxValue) return true;
             foreach (ShownEnemy enemy in _shownEnemies)
                 if (!Consider(enemy.Body.transform.position, ref nearest, ref direction)) return false;

@@ -24,6 +24,9 @@ namespace ARLaserTag.Tests.EditMode
             AssetDatabase.LoadAssetAtPath<WeaponSettings>(
                 "Assets/_Project/ScriptableObjects/WeaponSettings.asset").Weapons;
 
+        private static SurvivalSettings LoadSurvival(string name) =>
+            AssetDatabase.LoadAssetAtPath<SurvivalSettings>($"Assets/_Project/ScriptableObjects/{name}.asset");
+
         /// <param name="mpJson">JSON ghi đè MultiplayerSettings; mặc định đếm ngược 0.1 s.</param>
         private static SoloSession MakeSolo(SurvivalSettings survival = null, int seed = 1,
             string mpJson = null)
@@ -215,6 +218,63 @@ namespace ARLaserTag.Tests.EditMode
                 Assert.IsFalse(session.Client.State.IsWinner(session.Client.Me),
                     $"seed={seed}: không thắng");
             }
+        }
+
+        // ---- Chỉ huy và cầu năng lượng ----
+
+        [Test]
+        public void SoloAsset_LeaderComesLast_WithHalfTheEscort()
+        {
+            var survival = UnityEngine.Object.Instantiate(LoadSurvival("SurvivalSolo"));
+            JsonUtility.FromJsonOverwrite("{\"_firstShotSeconds\":10000,\"_breakSeconds\":0.5}", survival);
+            Assert.AreEqual(4, survival.CountFor(4, 1));
+            Assert.AreEqual(2, survival.EscortFor(4, 1));
+
+            SoloSession session = Playing(survival);
+            for (int i = 0; i < 3; i++) ClearWave(session);
+            Until(session, 10, () => session.Client.State.Wave == 4);
+
+            // Không hạ con nào, nên thứ tự Id chính là thứ tự ra sân.
+            for (int i = 0; i < 600; i++) session.Tick(1f / 60f);
+            RoomEnemy[] order = session.Client.Enemies.OrderBy(e => e.Id).ToArray();
+            Assert.AreEqual(3, order.Length, "2 robot thường và 1 Chỉ Huy");
+            Assert.IsFalse(survival.Enemies[order[0].Kind].IsLeader);
+            Assert.IsFalse(survival.Enemies[order[1].Kind].IsLeader);
+            Assert.IsTrue(survival.Enemies[order[2].Kind].IsLeader, "Chỉ Huy ra sau cùng");
+        }
+
+        [Test]
+        public void BreakingAnOrb_HealsTheShooter_NeverPastFull_NeverADeadPlayer()
+        {
+            var survival = ScriptableObject.CreateInstance<SurvivalSettings>();
+            JsonUtility.FromJsonOverwrite(
+                "{\"_orbHeal\":10,\"_firstShotSeconds\":0.1,\"_orbMetersPerSecond\":0.2,\"_orbSeconds\":1000}", survival);
+            SoloSession session = Playing(survival);
+            SurvivalDirector director = GetDirector(session);
+            RoomPlayer me = session.Server.State.Find(0);
+
+            void Break(float health, float expected)
+            {
+                Until(session, 60, () => director.Orbs.Count > 0);
+                me.Health = health;
+                director.Strike(director.Orbs[0].Id, 0, k_Pistol, 1f);
+                Assert.AreEqual(expected, me.Health, 1e-3f);
+            }
+
+            Break(50f, 60f);
+            Break(session.Settings.Health - 4f, session.Settings.Health);
+            Break(0f, 0f);
+        }
+
+        [Test]
+        public void RoomSurvivalAsset_KeepsItsOwnRules()
+        {
+            SurvivalSettings room = LoadSurvival("SurvivalSettings");
+            Assert.IsFalse(room.LeadersLast);
+            Assert.AreEqual(0f, room.OrbHeal);
+            for (int wave = 1; wave <= 12; wave++)
+                for (int players = 1; players <= 4; players++)
+                    Assert.AreEqual(room.CountFor(wave, players), room.EscortFor(wave, players));
         }
 
         // ---- Rejoin ----

@@ -56,14 +56,17 @@ Chế độ chạy không cần marker hay Wi-Fi; kiểm thử chỉ cần một
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| ST-1 | Từ Luyện tập, bấm Sinh Tồn một mình → ván bắt đầu không có bước đặt sân | CHƯA THỬ |
+| ST-1 | Từ Luyện tập, bấm Sinh Tồn một mình → ván bắt đầu không có bước đặt sân | ĐẠT 27/12/2026, J5 Pro: sân tự đặt ngay khi bắt được không gian |
 | ST-2 | Đứng yên tại chỗ: robot chỉ xuất hiện phía trước, không ở sau lưng | CHƯA THỬ |
-| ST-3 | Vượt đợt 1 (2 robot) → nghỉ 7 giây → đợt 2 có 3 robot | CHƯA THỬ |
-| ST-4 | Bị bắn mất máu rồi vượt đợt → máu tăng thêm 20, không quá 100 | CHƯA THỬ |
+| ST-3 | Vượt đợt 1 (2 robot) → nghỉ 7 giây → đợt 2 có 3 robot | ĐẠT 27/12/2026, J5 Pro: đợt 2 có 3 robot, đếm ngược nghỉ từ 7 giây |
+| ST-4 | Bị bắn mất máu rồi vượt đợt → máu tăng thêm 20, không quá 100 | ĐẠT MỘT PHẦN 27/12/2026, J5 Pro: 60 → 80 sau đợt 3; chưa thử mức trần 100 |
 | ST-5 | Tạm dừng → chơi tiếp → đếm ngược 3 giây rõ ràng | CHƯA THỬ |
-| ST-6 | Hết máu → màn hình kết quả hiện số đợt đã qua | CHƯA THỬ |
-| ST-7 | Kỷ lục được lưu; chơi lại với số đợt thấp hơn không ghi đè | CHƯA THỬ |
-| ST-8 | FPS và nhiệt tương đương Luyện tập tính giờ ở cùng điện thoại | CHƯA THỬ |
+| ST-6 | Hết máu → màn hình kết quả hiện số đợt đã qua | ĐẠT 27/12/2026, J5 Pro: hiện "Bạn đã gục", 3 đợt, 9 hạ, 85%, 0:56 |
+| ST-7 | Kỷ lục được lưu; chơi lại với số đợt thấp hơn không ghi đè | ĐẠT MỘT PHẦN 27/12/2026, J5 Pro: kỷ lục 3 đợt được lưu và còn nguyên sau ván bằng điểm; chưa thử ván thấp hơn |
+| ST-8 | FPS và nhiệt tương đương Luyện tập tính giờ ở cùng điện thoại | ĐẠT MỘT PHẦN 27/12/2026, J5 Pro: 29,8–30,2 FPS trong ván 56 giây, khung chậm nhất 67 ms; chưa so nhiệt ở ván dài |
+| ST-9 | Ở menu 65 giây không có ván: camera tắt (kiểm tra bằng `adb shell dumpsys media.camera`), màn hình tự tối theo cài đặt máy; bấm Home rồi mở lại game thì camera vẫn tắt; chọn chế độ → AR thức, ván bắt đầu bình thường | CHƯA THỬ |
+| ST-10 | Máy không hỗ trợ AR và thiếu con quay (Galaxy A04s): vào ván → báo "Điện thoại này không hỗ trợ AR nên không vào trận được", không mở CH Play, không có nút Thử lại | CHƯA THỬ |
+| ST-11 | Đợt 4: 2 robot thường ra trước, Chỉ Huy ra sau cùng; bắn vỡ cầu năng lượng thì máu tăng 10; chơi 2 ván, ghi số đợt và thời gian (mong đợi 5–8 đợt, khoảng 2–3 phút) | CHƯA THỬ |
 
 ## Điều kiện để phát hành thử
 

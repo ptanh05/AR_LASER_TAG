@@ -18,10 +18,12 @@ MonoBehaviour:
   _graceSeconds: 10
   _silverRatio: 0.5
   _firstWaveCount: 2
-  _countPerWave: 0.7
+  _countPerWave: 0.6
   _countPerExtraPlayer: 0
   _maxAlive: 4
   _spawnSeconds: 1
+  _leadersLast: 1
+  _escortRatio: 0.5
   _lowestMeters: 1.2
   _highestMeters: 2
   _edgeMeters: 0.3
@@ -33,7 +35,8 @@ MonoBehaviour:
   _fastestRatio: 0.4
   _orbMetersPerSecond: 1.1
   _orbRadiusMeters: 0.17
-  _orbDamage: 20
+  _orbDamage: 15
+  _orbHeal: 10
   _orbSeconds: 8
   _maxOrbs: 4
   _enemies:

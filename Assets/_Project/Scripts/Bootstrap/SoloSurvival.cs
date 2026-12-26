@@ -26,6 +26,10 @@ namespace ARLaserTag.Bootstrap
         private int _shots;
         private int _hits;
         private int _lastHitFrame;
+        // Gợi ý bắn vỡ cầu: đếm cầu trúng liên tiếp và số cầu đã vỡ trong ván.
+        private int _consecutiveOrbHits;
+        private int _orbsDestroyed;
+        private bool _orbHintShown;
 
         /// <param name="arena">Kích thước sân hiện tại; người chơi có thể chỉnh sân giữa ván.</param>
         /// <param name="holdSeconds">Đếm ngược chừng này giây trước khi chơi tiếp.</param>
@@ -65,6 +69,9 @@ namespace ARLaserTag.Bootstrap
             _shots = _hits = 0;
             _lastHitFrame = -1;
             _suspended = false;
+            _consecutiveOrbHits = 0;
+            _orbsDestroyed = 0;
+            _orbHintShown = false;
             Session = new SoloSession(
                 _settings, _survival, _weaponSettings.Weapons, me, _arena(), Time.realtimeSinceStartupAsDouble);
             Session.Client.EnemyHitConfirmed += OnEnemyHit;
@@ -157,7 +164,22 @@ namespace ARLaserTag.Bootstrap
 
         private void OnOrbEnded(OrbGone orb)
         {
-            if (orb.End == OrbEnd.Shot) CountHit();
+            if (orb.End == OrbEnd.Shot)
+            {
+                CountHit();
+                _orbsDestroyed++;
+                _consecutiveOrbHits = 0;
+            }
+            else if (orb.End == OrbEnd.HitPlayer)
+            {
+                _consecutiveOrbHits++;
+                // Nhắc một lần nếu trúng 2 cầu liên tiếp mà chưa bắn vỡ cầu nào trong ván.
+                if (_consecutiveOrbHits >= 2 && _orbsDestroyed == 0 && !_orbHintShown)
+                {
+                    _orbHintShown = true;
+                    _versus.Hud.ShowHint("survival.orb_hint");
+                }
+            }
         }
 
         // Một phát nổ trúng nhiều mục tiêu cùng lúc vẫn chỉ là một phát trúng.

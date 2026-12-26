@@ -112,6 +112,18 @@ namespace ARLaserTag.Multiplayer
                 }
         }
 
+        void ISurvivalHost.HealPlayer(int slot, float amount)
+        {
+            foreach (Seat seat in _seats)
+            {
+                // Đạn nổ có thể tới nơi sau khi người bắn đã gục.
+                if (seat.Player.Slot != slot || !seat.Player.IsAlive) continue;
+                seat.Player.Health = Mathf.Min(_settings.Health, seat.Player.Health + amount);
+                _dirty = true;
+                return;
+            }
+        }
+
         void ISurvivalHost.RestoreTeam()
         {
             foreach (Seat seat in _seats)

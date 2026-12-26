@@ -98,11 +98,14 @@ namespace ARLaserTag.Bootstrap
             if (!_open) return;
 
             bool canShoot = _weapons.CanShoot;
-            if (_fireButton.interactable != canShoot) _fireButton.interactable = canShoot;
+            // Nút bắn tắt khi đang nạp để phản hồi thị giác; IsHeld của Selectable giữ trạng thái ngón tay
+            // nên khi nút bật lại (nạp xong) người chơi không cần nhấc tay rồi bấm lại.
+            WeaponState weapon = _weapons.Inventory.Current;
+            bool canFire = canShoot && !weapon.IsReloading;
+            if (_fireButton.interactable != canFire) _fireButton.interactable = canFire;
             if (_crosshair.activeSelf != _weapons.CanAim) _crosshair.SetActive(_weapons.CanAim);
             _weapons.TriggerHeld = _fireButton.IsHeld;
 
-            WeaponState weapon = _weapons.Inventory.Current;
             _reloadButton.interactable = canShoot && weapon.CanReload;
             RefreshWeapon(weapon);
             _reloadFill.anchorMax = new Vector2(weapon.ReloadProgress, 1f);

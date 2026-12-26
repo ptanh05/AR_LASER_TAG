@@ -134,6 +134,9 @@ namespace ARLaserTag.UI
         /// <summary>Một người trong đội vừa bị robot hạ.</summary>
         public void ShowFallen(string victim) => AddLine(_texts.Format("versus.fallen_line", victim));
 
+        /// <summary>Hiện một dòng gợi ý ngắn qua kênh tin; chỉ gọi một lần để tránh gây ồn.</summary>
+        public void ShowHint(string textKey) => AddLine(_texts.Get(textKey));
+
         /// <summary>Chỉ về mối nguy ngoài màn hình.</summary>
         public void ShowArrow(Vector2 direction)
         {
