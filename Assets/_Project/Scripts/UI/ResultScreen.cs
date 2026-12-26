@@ -1,4 +1,5 @@
 using ARLaserTag.Gameplay;
+using ARLaserTag.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,6 +18,7 @@ namespace ARLaserTag.UI
         [SerializeField] private TMP_Text _shotsText;
         [SerializeField] private TMP_Text _bossText;
         [SerializeField] private TMP_Text _bossLabelText;
+        [SerializeField] private XpStrip _xp;
         [SerializeField] private Button _againButton;
         [SerializeField] private Button _leaderboardButton;
         [SerializeField] private Button _homeButton;
@@ -24,6 +26,8 @@ namespace ARLaserTag.UI
         public Button AgainButton => _againButton;
         public Button LeaderboardButton => _leaderboardButton;
         public Button HomeButton => _homeButton;
+
+        public void SetProgress(ProgressReport report) => _xp.Show(Texts, report);
 
         /// <param name="rank">Hạng trong bảng điểm; 0 nếu không vào bảng.</param>
         /// <param name="previousBest">Điểm cao nhất trước ván này; 0 nếu chưa có.</param>

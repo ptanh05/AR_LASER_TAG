@@ -11,13 +11,14 @@ namespace ARLaserTag.UI
     public sealed class MenuContext
     {
         public MenuContext(TextCatalog texts, PlayerDataService player, WeaponSettings weapons, MatchSettings matches,
-            ILeaderboardService online)
+            ILeaderboardService online, PlayerProgress progress)
         {
             Texts = texts ?? throw new ArgumentNullException(nameof(texts));
             Player = player ?? throw new ArgumentNullException(nameof(player));
             Weapons = weapons != null ? weapons : throw new ArgumentNullException(nameof(weapons));
             Matches = matches != null ? matches : throw new ArgumentNullException(nameof(matches));
             Online = online ?? throw new ArgumentNullException(nameof(online));
+            Progress = progress ?? throw new ArgumentNullException(nameof(progress));
         }
 
         public TextCatalog Texts { get; }
@@ -25,6 +26,7 @@ namespace ARLaserTag.UI
         public WeaponSettings Weapons { get; }
         public MatchSettings Matches { get; }
         public ILeaderboardService Online { get; }
+        public PlayerProgress Progress { get; }
 
         public WeaponDefinition Primary => Weapons.Find(Player.PrimaryWeapon) ?? FirstExcept(Player.SecondaryWeapon);
 

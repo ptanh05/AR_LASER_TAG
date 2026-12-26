@@ -5,6 +5,30 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — Cấp độ và nhiệm vụ hôm nay (chờ kiểm tra trên điện thoại thật)
+
+### Thêm mới
+- 20 cấp, năm danh hiệu và ba nhiệm vụ mỗi ngày. Trang chủ hiện cấp và nhiệm vụ, Hồ sơ hiện cấp, màn hình kết quả hiện kinh nghiệm vừa nhận. Chỉ là danh hiệu và màu khung ảnh: sáu súng vẫn mở sẵn.
+- `PlayerProgress`, `ProgressionSettings.asset`, `MatchActivity`, `ProgressReport`; `PlayerData.progress`. File lưu cũ đọc được, bắt đầu từ cấp 1.
+- `LevelBar`, `QuestRow`, `XpStrip`.
+
+### Sửa lỗi
+- Hồ sơ: trên màn hình 4:3, nhãn "Sinh Tồn" bị đè lên con số.
+
+### Kết quả kiểm thử ngày 27/12/2026
+
+Mã đã gộp cả hướng dẫn lần đầu.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Test EditMode | 1004/1004 đạt |
+| Test PlayMode bằng XR Simulation | 115/115 đạt |
+| Đấu Tự Do, Đấu Theo Đội và Sinh Tồn Đồng Đội giữa hai tiến trình Unity trên một máy tính | Đạt: hai bên ra cùng bảng điểm, thấy nhau lệch trung bình dưới 2 cm |
+| APK bản máy cũ | Dựng xong, 80,4 MB, 0 lỗi |
+| Điện thoại thật | Chưa thử |
+
+---
+
 ## [Chưa phát hành] — Hướng dẫn lần đầu (chờ kiểm tra trên điện thoại thật)
 
 ### Thêm mới

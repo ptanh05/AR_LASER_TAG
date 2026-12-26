@@ -178,16 +178,18 @@ namespace ARLaserTag.Bootstrap
             _navigator.Show(_pause);
         }
 
-        public void ShowResult(PracticeMatch match, int rank, int previousBest)
+        public void ShowResult(PracticeMatch match, int rank, int previousBest, ProgressReport report)
         {
+            _result.SetProgress(report);
             _resultMode = match.Mode;
             _result.SetResult(match, rank, previousBest);
             _navigator.Show(_result);
         }
 
         /// <summary>Mở màn hình kết quả cho ván Sinh Tồn một mình vừa kết thúc.</summary>
-        public void ShowResult(SurvivalRun run, int previousBest)
+        public void ShowResult(SurvivalRun run, int previousBest, ProgressReport report)
         {
+            _result.SetProgress(report);
             _resultMode = run.Mode;
             _result.SetResult(run, previousBest);
             _navigator.Show(_result);

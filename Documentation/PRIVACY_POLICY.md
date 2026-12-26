@@ -18,7 +18,7 @@ Bạn có thể tắt quyền camera trong phần Cài đặt của Android. Khi
 
 ## Dữ liệu lưu trên điện thoại
 
-Trò chơi lưu tên hiển thị và ảnh đại diện bạn chọn, cài đặt, súng đã chọn, điểm và thống kê các ván đã chơi. Dữ liệu này nằm trong vùng lưu trữ riêng của ứng dụng và được giữ cho tới khi bạn xóa.
+Trò chơi lưu tên hiển thị và ảnh đại diện bạn chọn, cài đặt, súng đã chọn, cấp độ, nhiệm vụ trong ngày, điểm và thống kê các ván đã chơi. Dữ liệu này nằm trong vùng lưu trữ riêng của ứng dụng và được giữ cho tới khi bạn xóa.
 
 Nếu bạn bật tính năng sao lưu của Android, hệ điều hành có thể đưa dữ liệu này vào bản sao lưu trong tài khoản Google của bạn. Nhà phát triển không xem được bản sao lưu đó.
 

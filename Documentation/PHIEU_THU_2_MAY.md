@@ -17,12 +17,14 @@ Làm lần lượt từ trên xuống, mất khoảng 45 phút. Mỗi bước gh
 
 | # | Làm gì | Đúng là | Kết quả |
 |---|---|---|---|
-| A1 | Mở game, bấm **CHƠI NGAY** → **Sinh Tồn một mình**, chơi 2 ván | Thua ở khoảng đợt 5–8, mỗi ván 2–3 phút. Đợt 4 khó hơn nhưng không chết ngay | Ván 1: đợt ___ · Ván 2: đợt ___ |
+| A0 | Mở game lần đầu, bấm **CHƠI NGAY**, làm theo từng câu hướng dẫn | Xong trong khoảng 1 phút, đọc kịp, mũi tên chỉ đúng nút **BẮN** và nút nạp; xong thì vào ván thật | ___ giây |
+| A1 | Bấm **CHƠI NGAY** → **Sinh Tồn một mình**, chơi 2 ván | Thua ở khoảng đợt 5–8, mỗi ván 2–3 phút. Đợt 4 khó hơn nhưng không chết ngay | Ván 1: đợt ___ · Ván 2: đợt ___ |
 | A2 | Đang có robot, xoay người một vòng rồi nhìn lại | Robot vẫn ở chỗ cũ trong phòng | |
 | A3 | Bắn vỡ một cầu năng lượng khi đang mất máu | Máu tăng lên một chút | |
 | A4 | Nạp đạn bằng từng khẩu súng | Súng không che tâm ngắm ở giữa màn hình | |
 | A5 | Giữa ván bấm nút Home của điện thoại, chờ 10 giây, mở lại game | Quay lại được ván đang chơi, không bị chết trong lúc vắng mặt | |
-| A6 | Về màn hình chính của game, để yên hơn 1 phút | Game không treo, máy không nóng thêm | |
+| A6 | Chơi hết một ván, xem màn hình kết quả rồi về màn hình chính | Kết quả hiện **+… kinh nghiệm** và thanh cấp; màn hình chính hiện cùng cấp đó và ba nhiệm vụ hôm nay đã đổi số | |
+| A7 | Về màn hình chính của game, để yên hơn 1 phút | Game không treo, máy không nóng thêm | |
 
 ## B. Vào chung phòng
 

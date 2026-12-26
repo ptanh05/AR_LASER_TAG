@@ -169,6 +169,7 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.IsTrue(Saved().TutorialDone);
             Assert.AreEqual(0, Saved().Stats.matches, "[ARLT] Học không tính là một ván.");
             Assert.AreEqual(0, Saved().Stats.kills);
+            Assert.AreEqual(0, SavedProgress().xp, "[ARLT] Học không cho kinh nghiệm.");
             Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 

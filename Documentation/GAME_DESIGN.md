@@ -173,6 +173,26 @@ Mục tiêu bị hạ xuất hiện lại sau 2 giây.
 
 Sáu súng mở sẵn ngay từ đầu. Ván tính giờ mang hai súng, tập tự do mang cả sáu.
 
+## Cấp độ và nhiệm vụ hôm nay
+
+Chơi hết một ván thì được kinh nghiệm, dù chơi một mình hay trong phòng. Bỏ ván giữa chừng và màn hướng dẫn thì không.
+
+| Nguồn | Kinh nghiệm |
+|---|---|
+| Thời gian chơi | 15 mỗi phút, tính tối đa 5 phút một ván |
+| Hạ mục tiêu, robot hoặc người | 1 mỗi lần, tối đa 30 một ván |
+| Qua một đợt Sinh Tồn | 5 mỗi đợt, tối đa 10 đợt một ván |
+| Thắng trận trong phòng | 10 |
+| Xong một nhiệm vụ | 50 |
+
+Các ván cho tối đa 200 một ngày; nhiệm vụ tính riêng. Lên cấp 2 cần 100, mỗi cấp sau cần thêm 50, cao nhất là cấp 20. Làm đủ cả ván lẫn nhiệm vụ mỗi ngày thì mất khoảng 30 ngày để tới cấp 20.
+
+Mỗi ngày có ba nhiệm vụ thuộc ba loại khác nhau, đổi lúc nửa đêm theo giờ trên máy. Mọi người đều có cùng ba nhiệm vụ trong một ngày. Những nhiệm vụ chỉ làm được khi chơi một mình thì ghi rõ điều đó.
+
+Lên cấp chỉ đổi danh hiệu và màu khung ảnh: Tân Binh (cấp 2), Xạ Thủ (5), Thợ Săn (10), Siêu Sao (15), Huyền Thoại (20). Không có súng hay sức mạnh nào phải mở khóa, vì số liệu nằm trên máy người chơi và sửa được. Cấp độ không gửi lên mạng, người khác trong phòng không thấy.
+
+Số trên nằm trong `ProgressionSettings.asset`.
+
 ## Chưa có trong bản này
 
-Cấp độ và phần thưởng có giá trị (M10). Độ khó mới được thử bằng test tự động, chưa có người chơi thật.
+Phần thưởng có giá trị, vì cần máy chủ xác nhận kết quả. Độ khó mới được thử bằng test tự động, chưa có người chơi thật.

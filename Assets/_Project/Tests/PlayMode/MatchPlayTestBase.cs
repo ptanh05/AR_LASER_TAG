@@ -28,6 +28,18 @@ namespace ARLaserTag.Tests.PlayMode
 
         protected PlayerDataService Saved() => new PlayerDataService(new SaveStore(SaveFolder));
 
+        protected PlayerProgressData SavedProgress() => new SaveStore(SaveFolder).Load(out _).progress;
+
+        // Dải kinh nghiệm ở màn hình kết quả phải khớp với file lưu.
+        protected void AssertXpStripMatchesSave(int xpBefore)
+        {
+            XpStrip strip = MenuDriver.Menu.Current.GetComponentInChildren<XpStrip>(false);
+            Assert.IsNotNull(strip, "[ARLT] Hết ván phải thấy kinh nghiệm vừa nhận.");
+            int gained = SavedProgress().xp - xpBefore;
+            Assert.Greater(gained, 0, "[ARLT] Chơi hết ván phải có kinh nghiệm.");
+            Assert.IsTrue(ResultShows($"+{gained.ToString("N0", TextCatalog.Numbers)} kinh nghiệm"));
+        }
+
         protected string HudText(string name) => _hud.GetComponentsInChildren<TMP_Text>(true).Single(t => t.name == name).text;
 
         protected bool CountdownShown() => IsShown(_hud.GetComponentsInChildren<TMP_Text>(true).Single(t => t.name == "CountdownText"));

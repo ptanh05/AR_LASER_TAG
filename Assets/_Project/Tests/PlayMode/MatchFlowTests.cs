@@ -62,6 +62,8 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.AreEqual(60f, Saved().Stats.playSeconds, 0.01f);
             Assert.IsTrue(ResultShows(score.ToString("N0", TextCatalog.Numbers)));
             Assert.IsTrue(ResultShows("Kỷ lục đầu tiên của bạn!"));
+            AssertXpStripMatchesSave(xpBefore: 0);
+            int xpAfterFirst = SavedProgress().xp;
 
             yield return MenuDriver.TapTo("LeaderboardButton", "Leaderboard");
             yield return new WaitForSecondsRealtime(0.3f);
@@ -76,10 +78,13 @@ namespace ARLaserTag.Tests.PlayMode
             yield return WaitForCountdown();
             yield return RunOutTheClock();
             Assert.IsTrue(ResultShows("Chưa hạ"));
+            AssertXpStripMatchesSave(xpAfterFirst);
             Assert.AreEqual(2, Saved().Stats.matches);
             Assert.AreEqual(1, Saved().Records("timed_60").Count, "[ARLT] Ván không điểm không vào bảng.");
             PressBack();
             Assert.AreEqual("Home", MenuDriver.Screen);
+            yield return new WaitForSecondsRealtime(0.3f);
+            problems.AddRange(UiInspection.Problems(MenuDriver.Menu.Current));
             Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 

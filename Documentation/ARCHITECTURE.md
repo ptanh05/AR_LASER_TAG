@@ -14,7 +14,7 @@ Mỗi thư mục trong `Assets/_Project/Scripts/` là một assembly riêng, nê
 | Combat | Máu và sát thương | `Health`, `BlastDamage` |
 | Weapons | Sáu súng, đạn, hiệu ứng bắn | `PlayerWeapons`, `WeaponState` |
 | Gameplay | Sân, mục tiêu, boss, luật một ván | `PracticeMatch`, `BossBrain`, `ArenaSetupFlow` |
-| Player | Hồ sơ, cài đặt, điểm cao và file lưu | `PlayerDataService`, `SaveStore` |
+| Player | Hồ sơ, cài đặt, điểm cao, cấp độ, nhiệm vụ và file lưu | `PlayerDataService`, `PlayerProgress`, `SaveStore` |
 | Multiplayer | Phòng chơi, gói tin, xác nhận phát bắn | `NetSession`, `RoomServer`, `RoomClient`, `SurvivalDirector` |
 | Online | Gửi và tải bảng xếp hạng qua HTTPS | `LeaderboardClient`, `OnlineStore` |
 | UI | Màn hình menu, HUD, nhạc | `ScreenNavigator`, `TextCatalog` |

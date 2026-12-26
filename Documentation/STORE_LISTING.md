@@ -26,7 +26,9 @@ Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, c
 > • Đấu Theo Đội: Đội Xanh gặp Đội Cam, điểm tính chung cả đội.
 > • Sinh Tồn một mình: vào ngay từ Luyện tập, không cần bạn hay Wi-Fi, robot tới từng đợt, trụ càng lâu càng tốt.
 > • Sinh Tồn Đồng Đội: cùng bạn bè chống lại từng đợt robot mạnh dần để giành huy chương.
+> • Ba nhiệm vụ mới mỗi ngày, 20 cấp và năm danh hiệu. Cả sáu khẩu súng đều mở sẵn.
 > • Bảng xếp hạng trên mạng cho các ván tính giờ, bật khi bạn muốn.
+> • Lần đầu chơi có hướng dẫn ngắn, bỏ qua được.
 > • Có bố cục cho người thuận tay trái.
 >
 > CẦN CHUẨN BỊ
@@ -79,7 +81,7 @@ Kiểm tra lại quyền của file trước mỗi lần tải lên, theo mục 
 | Mục | Trả lời đề xuất | Lý do |
 |---|---|---|
 | Quảng cáo | Không có | |
-| Quyền truy cập ứng dụng | Không cần đăng nhập. Ghi chú cho người duyệt: cần điện thoại có ARCore; vào Luyện tập, chọn Sinh Tồn một mình là chơi được ngay, không cần marker. Marker in kèm chỉ dùng cho các chế độ chơi cùng bạn bè | Người duyệt chỉ có một máy và không có marker vẫn phải thấy được game chạy |
+| Quyền truy cập ứng dụng | Không cần đăng nhập. Ghi chú cho người duyệt: cần điện thoại có ARCore; vào Luyện tập, chọn Sinh Tồn một mình là chơi được ngay, không cần marker. Lần đầu có hướng dẫn ngắn, bấm Bỏ qua nếu không cần. Marker in kèm chỉ dùng cho các chế độ chơi cùng bạn bè | Người duyệt chỉ có một máy và không có marker vẫn phải thấy được game chạy |
 | Đối tượng | Từ 13 tuổi | Chọn nhóm dưới 13 tuổi thì phải theo thêm chính sách dành cho gia đình, và game yêu cầu di chuyển ngoài đời thật |
 | Tin tức, sức khỏe, tài chính, cơ quan nhà nước | Không | |
 

@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f44e871600dcf954dbaccda388d2d2de, type: 3}
+  m_Name: ProgressionSettings
+  m_EditorClassIdentifier: ARLaserTag.Player::ARLaserTag.Player.ProgressionSettings
+  _maxLevel: 20
+  _firstLevelXp: 100
+  _extraXpPerLevel: 50
+  _titles:
+  - _level: 2
+    _name: "T\xE2n Binh"
+    _color: {r: 0.87, g: 0.56, b: 0.32, a: 1}
+  - _level: 5
+    _name: "X\u1EA1 Th\u1EE7"
+    _color: {r: 0.8, g: 0.86, b: 0.92, a: 1}
+  - _level: 10
+    _name: "Th\u1EE3 S\u0103n"
+    _color: {r: 1, g: 0.8, b: 0.2, a: 1}
+  - _level: 15
+    _name: "Si\xEAu Sao"
+    _color: {r: 0.3, g: 1, b: 0.75, a: 1}
+  - _level: 20
+    _name: "Huy\u1EC1n Tho\u1EA1i"
+    _color: {r: 0.78, g: 0.45, b: 1, a: 1}
+  _xpPerMinute: 15
+  _minutesCounted: 5
+  _xpPerKill: 1
+  _killsCounted: 30
+  _xpPerWave: 5
+  _wavesCounted: 10
+  _xpForWin: 10
+  _dailyMatchXp: 200
+  _questXp: 50
+  _accuracyMinShots: 20
+  _quests:
+  - _id: hits_40
+    _kind: 0
+    _target: 40
+  - _id: hits_80
+    _kind: 0
+    _target: 80
+  - _id: kills_10
+    _kind: 1
+    _target: 10
+  - _id: kills_20
+    _kind: 1
+    _target: 20
+  - _id: matches_2
+    _kind: 2
+    _target: 2
+  - _id: matches_3
+    _kind: 2
+    _target: 3
+  - _id: minutes_5
+    _kind: 3
+    _target: 5
+  - _id: minutes_10
+    _kind: 3
+    _target: 10
+  - _id: waves_3
+    _kind: 4
+    _target: 3
+  - _id: waves_5
+    _kind: 4
+    _target: 5
+  - _id: orbs_3
+    _kind: 5
+    _target: 3
+  - _id: orbs_6
+    _kind: 5
+    _target: 6
+  - _id: accuracy_50
+    _kind: 6
+    _target: 50
+  - _id: boss_1
+    _kind: 7
+    _target: 1

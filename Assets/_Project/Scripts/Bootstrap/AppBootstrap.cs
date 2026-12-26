@@ -61,6 +61,7 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] WeaponSettings _weaponSettings;
         [SerializeField] MatchSettings _matchSettings;
         [SerializeField] OnlineSettings _onlineSettings;
+        [SerializeField] ProgressionSettings _progressionSettings;
 
         /// <summary>Khung hình mỗi giây ở menu. Khi AR chạy, ARSession tự đặt lại theo camera.</summary>
         [SerializeField, Range(30, 120)] int _menuFrameRate = 60;
@@ -122,7 +123,8 @@ namespace ARLaserTag.Bootstrap
                 TransportForTests ?? new UnityHttpTransport(_onlineSettings.ServerUrl, _onlineSettings.TimeoutSeconds),
                 new OnlineStore(SaveFolderForTests ?? OnlineStore.DefaultFolder()),
                 () => player.Avatar);
-            _context = new MenuContext(new TextCatalog(_textFile.text), player, _weaponSettings, _matchSettings, _online);
+            _context = new MenuContext(new TextCatalog(_textFile.text), player, _weaponSettings, _matchSettings, _online,
+                new PlayerProgress(player, _progressionSettings));
             foreach (LocalizedLabel label in _canvas.GetComponentsInChildren<LocalizedLabel>(true))
                 label.Apply(_context.Texts);
 
@@ -595,24 +597,41 @@ namespace ARLaserTag.Bootstrap
                 kills = match.Kills,
                 utcTicks = DateTime.UtcNow.Ticks
             }, match.Elapsed);
+            ProgressReport report = _context.Progress.Record(new MatchActivity
+            {
+                Seconds = match.Elapsed,
+                Kills = match.Kills,
+                Shots = match.ShotsFired,
+                Hits = match.ShotsHit,
+                BossDefeated = match.BossDefeated
+            }, DateTime.Now);
             _online.Submit(new ScoreReport(
                 match.Mode.Id, match.Score, match.ShotsFired, match.ShotsHit, match.Kills, match.BossDefeated));
 
             _sounds.MatchFinish();
             _haptics.Pulse(_finishPulse, _pulseAmplitude);
             Show(AppScreen.Menu);
-            _menu.ShowResult(match, rank, previousBest);
+            _menu.ShowResult(match, rank, previousBest, report);
         }
 
         void OnSurvivalFinished(SurvivalRun run)
         {
             int previousBest = Player.SoloSurvivalBestWave;
             Player.RecordSoloSurvival(run.Waves, run.Kills, run.Shots, run.Hits, run.Seconds);
+            ProgressReport report = _context.Progress.Record(new MatchActivity
+            {
+                Seconds = run.Seconds,
+                Kills = run.Kills,
+                Shots = run.Shots,
+                Hits = run.Hits,
+                Waves = run.Waves,
+                Orbs = run.Orbs
+            }, DateTime.Now);
 
             _sounds.MatchFinish();
             _haptics.Pulse(_finishPulse, _pulseAmplitude);
             Show(AppScreen.Menu);
-            _menu.ShowResult(run, previousBest);
+            _menu.ShowResult(run, previousBest, report);
         }
 
         void ApplyOptions()

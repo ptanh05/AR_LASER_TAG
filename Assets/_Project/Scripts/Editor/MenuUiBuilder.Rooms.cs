@@ -325,14 +325,16 @@ namespace ARLaserTag.Editor
 
         private static RoomResultScreen BuildRoomResult(Transform area, AvatarSet avatars, MultiplayerSettings settings)
         {
-            (RectTransform root, RectTransform panel) = BuildOverlay("RoomResult", area, new Vector2(1400f, 900f));
+            (RectTransform root, RectTransform panel) = BuildOverlay("RoomResult", area, new Vector2(1400f, 940f));
             TextMeshProUGUI headline = BuildText("HeadlineText", panel, 72f, FireColor);
             headline.font = TitleFont;
             FitOneLine(headline, 36f);
-            Place(headline.rectTransform, TopCenter, new Vector2(0f, -28f), new Vector2(1300f, 100f));
+            Place(headline.rectTransform, TopCenter, new Vector2(0f, -16f), new Vector2(1300f, 96f));
 
             RectTransform table = BuildRect("Table", panel);
-            Fill(table, Vector2.zero, Vector2.one, 40f, 220f, 40f, 144f);
+            Fill(table, Vector2.zero, Vector2.one, 40f, 308f, 40f, 116f);
+            XpStrip xp = BuildXpStrip(panel);
+            Fill((RectTransform)xp.transform, Vector2.zero, new Vector2(1f, 0f), 40f, 204f, 40f, -298f);
             int lines = settings.MaxPlayers + 1;
             RectTransform header = BuildRect("Header", table);
             PlaceInGrid(header, 0, 1, lines, 8f);
@@ -381,7 +383,7 @@ namespace ARLaserTag.Editor
             PlaceInGrid((RectTransform)leave.transform, 1, 2, 1, k_Gap);
 
             return Finish<RoomResultScreen>(root,
-                ("_overlay", true), ("_settings", settings), ("_headlineText", headline), ("_headlineColor", FireColor), ("_rows", rows), ("_lobbyButton", lobby),
+                ("_overlay", true), ("_settings", settings), ("_headlineText", headline), ("_headlineColor", FireColor), ("_rows", rows), ("_xp", xp), ("_lobbyButton", lobby),
                 ("_waitText", wait.gameObject), ("_leaveButton", leave));
 
             static void PlaceColumn(TMP_Text text, int column) =>

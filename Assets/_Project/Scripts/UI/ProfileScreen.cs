@@ -11,6 +11,7 @@ namespace ARLaserTag.UI
         [SerializeField] private AvatarSet _avatars;
         [SerializeField] private Image _avatar;
         [SerializeField] private TMP_InputField _nameInput;
+        [SerializeField] private LevelBar _level;
 
         [Tooltip("Mỗi nút ứng với một ảnh trong bộ, theo thứ tự.")]
         [SerializeField] private Button[] _avatarButtons;
@@ -44,6 +45,7 @@ namespace ARLaserTag.UI
         {
             PlayerDataService player = Context.Player;
             _nameInput.SetTextWithoutNotify(player.Name);
+            _level.Show(Texts, Context.Progress);
             Sprite current = _avatars.Get(player.Avatar);
             _avatar.sprite = current;
             for (int i = 0; i < _avatarMarks.Length; i++) _avatarMarks[i].SetActive(_avatars.Get(i) == current);

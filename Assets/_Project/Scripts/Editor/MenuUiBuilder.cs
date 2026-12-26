@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using ARLaserTag.Bootstrap;
 using ARLaserTag.Gameplay;
+using ARLaserTag.Player;
 using ARLaserTag.UI;
 using ARLaserTag.Weapons;
 using TMPro;
@@ -162,26 +163,39 @@ namespace ARLaserTag.Editor
             RectTransform root = BuildScreen("Home", area);
 
             Button profile = BuildCell("ProfileButton", root);
-            Place((RectTransform)profile.transform, TopLeft, new Vector2(k_Margin, -k_Margin), new Vector2(760f, 160f));
+            Place((RectTransform)profile.transform, TopLeft, new Vector2(k_Margin, -k_Margin), new Vector2(760f, 196f));
             Image avatar = BuildImage("Avatar", profile.transform, avatars.Get(0), Color.white);
-            Place(avatar.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(124f, 124f));
+            Place(avatar.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(136f, 136f));
+            Image frame = BuildOutline(avatar.transform, Color.white);
             TextMeshProUGUI playerName = BuildText("NameText", profile.transform, 42f, Color.white);
-            playerName.alignment = TextAlignmentOptions.BottomLeft;
+            playerName.alignment = TextAlignmentOptions.Left;
             playerName.fontStyle = FontStyles.Bold;
-            Fill(playerName.rectTransform, new Vector2(0f, 0.48f), Vector2.one, 168f, 0f, 20f, 10f);
+            Fill(playerName.rectTransform, new Vector2(0f, 1f), Vector2.one, 180f, -68f, 20f, 12f);
             TextMeshProUGUI summary = BuildText("SummaryText", profile.transform, 28f, MutedTextColor);
-            summary.alignment = TextAlignmentOptions.TopLeft;
-            Fill(summary.rectTransform, Vector2.zero, new Vector2(1f, 0.44f), 168f, 8f, 20f);
+            summary.alignment = TextAlignmentOptions.Left;
+            Fill(summary.rectTransform, new Vector2(0f, 1f), Vector2.one, 180f, -106f, 20f, 68f);
+            LevelBar level = BuildLevelBar(profile.transform, frame);
+            Fill((RectTransform)level.transform, Vector2.zero, new Vector2(1f, 0f), 180f, 20f, 28f, -84f);
 
             Button settings = BuildIconButton(root, "gear", CellColor, Color.white, "SettingsButton");
             Place((RectTransform)settings.transform, TopRight, new Vector2(-k_Margin, -k_Margin), new Vector2(MinTouch, MinTouch));
 
             TextMeshProUGUI title = BuildTitle("app.title", root, 128f, Color.white);
             title.alignment = TextAlignmentOptions.Left;
-            Place(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 110f), new Vector2(1000f, 150f));
+            Place(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 150f), new Vector2(1000f, 150f));
             TextMeshProUGUI subtitle = BuildLabel("app.subtitle", root, 36f, AccentColor);
             subtitle.alignment = TextAlignmentOptions.Left;
-            Place(subtitle.rectTransform, new Vector2(0f, 0.5f), new Vector2(44f, 10f), new Vector2(900f, 60f));
+            Place(subtitle.rectTransform, new Vector2(0f, 0.5f), new Vector2(44f, 56f), new Vector2(900f, 60f));
+
+            RectTransform missions = BuildPanel("Missions", root, PanelColor).rectTransform;
+            Place(missions, BottomLeft, new Vector2(40f, 276f), new Vector2(860f, 206f));
+            TextMeshProUGUI missionsLabel = BuildLabel("quest.title", missions, 28f, AccentColor);
+            missionsLabel.alignment = TextAlignmentOptions.Left;
+            Fill(missionsLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 28f, -48f, 28f, 10f);
+            RectTransform missionRows = BuildRect("Rows", missions);
+            Inset(missionRows, 28f, 12f, 28f, 50f);
+            var quests = new List<Object>();
+            for (int i = 0; i < ProgressionSettings.QuestsPerDay; i++) quests.Add(BuildQuestRow(missionRows, i));
 
             Button play = BuildButton(root, "", FireColor, ButtonTextColor, "PlayButton").GetComponent<Button>();
             Place((RectTransform)play.transform, BottomLeft, new Vector2(40f, 40f), new Vector2(860f, 220f));
@@ -201,7 +215,7 @@ namespace ARLaserTag.Editor
 
             return Finish<HomeScreen>(root,
                 ("_avatar", avatar), ("_avatars", avatars), ("_nameText", playerName), ("_summaryText", summary),
-                ("_playDetailText", playDetail), ("_playButton", play), ("_versusButton", versus), ("_practiceButton", practice),
+                ("_playDetailText", playDetail), ("_level", level), ("_quests", quests), ("_playButton", play), ("_versusButton", versus), ("_practiceButton", practice),
                 ("_armoryButton", armory), ("_leaderboardButton", leaderboard), ("_profileButton", profile),
                 ("_settingsButton", settings));
 
@@ -224,6 +238,7 @@ namespace ARLaserTag.Editor
 
             Image avatar = BuildImage("Avatar", left, avatars.Get(0), Color.white);
             Place(avatar.rectTransform, TopLeft, new Vector2(28f, -28f), new Vector2(210f, 210f));
+            Image frame = BuildOutline(avatar.transform, Color.white);
             TextMeshProUGUI nameLabel = BuildLabel("profile.name", left, 30f, MutedTextColor);
             nameLabel.alignment = TextAlignmentOptions.Left;
             Fill(nameLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 264f, -66f, 28f, 22f);
@@ -233,11 +248,14 @@ namespace ARLaserTag.Editor
             hint.alignment = TextAlignmentOptions.Left;
             Fill(hint.rectTransform, new Vector2(0f, 1f), Vector2.one, 264f, -252f, 28f, 212f);
 
+            LevelBar level = BuildLevelBar(left, frame);
+            Fill((RectTransform)level.transform, new Vector2(0f, 1f), Vector2.one, 28f, -340f, 28f, 272f);
+
             TextMeshProUGUI avatarLabel = BuildLabel("profile.avatar", left, 30f, MutedTextColor);
             avatarLabel.alignment = TextAlignmentOptions.Left;
-            Fill(avatarLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 28f, -312f, 28f, 268f);
+            Fill(avatarLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 28f, -400f, 28f, 356f);
             RectTransform grid = BuildRect("AvatarGrid", left);
-            Inset(grid, 28f, 28f, 28f, 324f);
+            Inset(grid, 28f, 28f, 28f, 412f);
             var buttons = new List<Object>();
             var marks = new List<Object>();
             for (int i = 0; i < avatars.Count; i++)
@@ -260,7 +278,7 @@ namespace ARLaserTag.Editor
             TMP_Text soloSurvival = StatRow("profile.survival_solo", 6);
 
             return Finish<ProfileScreen>(root,
-                ("_backButton", back), ("_avatars", avatars), ("_avatar", avatar), ("_nameInput", input),
+                ("_backButton", back), ("_avatars", avatars), ("_avatar", avatar), ("_nameInput", input), ("_level", level),
                 ("_avatarButtons", buttons), ("_avatarMarks", marks), ("_matchesText", matches), ("_killsText", kills),
                 ("_accuracyText", accuracy), ("_timeText", time), ("_versusText", versus), ("_survivalText", survival),
                 ("_soloSurvivalText", soloSurvival));
@@ -271,14 +289,91 @@ namespace ARLaserTag.Editor
                 PlaceInGrid(panel.rectTransform, row, 1, 7, 14f);
                 TextMeshProUGUI label = BuildLabel(key, panel.transform, 32f, MutedTextColor);
                 label.alignment = TextAlignmentOptions.Left;
-                Inset(label.rectTransform, 28f, 0f, 240f, 0f);
+                FitOneLine(label, 24f);
+                Inset(label.rectTransform, 28f, 0f, 14f, 0f);
+                label.rectTransform.anchorMax = new Vector2(0.5f, 1f);
                 TextMeshProUGUI value = BuildText("Value", panel.transform, 48f, Color.white);
                 value.font      = TitleFont;
                 value.alignment = TextAlignmentOptions.Right;
                 FitOneLine(value, 24f);
-                Inset(value.rectTransform, 285f, 0f, 28f, 0f);
+                Inset(value.rectTransform, 0f, 0f, 28f, 0f);
+                value.rectTransform.anchorMin = new Vector2(0.5f, 0f);
                 return value;
             }
+        }
+
+        private static LevelBar BuildLevelBar(Transform parent, params Graphic[] tinted)
+        {
+            RectTransform root = BuildRect("Level", parent);
+            TextMeshProUGUI level = BuildText("LevelText", root, 32f, Color.white);
+            level.alignment = TextAlignmentOptions.Left;
+            level.fontStyle = FontStyles.Bold;
+            FitOneLine(level, 24f);
+            Fill(level.rectTransform, Vector2.zero, new Vector2(0.62f, 1f), 0f, 18f);
+            TextMeshProUGUI xp = BuildText("XpText", root, 28f, MutedTextColor);
+            xp.alignment = TextAlignmentOptions.Right;
+            FitOneLine(xp, 20f);
+            Fill(xp.rectTransform, new Vector2(0.62f, 0f), Vector2.one, 0f, 18f);
+            Image fill = BuildTrack(root, out RectTransform track);
+            Fill(track, Vector2.zero, new Vector2(1f, 0f), 0f, 0f, 0f, -12f);
+
+            var bar = root.gameObject.AddComponent<LevelBar>();
+            Wire(bar, ("_levelText", level), ("_xpText", xp), ("_fill", fill.rectTransform),
+                ("_tinted", tinted.Append(fill).ToList<Object>()), ("_plainColor", AccentColor));
+            return bar;
+        }
+
+        private static QuestRow BuildQuestRow(Transform parent, int index)
+        {
+            RectTransform root = BuildRect($"Quest{index}", parent);
+            PlaceInGrid(root, index, 1, ProgressionSettings.QuestsPerDay, 4f);
+            TextMeshProUGUI questName = BuildText("NameText", root, 28f, Color.white);
+            questName.alignment = TextAlignmentOptions.Left;
+            FitOneLine(questName, 20f);
+            Fill(questName.rectTransform, Vector2.zero, new Vector2(0.82f, 1f), 0f, 8f);
+            TextMeshProUGUI amount = BuildText("AmountText", root, 28f, MutedTextColor);
+            amount.alignment = TextAlignmentOptions.Right;
+            FitOneLine(amount, 20f);
+            Fill(amount.rectTransform, new Vector2(0.82f, 0f), Vector2.one, 0f, 8f);
+            Image done = BuildImage("Done", root, Icon("checkmark"), FireColor);
+            Place(done.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 4f), new Vector2(36f, 36f));
+            Image fill = BuildTrack(root, out RectTransform track);
+            Fill(track, Vector2.zero, new Vector2(1f, 0f), 0f, 0f, 0f, -6f);
+
+            var row = root.gameObject.AddComponent<QuestRow>();
+            Wire(row, ("_nameText", questName), ("_amountText", amount), ("_fill", fill.rectTransform),
+                ("_doneMark", done.gameObject));
+            return row;
+        }
+
+        private static XpStrip BuildXpStrip(Transform parent)
+        {
+            Image panel = BuildPanel("Xp", parent, CellColor);
+            TextMeshProUGUI gain = BuildText("GainText", panel.transform, 36f, AccentColor);
+            gain.fontStyle = FontStyles.Bold;
+            FitOneLine(gain, 24f);
+            Fill(gain.rectTransform, Vector2.zero, new Vector2(0.3f, 1f), 20f, 0f, 8f);
+            TextMeshProUGUI news = BuildText("NewsText", panel.transform, 30f, FireColor);
+            news.alignment = TextAlignmentOptions.Left;
+            FitOneLine(news, 20f);
+            Fill(news.rectTransform, new Vector2(0.3f, 0.56f), Vector2.one, 8f, 0f, 24f, 4f);
+            LevelBar level = BuildLevelBar(panel.transform);
+            Fill((RectTransform)level.transform, new Vector2(0.3f, 0f), new Vector2(1f, 0.56f), 8f, 10f, 24f);
+
+            var strip = panel.gameObject.AddComponent<XpStrip>();
+            Wire(strip, ("_gainText", gain), ("_newsText", news), ("_level", level));
+            return strip;
+        }
+
+        /// <summary>Thanh ngang; phần đã đầy được kéo dài bằng anchorMax.x.</summary>
+        private static Image BuildTrack(Transform parent, out RectTransform track)
+        {
+            Image back = BuildImage("Track", parent, null, TrackColor);
+            back.preserveAspect = false;
+            track = back.rectTransform;
+            Image fill = BuildImage("Fill", track, null, AccentColor);
+            fill.preserveAspect = false;
+            return fill;
         }
 
         private static TMP_InputField BuildNameInput(Transform parent)
@@ -478,11 +573,8 @@ namespace ARLaserTag.Editor
                 TextMeshProUGUI label = BuildLabel(key, line, 28f, MutedTextColor);
                 label.alignment = TextAlignmentOptions.Left;
                 Fill(label.rectTransform, Vector2.zero, new Vector2(0.32f, 1f));
-                Image track = BuildImage("Track", line, null, TrackColor);
-                track.preserveAspect = false;
-                Fill(track.rectTransform, new Vector2(0.32f, 0.5f), new Vector2(0.76f, 0.5f), 0f, -8f, 0f, -8f);
-                Image fill = BuildImage("Fill", track.transform, null, AccentColor);
-                fill.preserveAspect = false;
+                Image fill = BuildTrack(line, out RectTransform track);
+                Fill(track, new Vector2(0.32f, 0.5f), new Vector2(0.76f, 0.5f), 0f, -8f, 0f, -8f);
                 TextMeshProUGUI value = BuildText("Value", line, 30f, Color.white);
                 value.alignment = TextAlignmentOptions.Right;
                 Fill(value.rectTransform, new Vector2(0.76f, 0f), Vector2.one);
@@ -853,22 +945,25 @@ namespace ARLaserTag.Editor
         {
             (RectTransform root, RectTransform panel) = BuildOverlay("Result", area, new Vector2(1260f, 860f));
             TextMeshProUGUI titleText = BuildTitle("result.title", panel, 84f, FireColor);
-            Place(titleText.rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(1100f, 100f));
+            Place(titleText.rectTransform, TopCenter, new Vector2(0f, -16f), new Vector2(1100f, 92f));
             TextMeshProUGUI mode = BuildText("ModeText", panel, 34f, MutedTextColor);
-            Place(mode.rectTransform, TopCenter, new Vector2(0f, -124f), new Vector2(1100f, 48f));
+            Place(mode.rectTransform, TopCenter, new Vector2(0f, -108f), new Vector2(1100f, 44f));
             TextMeshProUGUI scoreLabelText = BuildLabel("result.score", panel, 32f, AccentColor);
-            Place(scoreLabelText.rectTransform, TopCenter, new Vector2(0f, -188f), new Vector2(600f, 44f));
-            TextMeshProUGUI score = BuildText("ScoreText", panel, 150f, Color.white);
+            Place(scoreLabelText.rectTransform, TopCenter, new Vector2(0f, -160f), new Vector2(600f, 40f));
+            TextMeshProUGUI score = BuildText("ScoreText", panel, 128f, Color.white);
             score.font = TitleFont;
-            Place(score.rectTransform, TopCenter, new Vector2(0f, -226f), new Vector2(1100f, 160f));
+            Place(score.rectTransform, TopCenter, new Vector2(0f, -196f), new Vector2(1100f, 140f));
             TextMeshProUGUI rank = BuildText("RankText", panel, 36f, FireColor);
-            Place(rank.rectTransform, TopCenter, new Vector2(0f, -392f), new Vector2(1160f, 52f));
+            Place(rank.rectTransform, TopCenter, new Vector2(0f, -340f), new Vector2(1160f, 48f));
 
             RectTransform stats = BuildRect("Stats", panel);
-            Fill(stats, new Vector2(0f, 1f), Vector2.one, 40f, -620f, 40f, 464f);
+            Fill(stats, new Vector2(0f, 1f), Vector2.one, 40f, -536f, 40f, 400f);
             TextMeshProUGUI bossLabel = null;
             TMP_Text kills = Stat("result.kills", 0), accuracy = Stat("result.accuracy", 1),
                      shots = Stat("result.hits", 2), boss = Stat("result.boss", 3);
+
+            XpStrip xp = BuildXpStrip(panel);
+            Fill((RectTransform)xp.transform, new Vector2(0f, 1f), Vector2.one, 40f, -654f, 40f, 552f);
 
             // Nút dùng HorizontalLayoutGroup để tự dàn lại khi ẩn nút Bảng xếp hạng.
             RectTransform buttons = BuildRect("Buttons", panel);
@@ -885,7 +980,7 @@ namespace ARLaserTag.Editor
                 ("_overlay", true), ("_titleText", titleText), ("_scoreLabelText", scoreLabelText),
                 ("_modeText", mode), ("_scoreText", score), ("_rankText", rank), ("_killsText", kills),
                 ("_accuracyText", accuracy), ("_shotsText", shots), ("_bossText", boss),
-                ("_bossLabelText", bossLabel), ("_againButton", again),
+                ("_bossLabelText", bossLabel), ("_xp", xp), ("_againButton", again),
                 ("_leaderboardButton", leaderboard), ("_homeButton", home));
 
             TMP_Text Stat(string key, int index)

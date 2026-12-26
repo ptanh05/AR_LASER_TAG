@@ -16,6 +16,27 @@ home.leaderboard = Bảng xếp hạng
 home.summary = {0:N0} ván đã chơi  ·  Điểm cao {1:N0}
 home.summary_survival_solo = {0:N0} ván đã chơi  ·  Kỷ lục đợt {1:N0}
 
+progress.level = Cấp {0}
+progress.level_title = Cấp {0}  ·  {1}
+progress.xp = {0:N0} / {1:N0}
+progress.max = Cấp cao nhất
+progress.gained = +{0:N0} kinh nghiệm
+progress.level_up = Lên cấp {0}!
+progress.new_title = Danh hiệu mới: {0}
+progress.quests_done = Xong {0} nhiệm vụ
+progress.capped = Đã đủ kinh nghiệm từ các ván hôm nay
+
+quest.title = Nhiệm vụ hôm nay
+quest.amount = {0:N0} / {1:N0}
+quest.hits = Bắn trúng {0:N0} phát khi chơi một mình
+quest.kills = Hạ {0:N0} mục tiêu
+quest.matches = Chơi hết {0:N0} ván
+quest.minutes = Chơi {0:N0} phút
+quest.waves = Vượt {0:N0} đợt trong một ván Sinh Tồn
+quest.orbs = Bắn vỡ {0:N0} cầu năng lượng khi chơi một mình
+quest.accuracy = Bắn trúng {0:N0}% trong một ván chơi một mình
+quest.boss = Hạ Boss trong ván tính giờ
+
 profile.title = HỒ SƠ NGƯỜI CHƠI
 profile.name = Tên hiển thị
 profile.name_hint = Chạm vào tên để đổi, tối đa 16 ký tự
@@ -295,7 +316,7 @@ dialog.leave.title = Bỏ ván đang chơi?
 dialog.leave.body = Kết quả ván này sẽ không được ghi.
 dialog.leave.ok = Bỏ ván
 dialog.reset.title = Xóa toàn bộ dữ liệu?
-dialog.reset.body = Hồ sơ, thống kê, điểm cao và cài đặt sẽ bị xóa khỏi máy này. Tên và điểm của bạn trên mạng cũng bị xóa. Không thể khôi phục.
+dialog.reset.body = Hồ sơ, cấp độ, thống kê, điểm cao và cài đặt sẽ bị xóa khỏi máy này. Tên và điểm của bạn trên mạng cũng bị xóa. Không thể khôi phục.
 dialog.reset.ok = Xóa hết
 dialog.online.title = Bật bảng xếp hạng trên mạng?
 dialog.online.body = Sau mỗi ván tính giờ, game gửi kết quả ván và số thứ tự ảnh đại diện của bạn tới máy chủ ở Singapore. Người chơi khác sẽ thấy điểm, ảnh và một tên do máy chủ đặt.

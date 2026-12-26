@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using ARLaserTag.Gameplay;
+using ARLaserTag.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,6 +15,8 @@ namespace ARLaserTag.UI
         [SerializeField] private TMP_Text _nameText;
         [SerializeField] private TMP_Text _summaryText;
         [SerializeField] private TMP_Text _playDetailText;
+        [SerializeField] private LevelBar _level;
+        [SerializeField] private QuestRow[] _quests;
 
         [SerializeField] private Button _playButton;
         [SerializeField] private Button _versusButton;
@@ -33,6 +38,9 @@ namespace ARLaserTag.UI
         {
             _avatar.sprite = _avatars.Get(Context.Player.Avatar);
             _nameText.text = Context.Player.Name;
+            _level.Show(Texts, Context.Progress);
+            IReadOnlyList<QuestStatus> quests = Context.Progress.Today(DateTime.Now);
+            for (int i = 0; i < _quests.Length; i++) _quests[i].Show(Texts, quests[i]);
 
             MatchMode mode = Context.Matches.FindMode(Context.Player.LastMode);
             if (mode.IsSurvival)
@@ -48,6 +56,12 @@ namespace ARLaserTag.UI
             _playDetailText.text = mode.IsTimed
                 ? $"{Context.ModeName(mode)}  ·  {Context.Primary.DisplayName}, {Context.Secondary.DisplayName}"
                 : Context.ModeName(mode);
+        }
+
+        // Để game ở đây qua đêm rồi mở lại thì nhiệm vụ đã sang ngày mới.
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused && IsOpen) Refresh();
         }
     }
 }

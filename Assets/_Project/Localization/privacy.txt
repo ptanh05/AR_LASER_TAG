@@ -9,7 +9,7 @@ Trò chơi dùng camera để hiện sân chơi lên khung cảnh thật quanh b
 Bạn có thể tắt quyền camera trong phần Cài đặt của Android. Khi đó menu vẫn dùng được nhưng không vào sân được.
 
 DỮ LIỆU LƯU TRÊN ĐIỆN THOẠI
-Trò chơi lưu tên hiển thị và ảnh đại diện bạn chọn, cài đặt, súng đã chọn, điểm và thống kê các ván đã chơi. Dữ liệu này nằm trong vùng lưu trữ riêng của ứng dụng.
+Trò chơi lưu tên hiển thị và ảnh đại diện bạn chọn, cài đặt, súng đã chọn, cấp độ, nhiệm vụ trong ngày, điểm và thống kê các ván đã chơi. Dữ liệu này nằm trong vùng lưu trữ riêng của ứng dụng.
 Nếu bạn bật tính năng sao lưu của Android, hệ điều hành có thể đưa dữ liệu này vào bản sao lưu trong tài khoản Google của bạn. Nhà phát triển không xem được bản sao lưu đó.
 
 CHƠI CÙNG NGƯỜI KHÁC QUA WI-FI

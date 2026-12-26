@@ -57,7 +57,8 @@ namespace ARLaserTag.Bootstrap
 
         /// <summary>Kết quả tính tới lúc này.</summary>
         public SurvivalRun Run => new SurvivalRun(
-            _mode, Session.Client.State.WavesCleared, Session.Client.Me?.Kills ?? 0, _shots, _hits, _seconds);
+            _mode, Session.Client.State.WavesCleared, Session.Client.Me?.Kills ?? 0, _shots, _hits, _seconds,
+            _orbsDestroyed);
 
         public event Action<SurvivalRun> Finished;
 

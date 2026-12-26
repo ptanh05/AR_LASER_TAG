@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -187,7 +188,10 @@ namespace ARLaserTag.Player
             SaveAndNotify();
         }
 
-        /// <summary>Xóa hồ sơ, thống kê, điểm cao và đưa tùy chọn về mặc định.</summary>
+        internal PlayerProgressData Progress => _data.progress;
+        internal void SaveProgress() => SaveAndNotify();
+
+        /// <summary>Xóa hồ sơ, cấp độ, thống kê, điểm cao và đưa tùy chọn về mặc định.</summary>
         public void ResetAll()
         {
             _data = new PlayerData();
@@ -220,6 +224,13 @@ namespace ARLaserTag.Player
             data.stats ??= new PlayerStats();
             data.records ??= new List<MatchRecord>();
             data.records.RemoveAll(r => r == null || r.score <= 0 || r.utcTicks < 0 || r.utcTicks > DateTime.MaxValue.Ticks);
+
+            PlayerProgressData progress = data.progress ??= new PlayerProgressData();
+            progress.xp = Mathf.Max(progress.xp, 0);
+            progress.matchXpToday = Mathf.Max(progress.matchXpToday, 0);
+            // Nhiệm vụ bị lặp trong file lưu sẽ được trả thưởng hai lần.
+            progress.quests = (progress.quests ?? new List<QuestProgress>())
+                .Where(q => q != null && q.amount >= 0f).GroupBy(q => q.id).Select(same => same.First()).ToList();
             // Người chơi cũ có matches>0 nhưng chưa có tutorialDone thì coi như đã xem.
             if (!data.tutorialDone && data.stats.matches > 0) data.tutorialDone = true;
         }

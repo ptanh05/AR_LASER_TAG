@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using ARLaserTag.AR;
 using ARLaserTag.Bootstrap;
 using ARLaserTag.Core;
+using ARLaserTag.Gameplay;
 using ARLaserTag.Player;
 using ARLaserTag.UI;
 using NUnit.Framework;
@@ -220,6 +221,48 @@ namespace ARLaserTag.Tests.PlayMode
             CollectionAssert.Contains(ShownTexts(), "Đang là súng phụ");
             MenuDriver.Tap("EquipPrimaryButton");
             Assert.AreEqual("dual_lasers", Saved().PrimaryWeapon);
+        }
+
+        [UnityTest]
+        public IEnumerator Home_And_Profile_ShowLevel_AndTodaysQuests()
+        {
+            // 100 kinh nghiệm để lên cấp 2, còn dư 20.
+            var data = new PlayerData { tutorialDone = true };
+            data.progress.xp = 120;
+            new SaveStore(SaveFolder).Save(data);
+            yield return OpenScene();
+            yield return MenuDriver.SkipSplash();
+
+            CollectionAssert.Contains(ShownTexts(), "Cấp 2  ·  Tân Binh");
+            CollectionAssert.Contains(ShownTexts(), "20 / 150");
+            var names = MenuDriver.Menu.Current.GetComponentsInChildren<QuestRow>(false)
+                .Select(row => row.GetComponentsInChildren<TMP_Text>(false).First().text).ToList();
+            Assert.AreEqual(3, names.Distinct().Count(), string.Join("|", names));
+
+            // Mở lại game vào hôm sau khi vẫn đang ở trang chủ.
+            TMP_Text first = MenuDriver.Menu.Current.GetComponentsInChildren<QuestRow>(false)[0]
+                .GetComponentsInChildren<TMP_Text>(false).First();
+            first.text = "Nhiệm vụ hôm qua";
+            MenuDriver.Menu.Current.SendMessage("OnApplicationPause", false);
+            Assert.AreEqual(names[0], first.text);
+
+            yield return MenuDriver.TapTo("ProfileButton", "Profile");
+            CollectionAssert.Contains(ShownTexts(), "Cấp 2  ·  Tân Binh");
+        }
+
+        [UnityTest]
+        public IEnumerator Result_WithTheLongestNews_StillFits()
+        {
+            yield return MenuDriver.SkipSplash();
+            var report = new ProgressReport(200, 150, true, new LevelState(19, 900, 1000), new LevelState(20, 0, 0),
+                new LevelTitle(20, "Huyền Thoại", Color.magenta), new QuestDefinition[3]);
+            var mode = new MatchMode("survival_solo", 0f, survival: true);
+            MenuDriver.Menu.ShowResult(new SurvivalRun(mode, 12, 88, 400, 301, 612f, 33), 7, report);
+            yield return new WaitForSecondsRealtime(k_FadeSeconds);
+
+            CollectionAssert.Contains(ShownTexts(), "Lên cấp 20!  ·  Danh hiệu mới: Huyền Thoại  ·  Xong 3 nhiệm vụ");
+            List<string> problems = UiInspection.Problems(MenuDriver.Menu.Current);
+            Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
         [UnityTest]

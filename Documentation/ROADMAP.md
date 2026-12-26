@@ -277,6 +277,14 @@ Chế độ trong Luyện tập, không cần phòng hay marker. Dùng lại rob
 
 ---
 
+## Hướng dẫn lần đầu, cấp độ và nhiệm vụ hằng ngày (thêm sau M11)
+
+**Trạng thái:** `PLAYMODE TESTED`, chưa thử trên điện thoại thật: ST-12, ST-13, ST-14 trong `TEST_PLAN.md`
+
+Luật và con số ở `GAME_DESIGN.md`. Không thêm package, không tải asset.
+
+---
+
 ## M12 — Tối ưu và kiểm thử
 
 **Trạng thái:** CHƯA BẮT ĐẦU phần đo trên điện thoại. Đã có số đo trong Editor và test canh ngưỡng, xem `TECHNICAL_DESIGN.md`.

@@ -85,6 +85,7 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.AreEqual(k_KillLimit, App.Me.Kills);
             Assert.AreEqual(1, App.Me.Deaths);
             Assert.IsFalse(_versus.Hud.IsShown);
+            AssertXpStripMatchesSave(xpBefore: 0);
 
             yield return MenuDriver.TapTo("LobbyButton", "RoomResult");
             yield return WaitUntilOrFail(() => MenuDriver.Screen == "Lobby", 3f, "Phải về phòng chờ");

@@ -5,7 +5,7 @@ namespace ARLaserTag.Gameplay
     /// <summary>Kết quả một ván Sinh Tồn một mình.</summary>
     public readonly struct SurvivalRun
     {
-        public SurvivalRun(MatchMode mode, int waves, int kills, int shots, int hits, float seconds)
+        public SurvivalRun(MatchMode mode, int waves, int kills, int shots, int hits, float seconds, int orbs)
         {
             Mode = mode;
             Waves = waves;
@@ -13,6 +13,7 @@ namespace ARLaserTag.Gameplay
             Shots = shots;
             Hits = Mathf.Min(hits, shots);
             Seconds = seconds;
+            Orbs = orbs;
         }
 
         public MatchMode Mode { get; }
@@ -25,6 +26,9 @@ namespace ARLaserTag.Gameplay
 
         /// <summary>Thời gian thật sự chơi, không tính lúc đếm ngược và tạm dừng.</summary>
         public float Seconds { get; }
+
+        /// <summary>Số cầu năng lượng đã bắn vỡ.</summary>
+        public int Orbs { get; }
         public float Accuracy => Shots > 0 ? (float)Hits / Shots : 0f;
     }
 }

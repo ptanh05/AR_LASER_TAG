@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ARLaserTag.Multiplayer;
+using ARLaserTag.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +19,7 @@ namespace ARLaserTag.UI
             new Color(0.87f, 0.56f, 0.32f), new Color(0.8f, 0.86f, 0.92f), new Color(1f, 0.8f, 0.2f)
         };
         [SerializeField] private RankRow[] _rows;
+        [SerializeField] private XpStrip _xp;
         [SerializeField] private Button _lobbyButton;
         [SerializeField] private GameObject _waitText;
         [SerializeField] private Button _leaveButton;
@@ -27,8 +29,9 @@ namespace ARLaserTag.UI
         public string Headline => _headlineText.text;
         public IReadOnlyList<RankRow> Rows => _rows;
 
-        public void Show(RoomState state, int mySlot)
+        public void Show(RoomState state, int mySlot, ProgressReport report)
         {
+            _xp.Show(Texts, report);
             List<RoomPlayer> ranking = state.Ranking();
             bool teams = state.Rules.Mode == RoomMode.Teams;
             for (int i = 0; i < _rows.Length; i++)

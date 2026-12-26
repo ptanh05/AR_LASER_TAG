@@ -22,6 +22,26 @@ namespace ARLaserTag.Player
 
         /// <summary>Người chơi đã xem qua màn hướng dẫn ít nhất một lần.</summary>
         public bool tutorialDone;
+        public PlayerProgressData progress = new PlayerProgressData();
+    }
+
+    [Serializable]
+    public sealed class PlayerProgressData
+    {
+        public int xp;
+
+        /// <summary>Ngày của các nhiệm vụ dưới đây, đếm từ ngày 1/1/0001 theo giờ trên máy.</summary>
+        public int day;
+        public int matchXpToday;
+        public List<QuestProgress> quests = new List<QuestProgress>();
+    }
+
+    [Serializable]
+    public sealed class QuestProgress
+    {
+        public string id = "";
+        public float amount;
+        public bool done;
     }
 
     [Serializable]

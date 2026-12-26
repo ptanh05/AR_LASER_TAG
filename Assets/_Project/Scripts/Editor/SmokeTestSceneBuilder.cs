@@ -7,6 +7,7 @@ using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
 using ARLaserTag.Multiplayer;
 using ARLaserTag.Online;
+using ARLaserTag.Player;
 using ARLaserTag.Weapons;
 using Unity.XR.CoreUtils;
 using UnityEditor;
@@ -38,6 +39,7 @@ namespace ARLaserTag.Editor
         const string k_SurvivalSettingsPath         = "Assets/_Project/ScriptableObjects/SurvivalSettings.asset";
         const string k_SurvivalSoloSettingsPath      = "Assets/_Project/ScriptableObjects/SurvivalSolo.asset";
         const string k_SurvivalTutorialSettingsPath  = "Assets/_Project/ScriptableObjects/SurvivalTutorial.asset";
+        const string k_ProgressionSettingsPath       = "Assets/_Project/ScriptableObjects/ProgressionSettings.asset";
         const string k_TutorialSettingsPath          = "Assets/_Project/ScriptableObjects/TutorialSettings.asset";
         const string k_SourceFont        = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
 
@@ -380,6 +382,8 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_weaponSettings",      WeaponAssetBuilder.GetOrCreateSettings());
                 SetObjectProp(so, "_matchSettings",       matchSettings);
                 SetObjectProp(so, "_onlineSettings",      GetOrCreateOnlineSettings());
+                SetObjectProp(so, "_progressionSettings",
+                    ArenaArtBuilder.GetOrCreateScriptableObject<ProgressionSettings>(k_ProgressionSettingsPath));
                 SetObjectProp(so, "_soloSurvival",        GetOrCreateSurvivalSoloSettings());
                 SetObjectProp(so, "_tutorialSettings",    GetOrCreateTutorialSettings());
                 SetObjectProp(so, "_tutorialSurvival",    GetOrCreateSurvivalTutorialSettings());

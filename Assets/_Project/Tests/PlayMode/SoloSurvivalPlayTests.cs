@@ -350,6 +350,7 @@ namespace ARLaserTag.Tests.PlayMode
             PlayerDataService saved = Saved();
             Assert.GreaterOrEqual(saved.SoloSurvivalBestWave, 1, "[ARLT] Phải lưu kỷ lục ít nhất đợt 1.");
             Assert.GreaterOrEqual(saved.Stats.matches, 1, "[ARLT] Phải đếm số ván Sinh Tồn.");
+            AssertXpStripMatchesSave(xpBefore: 0);
 
             // Không gửi lên bảng xếp hạng trực tuyến.
             Assert.IsTrue(Server.Calls.All(c => !c.Path.Contains("score")),
