@@ -139,7 +139,7 @@ namespace ARLaserTag.Bootstrap
             // Nhả cổng nghe tin báo trước khi chính máy này phát tin.
             StopFinder();
             _code = RoomCode.Pretty(RoomCode.Encode(address));
-            _session.Host(Me(), rules, _arena.Size, LoopbackForTests);
+            _session.Host(CreateRequest(), rules, _arena.Size, LoopbackForTests);
         }
 
         private void Join(IPAddress address, int port)
@@ -158,10 +158,11 @@ namespace ARLaserTag.Bootstrap
             }
             _code = RoomCode.Pretty(RoomCode.Encode(address));
             _join.SetBusy(true);
-            _session.Join(Me(), address, port);
+            _session.Join(CreateRequest(), address, port);
         }
 
-        private JoinRequest Me()
+        /// <summary>Người chơi trên máy này cùng hai khẩu súng đã chọn, để vào phòng hoặc vào ván Sinh Tồn một mình.</summary>
+        internal JoinRequest CreateRequest()
         {
             PlayerDataService player = _context.Player;
             return new JoinRequest(Application.version, _token, player.Name, player.Avatar,

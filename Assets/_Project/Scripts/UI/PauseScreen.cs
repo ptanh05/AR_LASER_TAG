@@ -27,5 +27,13 @@ namespace ARLaserTag.UI
                 ? Texts.Format("pause.detail", mode, TextCatalog.Clock(Mathf.CeilToInt(match.TimeRemaining)), match.Score)
                 : Texts.Format("pause.detail_free", mode, match.Score);
         }
+
+        /// <summary>Cập nhật dòng chi tiết cho ván Sinh Tồn một mình đang tạm dừng.</summary>
+        public void SetMatch(SurvivalRun run)
+        {
+            // Đợt đang chơi = Waves đã vượt + 1
+            _detailText.text = Texts.Format("pause.detail_waves",
+                Context.ModeName(run.Mode), run.Waves + 1, run.Kills);
+        }
     }
 }

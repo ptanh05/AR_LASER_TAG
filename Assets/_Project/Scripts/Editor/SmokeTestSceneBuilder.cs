@@ -35,7 +35,8 @@ namespace ARLaserTag.Editor
         const string k_MatchSettingsPath = "Assets/_Project/ScriptableObjects/MatchSettings.asset";
         const string k_MultiplayerSettingsPath = "Assets/_Project/ScriptableObjects/MultiplayerSettings.asset";
         const string k_OnlineSettingsPath = "Assets/_Project/ScriptableObjects/OnlineSettings.asset";
-        const string k_SurvivalSettingsPath = "Assets/_Project/ScriptableObjects/SurvivalSettings.asset";
+        const string k_SurvivalSettingsPath    = "Assets/_Project/ScriptableObjects/SurvivalSettings.asset";
+        const string k_SurvivalSoloSettingsPath = "Assets/_Project/ScriptableObjects/SurvivalSolo.asset";
         const string k_SourceFont        = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
 
         const string k_ForceRebuildArg = "-forceRebuildScene";
@@ -376,6 +377,7 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_weaponSettings",      WeaponAssetBuilder.GetOrCreateSettings());
                 SetObjectProp(so, "_matchSettings",       matchSettings);
                 SetObjectProp(so, "_onlineSettings",      GetOrCreateOnlineSettings());
+                SetObjectProp(so, "_soloSurvival",        GetOrCreateSurvivalSoloSettings());
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -557,6 +559,19 @@ namespace ARLaserTag.Editor
 
             var settings = ScriptableObject.CreateInstance<OnlineSettings>();
             AssetDatabase.CreateAsset(settings, k_OnlineSettingsPath);
+            AssetDatabase.SaveAssets();
+            return settings;
+        }
+
+        /// <summary>Tải hoặc tạo SurvivalSolo.asset; không ghi đè thông số đã chỉnh nếu asset đã có.</summary>
+        static SurvivalSettings GetOrCreateSurvivalSoloSettings()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<SurvivalSettings>(k_SurvivalSoloSettingsPath);
+            if (existing != null)
+                return existing;
+
+            var settings = ScriptableObject.CreateInstance<SurvivalSettings>();
+            AssetDatabase.CreateAsset(settings, k_SurvivalSoloSettingsPath);
             AssetDatabase.SaveAssets();
             return settings;
         }

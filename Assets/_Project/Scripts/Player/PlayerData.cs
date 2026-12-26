@@ -47,6 +47,7 @@ namespace ARLaserTag.Player
         public int survivalMatches;
         public int survivalBestWave;
         public int survivalGold;
+        public int soloSurvivalBestWave;
     }
 
     [Serializable]

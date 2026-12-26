@@ -25,10 +25,21 @@ namespace ARLaserTag.UI
             for (int i = 0; i < _cards.Length; i++)
             {
                 MatchMode mode = Context.Matches.Modes[i];
-                int best = Context.Player.BestScore(mode.Id);
-                string bestText = !mode.IsTimed ? Texts.Get("mode.unranked")
-                    : best > 0 ? Texts.Format("mode.best", best)
-                    : Texts.Get("mode.no_best");
+                string bestText;
+                if (mode.IsSurvival)
+                {
+                    int best = Context.Player.SoloSurvivalBestWave;
+                    bestText = best > 0
+                        ? Texts.Format("mode.survival_best", best)
+                        : Texts.Get("mode.no_record");
+                }
+                else
+                {
+                    int best = Context.Player.BestScore(mode.Id);
+                    bestText = !mode.IsTimed ? Texts.Get("mode.unranked")
+                        : best > 0 ? Texts.Format("mode.best", best)
+                        : Texts.Get("mode.no_best");
+                }
                 _cards[i].Show(Context.ModeName(mode), Texts.Get($"mode.{mode.Id}.desc"), bestText);
             }
         }

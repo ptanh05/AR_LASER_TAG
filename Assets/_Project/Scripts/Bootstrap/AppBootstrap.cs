@@ -2,6 +2,7 @@ using System;
 using ARLaserTag.AR;
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
+using ARLaserTag.Multiplayer;
 using ARLaserTag.Online;
 using ARLaserTag.Player;
 using ARLaserTag.UI;
@@ -42,6 +43,9 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] RoomFlow _room;
         [SerializeField] VersusMatch _versus;
 
+        /// <summary>Độ khó của Sinh Tồn một mình; trong phòng dùng bộ của cấu hình nhiều người.</summary>
+        [SerializeField] SurvivalSettings _soloSurvival;
+
         [Header("Menu")]
         [SerializeField] MenuFlow _menu;
         [SerializeField] MusicPlayer _music;
@@ -76,12 +80,17 @@ namespace ARLaserTag.Bootstrap
         MenuContext _context;
         LeaderboardClient _online;
         MatchController _match;
+        SoloSurvival _survival;
+
+        // Ván đang chơi hoặc sắp chơi trên máy này: một trong hai cái trên, theo chế độ đã chọn.
+        ILocalMatch _local;
         ArenaSetupFlow _arenaSetup;
         AutoArenaPlacer _placer;
         MatchMode _mode;
         AppScreen _screen;
         bool _arStarted;
         bool _targetsWithdrawn;
+        bool _arenaShared;
 
         // Nhật ký đo — chỉ tạo khi Debug.isDebugBuild.
         MeasurementLog _measurementLog;
@@ -109,6 +118,7 @@ namespace ARLaserTag.Bootstrap
             _match = new MatchController(_weapons, _arenaView, _boss, _matchSettings);
             _match.CountdownChanged += OnCountdownChanged;
             _match.Finished += OnMatchFinished;
+            _local = _match;
             _weapons.TargetHit += OnTargetHit;
 
             _menu.Setup(_context, _sounds);
@@ -123,6 +133,9 @@ namespace ARLaserTag.Bootstrap
 
             _arenaSetup = new ArenaSetupFlow(_arenaView.Settings);
             _room.Setup(_menu, _context, _arenaSetup);
+            _survival = new SoloSurvival(_versus, _weapons, _weaponSettings, _room.Session.Settings, _soloSurvival,
+                () => _arenaSetup.Size, _matchSettings.CountdownSeconds);
+            _survival.Finished += OnSurvivalFinished;
             _room.CalibrationRequested += OnRoomCalibrationRequested;
             _room.MenuNeeded += () => Show(AppScreen.Menu);
             _room.HomeNeeded += GoHome;
@@ -144,11 +157,15 @@ namespace ARLaserTag.Bootstrap
 
         void Update()
         {
-            if (_screen == AppScreen.Shooting) _match.Tick(Time.deltaTime);
+            if (_screen == AppScreen.Shooting)
+            {
+                _match.Tick(Time.deltaTime);
+                _survival.Tick(Time.deltaTime, Time.unscaledDeltaTime);
+            }
             // Chỉ gọi máy chủ ở menu, để mạng chậm không ảnh hưởng tới lúc đang bắn.
             if (_screen == AppScreen.Menu) _online.Tick(Time.unscaledDeltaTime);
             TickPlacing();
-            _versus.Tick(_screen == AppScreen.Shooting, _menu.Current != null);
+            _versus.Tick(_screen == AppScreen.Shooting, _menu.Current != null || _survival.IsHeld);
             SyncTargets();
             _driftLog?.Tick(_arCamera.transform.position);
 
@@ -176,6 +193,7 @@ namespace ARLaserTag.Bootstrap
             if (_context != null) Player.Changed -= ApplyOptions;
             _back.Dispose();
             _match?.Dispose();
+            _survival?.Dispose();
             _online?.Dispose();
             _haptics.Dispose();
             _driftLog?.Dispose();
@@ -189,6 +207,7 @@ namespace ARLaserTag.Bootstrap
         void OnPlayRequested(MatchMode mode)
         {
             _mode = mode;
+            _local = mode.IsSurvival ? _survival : _match;
             if (_arStarted) EnterArena();
             else _menu.ShowSafety();
         }
@@ -292,7 +311,7 @@ namespace ARLaserTag.Bootstrap
         void Show(AppScreen screen)
         {
             _screen = screen;
-            if (screen != AppScreen.Shooting) _match.Suspend();
+            if (screen != AppScreen.Shooting) _local.Suspend();
             if (screen != AppScreen.Menu) _menu.CloseAll();
             if (screen == AppScreen.Menu) _music.Play(MusicTrack.Menu);
             else _music.Play(screen == AppScreen.Shooting ? MusicTrack.Battle : MusicTrack.None);
@@ -318,7 +337,7 @@ namespace ARLaserTag.Bootstrap
             else LeaveToHome();
         }
 
-        // Chỉ ván tính giờ mới có điểm để mất, nên chỉ hỏi ở ván đó.
+        // Tập tự do không có gì để mất nên không hỏi.
         void LeaveToHome()
         {
             if (_room.InRoom)
@@ -326,13 +345,13 @@ namespace ARLaserTag.Bootstrap
                 _room.LeaveArena();
                 return;
             }
-            if (_match.Current != null && _match.Current.Mode.IsTimed) _menu.AskLeaveMatch(GoHome);
+            if (_local.IsRunning && (_mode.IsTimed || _mode.IsSurvival)) _menu.AskLeaveMatch(GoHome);
             else GoHome();
         }
 
         void GoHome()
         {
-            _match.Abandon();
+            _local.Abandon();
             _versus.End();
             Show(AppScreen.Menu);
             _menu.ShowHome();
@@ -344,7 +363,7 @@ namespace ARLaserTag.Bootstrap
         {
             // Khi đóng scene, dịch vụ căn chỉnh có thể báo kết thúc sau khi giao diện đã bị hủy.
             if (_calibrationPanel == null || _arenaSetupPanel == null || _shootingHud == null || _weapons == null) return;
-            if (HasOrigin || _screen == AppScreen.Menu || _screen == AppScreen.Placing || _match.IsPaused) return;
+            if (HasOrigin || _screen == AppScreen.Menu || _screen == AppScreen.Placing || _local.IsPaused) return;
             if (_screen == AppScreen.Shooting && !_room.InRoom) PlaceArena();
             else Show(AppScreen.Calibration);
         }
@@ -367,7 +386,7 @@ namespace ARLaserTag.Bootstrap
 
         void OnRoomMatchStarted()
         {
-            _match.Abandon();
+            _local.Abandon();
             _shootingHud.ClearMessages();
             _shootingHud.SetMatch(null);
             _versus.Begin(_room.Session);
@@ -389,15 +408,19 @@ namespace ARLaserTag.Bootstrap
             else PauseMatch();
         }
 
-        // Trong phòng thì cất mục tiêu tập bắn, kích thước sân theo chủ phòng và gốc sân phải lấy từ marker A.
+        // Có robot hoặc người khác thì cất mục tiêu tập bắn. Riêng trong phòng, kích thước sân theo chủ phòng và
+        // gốc sân phải lấy từ marker A.
         void SyncTargets()
         {
-            if (!_arStarted || _targetsWithdrawn == _room.InRoom) return;
-            _targetsWithdrawn = _room.InRoom;
-            _arenaView.SetTargetsWithdrawn(_targetsWithdrawn);
-            _arenaSetupPanel.SetInRoom(_targetsWithdrawn);
-            _calibrationPanel.SetInRoom(_targetsWithdrawn);
-            if (!_targetsWithdrawn) return;
+            if (!_arStarted) return;
+            bool withdrawn = _room.InRoom || _survival.IsRunning;
+            if (_targetsWithdrawn != withdrawn) _arenaView.SetTargetsWithdrawn(_targetsWithdrawn = withdrawn);
+
+            if (_arenaShared == _room.InRoom) return;
+            _arenaShared = _room.InRoom;
+            _arenaSetupPanel.SetInRoom(_arenaShared);
+            _calibrationPanel.SetInRoom(_arenaShared);
+            if (!_arenaShared) return;
             _arenaSetup.DropAutomatic();
             _calibration.ForgetFloorOrigin();
         }
@@ -409,13 +432,14 @@ namespace ARLaserTag.Bootstrap
         void PlayInArena()
         {
             if (_room.InRoom) _room.FinishArena();
-            else if (_match.Current != null) ResumeMatch();
+            else if (_local.IsRunning) ResumeMatch();
             else BeginMatch();
         }
 
         void BeginMatch()
         {
-            _match.Begin(_mode, _context.LoadoutFor(_mode));
+            if (_mode.IsSurvival) _survival.Begin(_mode, _room.CreateRequest());
+            else _match.Begin(_mode, _context.LoadoutFor(_mode));
             _shootingHud.ClearMessages();
             ShowMatch();
         }
@@ -427,14 +451,14 @@ namespace ARLaserTag.Bootstrap
                 PlaceArena();
                 return;
             }
-            _match.Resume();
+            _local.Resume();
             ShowMatch();
         }
 
         // Gốc sân có thể đã mất trong lúc tạm dừng, nên đi qua cùng cửa với lúc vào sân.
         void RestartMatch()
         {
-            _match.Abandon();
+            _local.Abandon();
             EnterArena();
         }
 
@@ -446,10 +470,11 @@ namespace ARLaserTag.Bootstrap
 
         void PauseMatch()
         {
-            if (_screen != AppScreen.Shooting || _match.IsPaused) return;
-            _match.Pause();
+            if (_screen != AppScreen.Shooting || _local.IsPaused) return;
+            _local.Pause();
             _shootingHud.SetOpen(false);
-            _menu.ShowPause(_match.Current);
+            if (_survival.IsRunning) _menu.ShowPause(_survival.Run);
+            else _menu.ShowPause(_match.Current);
         }
 
         void OnCountdownChanged(int number)
@@ -482,6 +507,17 @@ namespace ARLaserTag.Bootstrap
             _haptics.Pulse(_finishPulse, _pulseAmplitude);
             Show(AppScreen.Menu);
             _menu.ShowResult(match, rank, previousBest);
+        }
+
+        void OnSurvivalFinished(SurvivalRun run)
+        {
+            int previousBest = Player.SoloSurvivalBestWave;
+            Player.RecordSoloSurvival(run.Waves, run.Kills, run.Shots, run.Hits, run.Seconds);
+
+            _sounds.MatchFinish();
+            _haptics.Pulse(_finishPulse, _pulseAmplitude);
+            Show(AppScreen.Menu);
+            _menu.ShowResult(run, previousBest);
         }
 
         void ApplyOptions()

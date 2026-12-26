@@ -50,6 +50,21 @@ Theo thứ tự này, vì mục sau dựa vào mục trước. Bảng ghi kết 
 
 Từ chối quyền camera cũng phải thử trên điện thoại, vì máy ảo dừng ở bước cài ARCore trước khi hỏi quyền.
 
+## Sinh Tồn một mình — kiểm thử trên điện thoại thật
+
+Chế độ chạy không cần marker hay Wi-Fi; kiểm thử chỉ cần một điện thoại có ARCore. Thực hiện sau mục 7 trong bảng trên.
+
+| Bước | Nội dung | Trạng thái |
+|---|---|---|
+| ST-1 | Từ Luyện tập, bấm Sinh Tồn một mình → ván bắt đầu không có bước đặt sân | CHƯA THỬ |
+| ST-2 | Đứng yên tại chỗ: robot chỉ xuất hiện phía trước, không ở sau lưng | CHƯA THỬ |
+| ST-3 | Vượt đợt 1 (2 robot) → nghỉ 7 giây → đợt 2 có 3 robot | CHƯA THỬ |
+| ST-4 | Bị bắn mất máu rồi vượt đợt → máu tăng thêm 20, không quá 100 | CHƯA THỬ |
+| ST-5 | Tạm dừng → chơi tiếp → đếm ngược 3 giây rõ ràng | CHƯA THỬ |
+| ST-6 | Hết máu → màn hình kết quả hiện số đợt đã qua | CHƯA THỬ |
+| ST-7 | Kỷ lục được lưu; chơi lại với số đợt thấp hơn không ghi đè | CHƯA THỬ |
+| ST-8 | FPS và nhiệt tương đương Luyện tập tính giờ ở cùng điện thoại | CHƯA THỬ |
+
 ## Điều kiện để phát hành thử
 
 - Toàn bộ test EditMode và PlayMode đạt.

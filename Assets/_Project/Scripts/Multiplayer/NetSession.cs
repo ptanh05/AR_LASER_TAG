@@ -37,7 +37,7 @@ namespace ARLaserTag.Multiplayer
     /// Luật chơi nằm ở <see cref="RoomServer"/>, bản sao để hiển thị nằm ở <see cref="RoomClient"/>.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class NetSession : MonoBehaviour
+    public sealed class NetSession : MonoBehaviour, IMatchSession
     {
         private const string k_Up = "arlt.up";
         private const string k_Down = "arlt.down";
@@ -67,9 +67,12 @@ namespace ARLaserTag.Multiplayer
 
         public bool IsHost => Server != null;
         public MultiplayerSettings Settings => _settings;
+        public SurvivalSettings Survival => _settings.Survival;
 
         /// <summary>Đồng hồ của máy này, dùng cho mọi phép đổi giờ của phòng.</summary>
         public static double Now => Time.realtimeSinceStartupAsDouble;
+
+        double IMatchSession.Now => Now;
 
         public event Action StatusChanged;
 

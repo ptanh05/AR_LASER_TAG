@@ -35,7 +35,8 @@ namespace ARLaserTag.Bootstrap
         private ScreenNavigator _navigator;
         private MenuContext _context;
         private UiSounds _sounds;
-        private PracticeMatch _resultMatch;
+        // Mode hiện tại trong màn hình kết quả; dùng cho cả ván tính giờ và Sinh Tồn một mình.
+        private MatchMode _resultMode;
         private bool _saveFailureReported;
 
         public event Action<MatchMode> PlayRequested;
@@ -90,8 +91,8 @@ namespace ARLaserTag.Bootstrap
             _pause.SettingsButton.onClick.AddListener(() => _navigator.Push(_settings));
             _pause.HomeButton.onClick.AddListener(() => HomeRequested?.Invoke());
 
-            _result.AgainButton.onClick.AddListener(() => Play(_resultMatch.Mode));
-            _result.LeaderboardButton.onClick.AddListener(() => ShowLeaderboard(_resultMatch.Mode.Id));
+            _result.AgainButton.onClick.AddListener(() => Play(_resultMode));
+            _result.LeaderboardButton.onClick.AddListener(() => ShowLeaderboard(_resultMode.Id));
             _result.HomeButton.onClick.AddListener(() => HomeRequested?.Invoke());
 
             _settings.LicensesButton.onClick.AddListener(() => _navigator.Push(_licenses));
@@ -155,10 +156,25 @@ namespace ARLaserTag.Bootstrap
             _navigator.Show(_pause);
         }
 
+        /// <summary>Mở màn hình tạm dừng cho ván Sinh Tồn một mình đang dở.</summary>
+        public void ShowPause(SurvivalRun run)
+        {
+            _pause.SetMatch(run);
+            _navigator.Show(_pause);
+        }
+
         public void ShowResult(PracticeMatch match, int rank, int previousBest)
         {
-            _resultMatch = match;
+            _resultMode = match.Mode;
             _result.SetResult(match, rank, previousBest);
+            _navigator.Show(_result);
+        }
+
+        /// <summary>Mở màn hình kết quả cho ván Sinh Tồn một mình vừa kết thúc.</summary>
+        public void ShowResult(SurvivalRun run, int previousBest)
+        {
+            _resultMode = run.Mode;
+            _result.SetResult(run, previousBest);
             _navigator.Show(_result);
         }
 

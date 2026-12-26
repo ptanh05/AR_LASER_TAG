@@ -40,6 +40,12 @@ Mất theo dõi quá 0,3 giây thì game dừng bắn và dừng đồng hồ. C
 
 `PracticeMatch` (thời gian, điểm, chuỗi) và `BossBrain` (lộ thân, khiên, nhịp bắn) cũng là C# thuần và nhận thời gian qua `Tick(deltaTime)`. `MatchController` nối chúng với súng và mục tiêu, và là nơi duy nhất đổi `Time.timeScale`.
 
+## Sinh Tồn một mình — đồng hồ riêng và luật nối lại
+
+**Đồng hồ riêng.** Luật chơi chỉ tiến khi `SoloSurvival` gọi `SoloSession.Tick(dt)`, nên lúc tạm dừng, mất tracking hoặc đang chỉnh sân thì robot, đạn và đồng hồ đều đứng yên. `Time.timeScale` cũng về 0 khi tạm dừng để hiệu ứng và hoạt ảnh dừng theo. Khi chơi tiếp, `SoloSurvival.IsHeld` giữ `timeScale = 0` thêm 3 giây và đếm bằng thời gian thực; `Suspend` và `Dispose` luôn trả `timeScale` về 1.
+
+**Qua luật nối lại.** Vị trí robot và đạn tính theo gốc sân, nên khi sân được đặt lại chúng đi theo sân mới. `SoloSession.Rejoin(arena)` đổi kích thước sân (`RoomServer.ReplaceArena`) rồi vào lại phòng bằng đúng mã người chơi cũ, tức là dùng luật nối lại của trận nhiều người: được che chắn vài giây, quên vị trí cũ và nạp đầy súng. Đạn robot đang bay vẫn còn và không bị gửi lặp, vì máy chủ trong máy không chạy trong lúc chỉnh sân.
+
 ## Lưu dữ liệu
 
 Một file JSON trong thư mục riêng của ứng dụng. `SaveStore` (qua `SafeFile`) ghi ra file tạm rồi mới thay file cũ, nên tắt máy giữa chừng không làm mất dữ liệu. File đọc không được thì đổi tên thành `.corrupt` và game báo cho người chơi.

@@ -22,6 +22,10 @@ MonoBehaviour:
   - _id: timed_180
     _durationSeconds: 180
     _bossSeconds: 60
+  - _id: survival_solo
+    _durationSeconds: 0
+    _bossSeconds: 0
+    _survival: 1
   - _id: free
     _durationSeconds: 0
     _bossSeconds: 0

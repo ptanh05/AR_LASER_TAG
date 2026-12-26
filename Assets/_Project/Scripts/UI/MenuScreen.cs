@@ -38,9 +38,9 @@ namespace ARLaserTag.UI
             }
         }
 
-        /// <summary>Súng mang vào ván: hai khẩu đã chọn, hoặc mọi khẩu nếu không giới hạn thời gian.</summary>
+        /// <summary>Súng mang vào ván: hai khẩu đã chọn, hoặc mọi khẩu khi tập tự do.</summary>
         public IReadOnlyList<WeaponDefinition> LoadoutFor(MatchMode mode) =>
-            mode.IsTimed ? new[] { Primary, Secondary } : Weapons.Weapons;
+            mode.IsTimed || mode.IsSurvival ? new[] { Primary, Secondary } : Weapons.Weapons;
 
         public string ModeName(MatchMode mode) => Texts.Get($"mode.{mode.Id}.name");
 

@@ -17,7 +17,7 @@ namespace ARLaserTag.Multiplayer
             foreach (Seat seat in _seats)
             {
                 RoomPlayer p = seat.Player;
-                if (p.IsAlive && !p.Left && (p.Connected || _now - seat.DisconnectedAt < _settings.Survival.GraceSeconds))
+                if (p.IsAlive && !p.Left && (p.Connected || _now - seat.DisconnectedAt < _survivalSettings.GraceSeconds))
                     return true;
             }
             return false;
@@ -118,7 +118,8 @@ namespace ARLaserTag.Multiplayer
             {
                 if (seat.Player.Left) continue;
                 // Người còn đứng giữ nguyên băng đạn đang dùng.
-                if (seat.Player.IsAlive) seat.Player.Health = _settings.Health;
+                if (seat.Player.IsAlive)
+                    seat.Player.Health = Mathf.Min(_settings.Health, seat.Player.Health + _settings.Health * _survivalSettings.HealPerWave);
                 else Revive(seat);
             }
             _dirty = true;

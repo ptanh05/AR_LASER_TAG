@@ -89,8 +89,8 @@ namespace ARLaserTag.Multiplayer
         public int EnemyCount => _enemies.Count;
         public IReadOnlyList<RoomOrb> Orbs => _orbs;
 
-        /// <summary>Đã vượt qua mọi đợt.</summary>
-        public bool IsFinished => _state.WavesCleared >= _state.Rules.Waves;
+        /// <summary>Đã vượt qua mọi đợt; chơi vô tận thì không bao giờ.</summary>
+        public bool IsFinished => !_state.Rules.IsEndless && _state.WavesCleared >= _state.Rules.Waves;
 
         /// <summary>Chuẩn bị trận mới; đợt đầu ra ngay khi tới giờ.</summary>
         public void Begin(double firstWaveAt, int players)

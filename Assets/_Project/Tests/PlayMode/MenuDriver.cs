@@ -36,9 +36,10 @@ namespace ARLaserTag.Tests.PlayMode
         {
             yield return SkipSplash();
             yield return TapTo("PracticeButton", "ModeSelect");
-            if (mode == "free")
+            // Chế độ không tính giờ (free, survival_solo) không qua màn Loadout.
+            if (mode == "free" || mode == "survival_solo")
             {
-                yield return TapTo("Mode_free", "SafetyWarningPanel");
+                yield return TapTo("Mode_" + mode, "SafetyWarningPanel");
                 yield break;
             }
             yield return TapTo("Mode_" + mode, "Loadout");

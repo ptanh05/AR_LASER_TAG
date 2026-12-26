@@ -76,6 +76,35 @@ Huy chương vàng khi vượt qua mọi đợt, bạc khi vượt qua ít nhấ
 
 Robot chỉ bay trong phần sân trống, chậm và cao ngang tầm mắt. Bắn vỡ cầu năng lượng là đủ để không mất máu, nên không ai phải chạy né. Đồng đội không bắn trúng nhau.
 
+## Sinh Tồn một mình
+
+Có trong Luyện tập. Bấm là chơi ngay: không tạo phòng, không đặt sân, không marker. Robot tới từng đợt, mỗi đợt khó hơn; hết máu thì thua. Mục tiêu là sống sót càng nhiều đợt càng tốt.
+
+Chế độ này lấp chỗ trống giữa Luyện tập tính giờ (mục tiêu thụ động) và Sinh Tồn Đồng Đội (cần phòng và Wi-Fi): người chơi một mình vẫn có thể thử độ khó tăng dần, không cần chuẩn bị gì thêm. Robot, đạn và luật là của Sinh Tồn Đồng Đội, không thêm mô hình hay âm thanh nào.
+
+| Luật | Giá trị |
+|---|---|
+| Số robot đợt đầu | 2 |
+| Thêm mỗi đợt | 0,7 con (lũy tích làm tròn: 2, 3, 4, 5, 5, 6, …) |
+| Tối đa cùng lúc | 4 con |
+| Nhịp bắn | Mỗi đợt, thời gian giữa hai phát ngắn đi 4% so với đợt đầu; không ngắn hơn 40% (từ đợt 16) |
+| Hồi máu | Hồi 20% máu tối đa sau mỗi đợt qua |
+| Nghỉ giữa đợt | 7 giây |
+| Chỉ Huy | Xuất hiện mỗi 4 đợt |
+| Chỗ robot bay | Trong sân, tức là phía trước chỗ người chơi đứng lúc vào ván; đi vào giữa sân thì có thể có robot ở sau lưng |
+| Tạm dừng | Được; chơi tiếp đếm ngược 3 giây |
+| Kỷ lục | Số đợt đã vượt qua; lưu trên máy, không lên bảng xếp hạng |
+
+Số trên nằm trong `Assets/_Project/ScriptableObjects/SurvivalSolo.asset`.
+
+Mô phỏng máy tính 1.000 ván mỗi kiểu (chưa phải số đo người thật):
+
+| Kiểu người chơi | Trung vị đợt | Thời gian |
+|---|---|---|
+| Người mới | 3 đợt | 2–3 phút |
+| Trung bình | 4 đợt | 3–4 phút |
+| Giỏi | 11 đợt | 8–10 phút |
+
 ## Khi bị trúng đạn
 
 - Cả màn hình ngả đỏ, đậm nhất ở rìa, rồi tan trong 0,9 giây. Mất nhiều máu thì đỏ hơn.

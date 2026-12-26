@@ -26,7 +26,7 @@ namespace ARLaserTag.Tests.EditMode
         [Test]
         public void ShippedModes_AreTheDesignedOnes()
         {
-            Assert.AreEqual(4, _settings.Modes.Count);
+            Assert.AreEqual(5, _settings.Modes.Count);
             Assert.AreEqual(60f, _settings.FindMode("timed_60").DurationSeconds);
             Assert.AreEqual(120f, _settings.FindMode("timed_120").DurationSeconds);
             Assert.AreEqual(180f, _settings.FindMode("timed_180").DurationSeconds);
@@ -36,6 +36,8 @@ namespace ARLaserTag.Tests.EditMode
             Assert.AreEqual(60f, _settings.FindMode("timed_180").BossSeconds);
             Assert.IsFalse(_settings.FindMode("free").HasBoss);
             Assert.AreSame(_settings.DefaultMode, _settings.FindMode("không có"));
+            Assert.IsFalse(_settings.FindMode("survival_solo").IsTimed);
+            Assert.IsTrue(_settings.FindMode("survival_solo").IsSurvival);
         }
 
         [Test]

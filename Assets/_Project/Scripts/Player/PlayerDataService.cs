@@ -161,6 +161,22 @@ namespace ARLaserTag.Player
             return records.Count > 0 ? records[0].score : 0;
         }
 
+        /// <summary>Kỷ lục đợt cao nhất trong chế độ Sinh Tồn một mình. 0 nếu chưa chơi.</summary>
+        public int SoloSurvivalBestWave => _data.stats.soloSurvivalBestWave;
+
+        /// <summary>Ghi một ván Sinh Tồn một mình đã kết thúc. Chỉ để người chơi tự xem, không dùng để trao thưởng.</summary>
+        public void RecordSoloSurvival(int wavesCleared, int kills, int shots, int hits, float seconds)
+        {
+            PlayerStats s = _data.stats;
+            s.matches++;
+            s.soloSurvivalBestWave = Mathf.Max(s.soloSurvivalBestWave, wavesCleared);
+            s.kills += kills;
+            s.shots += shots;
+            s.hits += hits;
+            s.playSeconds += Mathf.Max(0f, seconds);
+            SaveAndNotify();
+        }
+
         /// <summary>Xóa hồ sơ, thống kê, điểm cao và đưa tùy chọn về mặc định.</summary>
         public void ResetAll()
         {

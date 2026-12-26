@@ -259,6 +259,24 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ---
 
+## Sinh Tồn một mình (thêm sau M11)
+
+**Trạng thái:** `PLAYMODE TESTED`, chưa thử trên điện thoại thật
+
+Chế độ trong Luyện tập, không cần phòng hay marker. Dùng lại robot và luật Sinh Tồn; số cân bằng riêng trong `SurvivalSolo.asset`.
+
+**Kế hoạch kiểm thử:**
+
+| Bước | Trạng thái |
+|---|---|
+| Unity biên dịch, build APK 0 lỗi | Đạt ngày 26/12/2026 |
+| Test EditMode (luật đợt, hồi máu, kỷ lục) | Đạt; cả bộ 936/936 |
+| Test PlayMode — chơi trọn ba đợt bằng nút bấm | Đạt; cả bộ 97/97 |
+| Test PlayMode — tạm dừng, đếm ngược 3 giây, chơi tiếp | Đạt |
+| Điện thoại thật — một điện thoại, chơi hết đợt 1 | CHƯA THỬ |
+
+---
+
 ## M12 — Tối ưu và kiểm thử
 
 **Trạng thái:** CHƯA BẮT ĐẦU phần đo trên điện thoại. Đã có số đo trong Editor và test canh ngưỡng, xem `TECHNICAL_DESIGN.md`.

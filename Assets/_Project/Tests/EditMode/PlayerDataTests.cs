@@ -239,5 +239,68 @@ namespace ARLaserTag.Tests.EditMode
             player.ResetAll();
             Assert.IsFalse(File.Exists(copy));
         }
+
+        [Test]
+        public void RecordSoloSurvival_KeepsBestWave_AndAccumulatesStats()
+        {
+            PlayerDataService player = Open();
+            player.RecordSoloSurvival(5, kills: 20, shots: 50, hits: 30, seconds: 120f);
+            player.RecordSoloSurvival(3, kills: 10, shots: 25, hits: 15, seconds: 60f);
+
+            Assert.AreEqual(5, player.SoloSurvivalBestWave, "Trận sau kém hơn không làm mất kỷ lục.");
+            Assert.AreEqual(2, player.Stats.matches, "Đếm vào số ván hiện ở trang chủ và hồ sơ.");
+            Assert.AreEqual(0, player.Stats.survivalMatches, "Không lẫn với số trận chơi trong phòng.");
+            Assert.AreEqual(30, player.Stats.kills, "Cộng dồn số hạ.");
+            Assert.AreEqual(75, player.Stats.shots, "Cộng dồn số bắn.");
+            Assert.AreEqual(45, player.Stats.hits, "Cộng dồn số trúng.");
+            Assert.AreEqual(180f, player.Stats.playSeconds, 0.001f, "Cộng dồn thời gian chơi.");
+        }
+
+        [Test]
+        public void RecordSoloSurvival_SaveReload_KeepsAllStats()
+        {
+            Open().RecordSoloSurvival(7, kills: 30, shots: 80, hits: 50, seconds: 200f);
+            PlayerDataService again = Open();
+            Assert.AreEqual(LoadStatus.Loaded, again.LoadStatus);
+            Assert.AreEqual(7, again.SoloSurvivalBestWave);
+            Assert.AreEqual(30, again.Stats.kills);
+            Assert.AreEqual(80, again.Stats.shots);
+            Assert.AreEqual(200f, again.Stats.playSeconds, 0.001f);
+        }
+
+        [Test]
+        public void RecordSoloSurvival_OldFileWithoutField_DefaultsToZero()
+        {
+            // Giả lập file lưu cũ không có trường soloSurvivalBestWave.
+            WriteSave("{\"stats\":{\"survivalBestWave\":5}}");
+            PlayerDataService player = Open();
+            Assert.AreEqual(LoadStatus.Loaded, player.LoadStatus);
+            Assert.AreEqual(0, player.SoloSurvivalBestWave,
+                "File lưu không có trường thì mặc định về 0.");
+            Assert.AreEqual(5, player.Stats.survivalBestWave,
+                "Trường của Sinh Tồn đồng đội vẫn đọc bình thường.");
+        }
+
+        [Test]
+        public void RecordSoloSurvival_ResetAll_ClearsToZero()
+        {
+            PlayerDataService player = Open();
+            player.RecordSoloSurvival(10, kills: 50, shots: 100, hits: 70, seconds: 300f);
+            player.ResetAll();
+            PlayerDataService again = Open();
+            Assert.AreEqual(0, again.SoloSurvivalBestWave, "ResetAll xóa kỷ lục solo.");
+            Assert.AreEqual(0, again.Stats.kills, "ResetAll xóa số hạ.");
+        }
+
+        [Test]
+        public void RecordSoloSurvival_DoesNotAffectRoomSurvivalBestWave()
+        {
+            PlayerDataService player = Open();
+            player.RecordSoloSurvival(10, kills: 0, shots: 0, hits: 0, seconds: 0f);
+            Assert.AreEqual(0, player.Stats.survivalBestWave,
+                "RecordSoloSurvival không ảnh hưởng tới kỷ lục Sinh Tồn đồng đội.");
+            Assert.AreEqual(10, player.SoloSurvivalBestWave,
+                "SoloSurvivalBestWave được cập nhật đúng.");
+        }
     }
 }

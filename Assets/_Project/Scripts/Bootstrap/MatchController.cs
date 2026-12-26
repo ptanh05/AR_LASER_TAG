@@ -8,10 +8,10 @@ using UnityEngine;
 namespace ARLaserTag.Bootstrap
 {
     /// <summary>
-    /// Nối một ván chơi với súng, mục tiêu và boss. Là nơi duy nhất đổi Time.timeScale, nên phải
-    /// gọi Dispose để trả thời gian về bình thường khi đóng scene.
+    /// Nối một ván chơi với súng, mục tiêu và boss. Có đổi Time.timeScale nên phải gọi Dispose để trả
+    /// thời gian về bình thường khi đóng scene.
     /// </summary>
-    public sealed class MatchController : IDisposable
+    public sealed class MatchController : ILocalMatch, IDisposable
     {
         private readonly PlayerWeapons _weapons;
         private readonly ArenaView _arena;
@@ -37,6 +37,7 @@ namespace ARLaserTag.Bootstrap
         /// <summary>Ván chưa kết thúc, kể cả khi đang tạm dừng hoặc đang chỉnh sân; null nếu không có.</summary>
         public PracticeMatch Current { get; private set; }
 
+        public bool IsRunning => Current != null;
         public bool IsPaused { get; private set; }
 
         /// <summary>Số đếm ngược vừa đổi; 0 là lúc bắt đầu được bắn.</summary>
@@ -54,7 +55,6 @@ namespace ARLaserTag.Bootstrap
             Play();
         }
 
-        /// <summary>Chơi tiếp ván đang dở, sau khi đếm ngược lại.</summary>
         public void Resume()
         {
             if (Current == null) throw new InvalidOperationException("Không có ván nào đang dở.");
@@ -62,7 +62,6 @@ namespace ARLaserTag.Bootstrap
             Play();
         }
 
-        /// <summary>Dừng hình tại chỗ; mục tiêu và đạn đứng yên.</summary>
         public void Pause()
         {
             if (Current == null || IsPaused) return;
@@ -71,7 +70,6 @@ namespace ARLaserTag.Bootstrap
             Time.timeScale = 0f;
         }
 
-        /// <summary>Cất súng để chỉnh sân nhưng giữ lại ván đang dở.</summary>
         public void Suspend()
         {
             IsPaused = false;
@@ -79,7 +77,6 @@ namespace ARLaserTag.Bootstrap
             if (_weapons != null) _weapons.SetActive(false);
         }
 
-        /// <summary>Bỏ ván đang dở, không ghi điểm.</summary>
         public void Abandon()
         {
             if (Current == null) return;

@@ -61,6 +61,18 @@ VersusMatch  ←  RoomClient (bản sao RoomState, đã làm mượt)  ←──
 
 Chủ phòng cũng chơi qua một `RoomClient` như mọi người, nên không có luật riêng cho chủ phòng. `RoomServer` và `RoomClient` không biết tới Netcode: chúng nhận và gửi qua interface, nên test được mà không cần mạng. Chỉ `NetSession` gọi thư viện mạng.
 
+## Sinh Tồn một mình
+
+```
+SoloSurvival (ILocalMatch)
+  SoloSession (IMatchSession)
+    RoomServer ─── nội bộ ─── RoomClient
+```
+
+`SoloSession` cài interface `IMatchSession` và nối thẳng `RoomServer` với `RoomClient` trong cùng một tiến trình: không mở socket, không gọi Netcode. Đồng hồ của ván chỉ chạy khi có người gọi `Tick(deltaTime)`, nên ngừng gọi là cả ván đứng yên.
+
+`SoloSurvival` cài interface `ILocalMatch` (giống `MatchController` của ván tính giờ) và lo phần bắt đầu, tạm dừng, chơi tiếp, bỏ ván và tổng kết. Nó tạo `SoloSession` với `SurvivalSettings` riêng (`_soloSurvival` của `AppBootstrap`) rồi giao cho `VersusMatch.Begin(IMatchSession)`, nên hình ảnh và HUD đi cùng đường với trận trong phòng.
+
 ## Scene và prefab được sinh bằng code
 
 `ARSmokeTest.unity` và phần lớn prefab do các lớp `*Builder` trong Editor tạo ra. Sửa giao diện hay scene thì sửa builder rồi chạy **Dựng lại tất cả**; chỉnh tay trong scene sẽ mất ở lần dựng sau. Thông số cân bằng nằm trong `ScriptableObjects/` và không bị ghi đè.

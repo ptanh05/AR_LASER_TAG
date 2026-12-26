@@ -23,6 +23,7 @@ namespace ARLaserTag.UI
         [SerializeField] private TMP_Text _timeText;
         [SerializeField] private TMP_Text _versusText;
         [SerializeField] private TMP_Text _survivalText;
+        [SerializeField] private TMP_Text _soloSurvivalText;
 
         protected override void OnSetup()
         {
@@ -54,6 +55,7 @@ namespace ARLaserTag.UI
             _timeText.text = Texts.Format("format.minutes", stats.playSeconds / 60f);
             _versusText.text = Texts.Format("profile.versus_value", stats.versusMatches, stats.versusWins);
             _survivalText.text = Texts.Format("profile.survival_value", stats.survivalBestWave, stats.survivalGold);
+            _soloSurvivalText.text = Texts.Format("profile.survival_solo_value", stats.soloSurvivalBestWave);
         }
 
         private void SetName(string name)

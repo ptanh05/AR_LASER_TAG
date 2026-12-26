@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ARLaserTag.Multiplayer::ARLaserTag.Multiplayer.SurvivalSettings
   _waveOptions: 05000000080000000c000000
   _breakSeconds: 5
+  _healPerWave: 1
   _graceSeconds: 10
   _silverRatio: 0.5
   _firstWaveCount: 3

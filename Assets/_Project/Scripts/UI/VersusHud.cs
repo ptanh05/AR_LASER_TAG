@@ -56,7 +56,7 @@ namespace ARLaserTag.UI
         [SerializeField, Min(0.5f)] private float _feedSeconds = 5f;
 
         private TextCatalog _texts;
-        private NetSession _session;
+        private IMatchSession _session;
         private double[] _feedUntil;
         private string _killedBy;
         private float _nextPing;
@@ -88,7 +88,13 @@ namespace ARLaserTag.UI
             Hide();
         }
 
-        public void Show(NetSession session)
+        /// <summary>Số đếm ngược trước khi chơi tiếp ván đã tạm dừng; 0 là không đếm.</summary>
+        public int HoldNumber { get; set; }
+
+        /// <summary>Tạm che HUD khi ván đang dừng.</summary>
+        public bool Covered { set => gameObject.SetActive(!value && _session != null); }
+
+        public void Show(IMatchSession session)
         {
             _session = session;
             _killedBy = null;
@@ -110,6 +116,7 @@ namespace ARLaserTag.UI
         public void Hide()
         {
             _session = null;
+            HoldNumber = 0;
             _damage.Clear();
             gameObject.SetActive(false);
         }
@@ -149,7 +156,7 @@ namespace ARLaserTag.UI
                 _feed[i].gameObject.SetActive(_feed[i - 1].gameObject.activeSelf);
             }
             _feed[0].text = line;
-            _feedUntil[0] = NetSession.Now + _feedSeconds;
+            _feedUntil[0] = _session.Now + _feedSeconds;
             _feed[0].gameObject.SetActive(true);
         }
 
@@ -162,7 +169,7 @@ namespace ARLaserTag.UI
         {
             RoomState state = _session != null ? _session.Client?.State : null;
             if (state == null) return;
-            double now = NetSession.Now;
+            double now = _session.Now;
             for (int i = 0; i < _feed.Length; i++)
                 if (_feed[i].gameObject.activeSelf && now >= _feedUntil[i]) _feed[i].gameObject.SetActive(false);
 
@@ -176,12 +183,12 @@ namespace ARLaserTag.UI
             double hostTime = _session.Client.HostTime(now);
             int left = Mathf.Max(0, Mathf.CeilToInt((float)(state.PhaseEndsAt - hostTime)));
             bool counting = state.Phase == RoomPhase.Countdown;
-            RefreshCountdown(counting ? Mathf.Max(1, left) : 0);
+            RefreshCountdown(counting ? Mathf.Max(1, left) : HoldNumber);
             RefreshHealth(me, hostTime);
             RefreshPing();
             if (state.Rules.Mode == RoomMode.Survival)
             {
-                RefreshSurvival(state);
+                RefreshSurvival(state, me);
                 ShowSurvivalBanner(state, me, hostTime);
                 return;
             }
@@ -195,11 +202,16 @@ namespace ARLaserTag.UI
         private static int SecondsUntil(double moment, double hostTime) =>
             Mathf.Max(1, Mathf.CeilToInt((float)(moment - hostTime)));
 
-        private void RefreshSurvival(RoomState state)
+        private void RefreshSurvival(RoomState state, RoomPlayer me)
         {
             int wave = Mathf.Max(1, state.Wave);
-            if (wave != _shownTime) _timeText.SetText("{0}/{1}", _shownTime = wave, state.Rules.Waves);
+            if (wave != _shownTime) ShowCount(_timeText, _shownTime = wave, state.Rules.Waves);
             if (state.EnemiesLeft != _shownKills) _killsText.SetText("{0}", _shownKills = state.EnemiesLeft);
+            if (state.Rules.IsEndless)
+            {
+                if (me.Kills != _shownRank) _rankText.SetText("{0}", _shownRank = me.Kills);
+                return;
+            }
             int standing = state.StandingCount, present = state.PresentCount;
             if (standing == _shownRank && present == _shownRankOf) return;
             _shownRank = standing;
@@ -246,7 +258,7 @@ namespace ARLaserTag.UI
             {
                 _timeCaption.text = _texts.Get("survival.wave");
                 _killsCaption.text = _texts.Get("survival.enemies");
-                _rankCaption.text = _texts.Get("survival.standing");
+                _rankCaption.text = _texts.Get(state.Rules.IsEndless ? "versus.kills" : "survival.standing");
                 _killsText.color = _killsColor;
                 _rankText.color = _rankColor;
                 return;
@@ -326,7 +338,8 @@ namespace ARLaserTag.UI
                     _bannerDetail.text = _texts.Get("versus.team_note");
                     break;
                 case BannerKind.SurvivalBriefing:
-                    _bannerTitle.text = _texts.Get("survival.briefing");
+                    _bannerTitle.text = _texts.Get(
+                        _session.Client.State.Rules.IsEndless ? "survival.solo_briefing" : "survival.briefing");
                     _bannerDetail.text = _texts.Get("survival.briefing_detail");
                     break;
                 case BannerKind.WaveBreak:
@@ -355,7 +368,7 @@ namespace ARLaserTag.UI
             RoomState state = _session.Client.State;
             int next = state.WavesCleared + 1;
             if (changed) _bannerTitle.text = _texts.Format("survival.cleared", state.WavesCleared);
-            bool leader = _session.Settings.Survival.HasLeader(next, state.Rules.Waves);
+            bool leader = _session.Survival.HasLeader(next, state.Rules.Waves);
             _bannerDetail.text = leader
                 ? _texts.Format("survival.next_leader", next, waitSeconds)
                 : _texts.Format("survival.next", next, waitSeconds);

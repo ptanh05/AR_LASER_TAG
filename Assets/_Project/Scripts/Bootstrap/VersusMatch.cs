@@ -8,7 +8,7 @@ using UnityEngine;
 namespace ARLaserTag.Bootstrap
 {
     /// <summary>
-    /// Nối trận nhiều người với phần AR: gửi vị trí và phát bắn của máy này, vẽ người khác và đạn của họ,
+    /// Nối trận theo luật phòng chơi, kể cả Sinh Tồn một mình, với phần AR: gửi vị trí và phát bắn của máy này, vẽ người khác và đạn của họ,
     /// báo trúng và bị thương theo kết luận của chủ phòng.
     /// </summary>
     [DisallowMultipleComponent]
@@ -39,7 +39,7 @@ namespace ARLaserTag.Bootstrap
 
         private readonly RemoteShots _shots = new RemoteShots();
         private RemotePlayer[] _players;
-        private NetSession _session;
+        private IMatchSession _session;
         private RoomClient _client;
         private IArenaCoordinateSystem _arena;
         private Camera _camera;
@@ -65,7 +65,7 @@ namespace ARLaserTag.Bootstrap
             _hud.CountdownChanged += OnCountdownChanged;
         }
 
-        public void Begin(NetSession session)
+        public void Begin(IMatchSession session)
         {
             End();
             _session = session;
@@ -80,7 +80,7 @@ namespace ARLaserTag.Bootstrap
             _weapons.SetActive(false);
             _weapons.Equip(new[] { _weaponSettings.Weapons[me.Primary], _weaponSettings.Weapons[me.Secondary] });
             _hud.Show(session);
-            if (_client.State.Rules.Mode == RoomMode.Survival) _survival.Begin(_client, session.Settings.Survival);
+            if (_client.State.Rules.Mode == RoomMode.Survival) _survival.Begin(_client, session.Survival);
         }
 
         public void End()
@@ -114,7 +114,7 @@ namespace ARLaserTag.Bootstrap
             if (_client == null) return;
             RoomState state = _client.State;
             RoomPlayer me = _client.Me;
-            double now = NetSession.Now;
+            double now = _session.Now;
             bool online = _session.Status == SessionStatus.Online && me != null;
 
             _weapons.Locked = menuOpen || state.Phase != RoomPhase.Playing;
@@ -175,7 +175,7 @@ namespace ARLaserTag.Bootstrap
         {
             ArenaFrame arena = _arena.Frame;
             _client.SendShot(_weaponSettings.IndexOf(weapon), arena.WorldToArena(ray.origin),
-                arena.WorldToArenaDirection(ray.direction), NetSession.Now);
+                arena.WorldToArenaDirection(ray.direction), _session.Now);
         }
 
         private void OnShotSeen(ShotSeen shot)

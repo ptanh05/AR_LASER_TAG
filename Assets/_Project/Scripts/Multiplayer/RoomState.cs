@@ -39,6 +39,9 @@ namespace ARLaserTag.Multiplayer
 
         /// <summary>Số đợt phải vượt qua; chỉ dùng khi chơi Sinh Tồn, và khi đó không tính giờ hay số lần hạ.</summary>
         public int Waves { get; }
+
+        /// <summary>Sinh Tồn không có đợt cuối, chơi tới khi gục; chỉ có khi chơi một mình.</summary>
+        public bool IsEndless => Mode == RoomMode.Survival && Waves == 0;
     }
 
     /// <summary>Một người trong phòng, theo số liệu của chủ phòng.</summary>
@@ -205,7 +208,7 @@ namespace ARLaserTag.Multiplayer
         /// </summary>
         public bool IsWinner(RoomPlayer player)
         {
-            if (Rules.Mode == RoomMode.Survival) return WavesCleared >= Rules.Waves;
+            if (Rules.Mode == RoomMode.Survival) return !Rules.IsEndless && WavesCleared >= Rules.Waves;
             if (Rules.Mode == RoomMode.Teams) return player.Team == WinningTeam;
             if (RankOf(player) != 1) return false;
             for (int i = 0; i < PlayerList.Count; i++)

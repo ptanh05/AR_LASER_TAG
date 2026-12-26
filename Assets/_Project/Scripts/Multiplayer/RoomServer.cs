@@ -39,6 +39,7 @@ namespace ARLaserTag.Multiplayer
         }
 
         private readonly MultiplayerSettings _settings;
+        private readonly SurvivalSettings _survivalSettings;
         private readonly IReadOnlyList<WeaponDefinition> _weapons;
         private readonly string _version;
         private readonly IServerOutput _output;
@@ -52,9 +53,11 @@ namespace ARLaserTag.Multiplayer
         private bool _dirty;
 
         internal RoomServer(MultiplayerSettings settings, IReadOnlyList<WeaponDefinition> weapons, string version,
-            RoomRules rules, ArenaSize arena, IServerOutput output, System.Random random = null)
+            RoomRules rules, ArenaSize arena, IServerOutput output, System.Random random = null,
+            SurvivalSettings survival = null)
         {
             _settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
+            _survivalSettings = survival != null ? survival : settings.Survival;
             _weapons = weapons ?? throw new ArgumentNullException(nameof(weapons));
             _version = version;
             _output = output ?? throw new ArgumentNullException(nameof(output));
@@ -62,7 +65,7 @@ namespace ARLaserTag.Multiplayer
             State.Arena = arena;
             State.MaxPlayers = settings.MaxPlayers;
             if (rules.Mode == RoomMode.Survival)
-                _survival = new SurvivalDirector(settings.Survival, State, this, random ?? new System.Random());
+                _survival = new SurvivalDirector(_survivalSettings, State, this, random ?? new System.Random());
         }
 
         public RoomState State { get; } = new RoomState();
@@ -186,6 +189,13 @@ namespace ARLaserTag.Multiplayer
         {
             if (State.InMatch) return;
             if (State.Arena.Width == arena.Width && State.Arena.Length == arena.Length) return;
+            State.Arena = arena;
+            _dirty = true;
+        }
+
+        /// <summary>Đổi cỡ sân giữa ván; chỉ dành cho ván một mình, nơi không ai khác đang đứng trong sân cũ.</summary>
+        internal void ReplaceArena(ArenaSize arena)
+        {
             State.Arena = arena;
             _dirty = true;
         }

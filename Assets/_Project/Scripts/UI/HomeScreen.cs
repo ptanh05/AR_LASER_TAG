@@ -35,8 +35,16 @@ namespace ARLaserTag.UI
             _nameText.text = Context.Player.Name;
 
             MatchMode mode = Context.Matches.FindMode(Context.Player.LastMode);
-            int best = Context.Player.BestScore(mode.Id);
-            _summaryText.text = Texts.Format("home.summary", Context.Player.Stats.matches, best);
+            if (mode.IsSurvival)
+            {
+                int best = Context.Player.SoloSurvivalBestWave;
+                _summaryText.text = Texts.Format("home.summary_survival_solo", Context.Player.Stats.matches, best);
+            }
+            else
+            {
+                int best = Context.Player.BestScore(mode.Id);
+                _summaryText.text = Texts.Format("home.summary", Context.Player.Stats.matches, best);
+            }
             _playDetailText.text = mode.IsTimed
                 ? $"{Context.ModeName(mode)}  ·  {Context.Primary.DisplayName}, {Context.Secondary.DisplayName}"
                 : Context.ModeName(mode);

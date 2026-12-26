@@ -24,7 +24,8 @@ Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, c
 > • Hạ mục tiêu liên tiếp để nhân điểm và phá kỷ lục của chính bạn.
 > • Đấu Tự Do: 2 đến 4 người bắn nhau trong cùng một căn phòng, chung mạng Wi-Fi.
 > • Đấu Theo Đội: Đội Xanh gặp Đội Cam, điểm tính chung cả đội.
-> • Sinh Tồn Đồng Đội: một mình hoặc cùng bạn bè chống lại từng đợt robot mạnh dần để giành huy chương.
+> • Sinh Tồn một mình: vào ngay từ Luyện tập, không cần bạn hay Wi-Fi, robot tới từng đợt, trụ càng lâu càng tốt.
+> • Sinh Tồn Đồng Đội: cùng bạn bè chống lại từng đợt robot mạnh dần để giành huy chương.
 > • Bảng xếp hạng trên mạng cho các ván tính giờ, bật khi bạn muốn.
 > • Có bố cục cho người thuận tay trái.
 >

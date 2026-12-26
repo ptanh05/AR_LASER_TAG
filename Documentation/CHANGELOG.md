@@ -5,6 +5,27 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — Sinh Tồn một mình (chờ kiểm tra trên điện thoại thật)
+
+### Thêm mới
+- Chế độ Sinh Tồn một mình trong Luyện tập: bấm là chơi ngay, không cần phòng, marker hay Wi-Fi. Robot tới từng đợt mạnh dần; hết máu thì thua; kỷ lục là số đợt đã qua, chỉ lưu trên máy.
+- `SurvivalSolo.asset`: đợt 1 có 2 robot, mỗi đợt thêm 0,7 con, tối đa 4 cùng lúc; thời gian giữa hai phát bắn ngắn đi 4% mỗi đợt, không ngắn hơn 40% so với đợt đầu; hồi 20% máu sau mỗi đợt; nghỉ 7 giây; Chỉ Huy mỗi 4 đợt.
+- `IMatchSession`, `SoloSession` (nối thẳng `RoomServer` và `RoomClient` trong máy, không mở mạng); `ILocalMatch`, `SoloSurvival` (Begin / Pause / Resume / Suspend / Abandon / Tick / Finished, đếm 3 giây với timeScale 0 khi chơi tiếp).
+- `PlayerDataService.SoloSurvivalBestWave`, `PlayerDataService.RecordSoloSurvival`.
+- Băng rôn mở đầu ván dùng khóa `survival.solo_briefing`; ô thứ ba trên HUD hiện tổng số robot đã hạ thay cho số người còn đứng.
+
+### Kết quả kiểm thử ngày 26/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Test EditMode | 936/936 đạt |
+| Test PlayMode bằng XR Simulation | 97/97 đạt, 9 bài mới cho chế độ này |
+| APK bản máy cũ | Build xong, 80,3 MB, 0 lỗi |
+| Máy ảo Android (không chạy được AR) | Menu, hồ sơ và cảnh báo an toàn hiện đúng; không có AR thì báo rõ, không văng |
+| Điện thoại thật | **CHƯA THỬ** |
+
+---
+
 ## [Chưa phát hành] — Sửa sau lần chơi thử đầu tiên trên điện thoại thật
 
 ### Thêm mới

@@ -60,7 +60,7 @@ namespace ARLaserTag.Multiplayer
             IsLeader && (wave == lastWave || wave % _leadsEveryWaves == 0);
     }
 
-    /// <summary>Thông số chế độ Sinh Tồn Đồng Đội.</summary>
+    /// <summary>Thông số chế độ Sinh Tồn; chơi cùng phòng và chơi một mình mỗi kiểu dùng một bộ.</summary>
     [CreateAssetMenu(menuName = "AR Laser Tag/Sinh tồn", fileName = "SurvivalSettings")]
     public sealed class SurvivalSettings : ScriptableObject
     {
@@ -68,6 +68,8 @@ namespace ARLaserTag.Multiplayer
         [Tooltip("Số đợt để chủ phòng chọn khi tạo phòng.")]
         [SerializeField] private int[] _waveOptions = { 5, 8, 12 };
         [SerializeField, Min(0f)] private float _breakSeconds = 5f;
+        [Tooltip("Hết mỗi đợt, người còn đứng được hồi chừng này phần máu.")]
+        [SerializeField, Range(0f, 1f)] private float _healPerWave = 1f;
         [Tooltip("Rớt mạng chưa quá chừng này thì vẫn tính là còn đứng.")]
         [SerializeField, Min(0f)] private float _graceSeconds = 10f;
         [Tooltip("Vượt qua chừng này phần số đợt thì được huy chương bạc.")]
@@ -112,6 +114,7 @@ namespace ARLaserTag.Multiplayer
 
         public IReadOnlyList<int> WaveOptions => _waveOptions;
         public float BreakSeconds => _breakSeconds;
+        public float HealPerWave => _healPerWave;
         public float GraceSeconds => _graceSeconds;
         public int MaxAlive => _maxAlive;
         public float SpawnSeconds => _spawnSeconds;

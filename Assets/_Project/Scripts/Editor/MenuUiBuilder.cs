@@ -257,16 +257,18 @@ namespace ARLaserTag.Editor
             TMP_Text matches = StatRow("profile.matches", 0), kills = StatRow("profile.kills", 1);
             TMP_Text accuracy = StatRow("profile.accuracy", 2), time = StatRow("profile.time", 3);
             TMP_Text versus = StatRow("profile.versus", 4), survival = StatRow("profile.survival", 5);
+            TMP_Text soloSurvival = StatRow("profile.survival_solo", 6);
 
             return Finish<ProfileScreen>(root,
                 ("_backButton", back), ("_avatars", avatars), ("_avatar", avatar), ("_nameInput", input),
                 ("_avatarButtons", buttons), ("_avatarMarks", marks), ("_matchesText", matches), ("_killsText", kills),
-                ("_accuracyText", accuracy), ("_timeText", time), ("_versusText", versus), ("_survivalText", survival));
+                ("_accuracyText", accuracy), ("_timeText", time), ("_versusText", versus), ("_survivalText", survival),
+                ("_soloSurvivalText", soloSurvival));
 
             TMP_Text StatRow(string key, int row)
             {
                 Image panel = BuildPanel(key, stats, CellColor);
-                PlaceInGrid(panel.rectTransform, row, 1, 6, 14f);
+                PlaceInGrid(panel.rectTransform, row, 1, 7, 14f);
                 TextMeshProUGUI label = BuildLabel(key, panel.transform, 32f, MutedTextColor);
                 label.alignment = TextAlignmentOptions.Left;
                 Inset(label.rectTransform, 28f, 0f, 240f, 0f);
@@ -333,15 +335,21 @@ namespace ARLaserTag.Editor
             int count = matches.Modes.Count;
             for (int i = 0; i < count; i++)
             {
-                bool timed = matches.Modes[i].IsTimed;
-                Color color = timed ? AccentColor : PurpleColor;
-                Button cell = BuildCell($"Mode_{matches.Modes[i].Id}", row);
+                MatchMode modeEntry = matches.Modes[i];
+                bool timed = modeEntry.IsTimed;
+                bool soloSurvival = modeEntry.IsSurvival;
+                // Mỗi loại chế độ một màu và một hình để nhận ra ngay.
+                Color color = timed ? AccentColor : soloSurvival ? FireColor : PurpleColor;
+                string iconName = timed ? "star" : soloSurvival ? "trophy" : "target";
+                Button cell = BuildCell($"Mode_{modeEntry.Id}", row);
                 PlaceInGrid((RectTransform)cell.transform, i, count, 1, 24f);
                 BuildOutline(cell.transform, color);
-                Image icon = BuildImage("Icon", cell.transform, Icon(timed ? "star" : "target"), color);
+                Image icon = BuildImage("Icon", cell.transform, Icon(iconName), color);
                 Place(icon.rectTransform, TopCenter, new Vector2(0f, -40f), new Vector2(130f, 130f));
                 TextMeshProUGUI title = BuildText("NameText", cell.transform, 48f, Color.white);
                 title.font = TitleFont;
+                // Sinh Tồn một mình có tên dài hơn, cần tự co để vừa một dòng.
+                FitOneLine(title, 26f);
                 Fill(title.rectTransform, new Vector2(0f, 1f), Vector2.one, 16f, -270f, 16f, 190f);
                 TextMeshProUGUI description = BuildText("DescriptionText", cell.transform, 30f, MutedTextColor);
                 description.alignment = TextAlignmentOptions.Top;
@@ -840,10 +848,12 @@ namespace ARLaserTag.Editor
         private static ResultScreen BuildResult(Transform area)
         {
             (RectTransform root, RectTransform panel) = BuildOverlay("Result", area, new Vector2(1260f, 860f));
-            Place(BuildTitle("result.title", panel, 84f, FireColor).rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(1100f, 100f));
+            TextMeshProUGUI titleText = BuildTitle("result.title", panel, 84f, FireColor);
+            Place(titleText.rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(1100f, 100f));
             TextMeshProUGUI mode = BuildText("ModeText", panel, 34f, MutedTextColor);
             Place(mode.rectTransform, TopCenter, new Vector2(0f, -124f), new Vector2(1100f, 48f));
-            Place(BuildLabel("result.score", panel, 32f, AccentColor).rectTransform, TopCenter, new Vector2(0f, -188f), new Vector2(600f, 44f));
+            TextMeshProUGUI scoreLabelText = BuildLabel("result.score", panel, 32f, AccentColor);
+            Place(scoreLabelText.rectTransform, TopCenter, new Vector2(0f, -188f), new Vector2(600f, 44f));
             TextMeshProUGUI score = BuildText("ScoreText", panel, 150f, Color.white);
             score.font = TitleFont;
             Place(score.rectTransform, TopCenter, new Vector2(0f, -226f), new Vector2(1100f, 160f));
@@ -852,16 +862,26 @@ namespace ARLaserTag.Editor
 
             RectTransform stats = BuildRect("Stats", panel);
             Fill(stats, new Vector2(0f, 1f), Vector2.one, 40f, -620f, 40f, 464f);
-            TMP_Text kills = Stat("result.kills", 0), accuracy = Stat("result.accuracy", 1), shots = Stat("result.hits", 2), boss = Stat("result.boss", 3);
+            TextMeshProUGUI bossLabel = null;
+            TMP_Text kills = Stat("result.kills", 0), accuracy = Stat("result.accuracy", 1),
+                     shots = Stat("result.hits", 2), boss = Stat("result.boss", 3);
 
+            // Nút dùng HorizontalLayoutGroup để tự dàn lại khi ẩn nút Bảng xếp hạng.
             RectTransform buttons = BuildRect("Buttons", panel);
             Fill(buttons, Vector2.zero, new Vector2(1f, 0f), 40f, 40f, 40f, -40f - 150f);
-            Button again = Cell("result.again", "return", FireColor, ButtonTextColor, "AgainButton", 0);
-            Button leaderboard = Cell("result.leaderboard", "trophy", CellColor, Color.white, "LeaderboardButton", 1);
-            Button home = Cell("result.home", "home", CellColor, Color.white, "HomeButton", 2);
+            var layout = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = k_Gap;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            Button again = Cell("result.again", "return", FireColor, ButtonTextColor, "AgainButton");
+            Button leaderboard = Cell("result.leaderboard", "trophy", CellColor, Color.white, "LeaderboardButton");
+            Button home = Cell("result.home", "home", CellColor, Color.white, "HomeButton");
             return Finish<ResultScreen>(root,
-                ("_overlay", true), ("_modeText", mode), ("_scoreText", score), ("_rankText", rank), ("_killsText", kills),
-                ("_accuracyText", accuracy), ("_shotsText", shots), ("_bossText", boss), ("_againButton", again),
+                ("_overlay", true), ("_titleText", titleText), ("_scoreLabelText", scoreLabelText),
+                ("_modeText", mode), ("_scoreText", score), ("_rankText", rank), ("_killsText", kills),
+                ("_accuracyText", accuracy), ("_shotsText", shots), ("_bossText", boss),
+                ("_bossLabelText", bossLabel), ("_againButton", again),
                 ("_leaderboardButton", leaderboard), ("_homeButton", home));
 
             TMP_Text Stat(string key, int index)
@@ -871,15 +891,17 @@ namespace ARLaserTag.Editor
                 TextMeshProUGUI value = BuildText("Value", cell.transform, 52f, Color.white);
                 value.font = TitleFont;
                 Fill(value.rectTransform, new Vector2(0f, 0.38f), Vector2.one);
-                Fill(BuildLabel(key, cell.transform, 28f, MutedTextColor).rectTransform, Vector2.zero, new Vector2(1f, 0.42f));
+                TextMeshProUGUI label = BuildLabel(key, cell.transform, 28f, MutedTextColor);
+                Fill(label.rectTransform, Vector2.zero, new Vector2(1f, 0.42f));
+                // Nhãn của ô cuối (boss) được thay đổi khi hiện kết quả sinh tồn.
+                if (index == 3) bossLabel = label;
                 return value;
             }
 
-            Button Cell(string key, string icon, Color background, Color text, string name, int index)
+            Button Cell(string key, string icon, Color background, Color text, string name)
             {
                 Button button = BuildMenuButton(key, buttons, icon, background, text, name);
                 button.GetComponentInChildren<TextMeshProUGUI>().fontSize = 36f;
-                PlaceInGrid((RectTransform)button.transform, index, 3, 1, k_Gap);
                 return button;
             }
         }
