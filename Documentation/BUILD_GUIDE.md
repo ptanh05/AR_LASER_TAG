@@ -615,6 +615,8 @@ Nội dung điền vào Play Console: `STORE_LISTING.md`.
 
 ## 19. Thử chơi nhiều người (M8 và M9, phần B)
 
+Phiếu làm từng bước để in ra hoặc mở trên máy tính: [PHIEU_THU_2_MAY.md](PHIEU_THU_2_MAY.md). Cắm cả hai điện thoại vào máy tính rồi chạy `bash Tools/record_two_phones.sh` thì ảnh, log, FPS và pin của hai máy được ghi lại cùng lúc.
+
 Cần ít nhất hai điện thoại hỗ trợ ARCore, cài cùng một bản APK, và một marker A đã in. Dọn sân như mục 14; hai người chơi luôn giữ khoảng cách ít nhất 1 m.
 
 1. Nối hai máy vào cùng một Wi-Fi. Nếu Wi-Fi chặn các máy nối với nhau (thường gặp ở trường học, quán cà phê), bật điểm phát sóng trên một máy rồi cho máy kia nối vào.
