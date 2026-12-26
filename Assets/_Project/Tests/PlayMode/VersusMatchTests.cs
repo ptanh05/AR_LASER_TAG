@@ -54,6 +54,7 @@ namespace ARLaserTag.Tests.PlayMode
             yield return ShootHostFrom(guest);
             Assert.IsFalse(_weapons.CanShoot, "[ARLT] Bị hạ thì không bắn được.");
             Assert.AreEqual("Bình ĐÃ HẠ BẠN", _versus.Hud.BannerTitle);
+            AssertScreenIsRed(Other(1).Center);
             AssertNoProblems(_hud, "FireButton");
             yield return WaitUntilOrFail(() => App.Me.IsAlive && _weapons.CanShoot, 3f, "Phải hồi sinh và bắn tiếp được");
             Assert.IsNull(_versus.Hud.BannerTitle);

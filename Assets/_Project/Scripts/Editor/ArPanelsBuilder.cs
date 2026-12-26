@@ -259,9 +259,10 @@ namespace ARLaserTag.Editor
             SetFullStretch(reloadFill);
             reloadFill.anchorMax = new Vector2(0f, 1f);
 
-            BossHud boss = BuildBossHud(content, canvas);
+            DamageOverlay damage = BuildDamageOverlay(canvas);
+            BossHud boss = BuildBossHud(content, damage);
             MatchHud match = BuildMatchHud(content);
-            (Transform feed, Transform ping) = BuildVersusHud(content, canvas);
+            (Transform feed, Transform ping) = BuildVersusHud(content, damage);
 
             // Thông báo khi mất theo dõi, ngay dưới giữa màn hình.
             Image message = BuildPanel("Message", content, PanelColor);
@@ -279,7 +280,7 @@ namespace ARLaserTag.Editor
                 ("_content", content.gameObject), ("_crosshair", crosshair), ("_hitMarks", hitMarks),
                 ("_fireButton", fire.GetComponent<HoldButton>()), ("_reloadButton", reload.GetComponent<Button>()),
                 ("_previousButton", previous), ("_nextButton", next), ("_weaponText", weaponText),
-                ("_ammoText", ammoText), ("_reloadFill", reloadFill), ("_pauseButton", pause), ("_match", match), ("_boss", boss),
+                ("_ammoText", ammoText), ("_reloadFill", reloadFill), ("_pauseButton", pause), ("_match", match), ("_boss", boss), ("_damage", damage),
                 ("_layout", mirror), ("_message", message.gameObject), ("_messageText", messageText));
             return hud;
         }
@@ -315,14 +316,9 @@ namespace ARLaserTag.Editor
         }
 
         /// <summary>Thông tin trận nhiều người. Trả về hai phần phải đổi bên theo tay cầm máy.</summary>
-        private static (Transform feed, Transform ping) BuildVersusHud(Transform parent, Transform canvas)
+        private static (Transform feed, Transform ping) BuildVersusHud(Transform parent, DamageOverlay damage)
         {
             Transform root = BuildRect("VersusHud", parent);
-
-            Image flash = BuildImage("VersusFlash", canvas, UiSprite("UI_Vignette"), new Color(1f, 0.16f, 0.12f));
-            flash.preserveAspect = false;
-            flash.enabled = false;
-            flash.transform.SetAsFirstSibling();
 
             Image bar = BuildPanel("VersusBar", root, BarColor);
             Place(bar.rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(760f, 120f));
@@ -383,7 +379,7 @@ namespace ARLaserTag.Editor
                 ("_rankCaption", rankCaption), ("_pingText", ping),
                 ("_healthFill", fill.rectTransform), ("_healthGraphic", fill), ("_healthText", healthText),
                 ("_protectedLabel", shield.gameObject), ("_countdownText", countdown), ("_banner", banner.gameObject),
-                ("_bannerTitle", bannerTitle), ("_bannerDetail", bannerDetail), ("_flash", flash), ("_feed", lines));
+                ("_bannerTitle", bannerTitle), ("_bannerDetail", bannerDetail), ("_damage", damage), ("_feed", lines));
             root.gameObject.SetActive(false);
             return (feed, ping.transform);
 
@@ -411,15 +407,40 @@ namespace ARLaserTag.Editor
             }
         }
 
-        private static BossHud BuildBossHud(Transform parent, Transform canvas)
+        // Phủ cả phần ngoài vùng an toàn, và nằm dưới tâm ngắm cùng mọi bảng.
+        private static DamageOverlay BuildDamageOverlay(Transform canvas)
+        {
+            const float k_ArcRadius = 250f; // khớp với UI_HitArc trong Tools/make_ui_art.py
+            var red = new Color(0.86f, 0.05f, 0.04f);
+            Transform root = BuildRect("DamageOverlay", canvas);
+            root.SetAsFirstSibling();
+            Image wash = BuildImage("Wash", root, null, red);
+            Image edge = BuildImage("Edge", root, UiSprite("UI_Vignette"), red);
+            wash.preserveAspect = edge.preserveAspect = false;
+
+            var arcs = new List<Object>();
+            for (int i = 0; i < 3; i++)
+            {
+                Image arc = BuildImage($"Arc{i}", root, UiSprite("UI_HitArc"), new Color(1f, 0.2f, 0.14f));
+                RectTransform rt = arc.rectTransform;
+                Vector2 size = arc.sprite.rect.size;
+                rt.anchorMin = rt.anchorMax = Center;
+                // Trục quay nằm ở giữa màn hình, tức là dưới mép ảnh.
+                rt.pivot = new Vector2(0.5f, 1f - k_ArcRadius / size.y);
+                rt.sizeDelta = size;
+                rt.anchoredPosition = Vector2.zero;
+                arcs.Add(arc);
+            }
+            foreach (Image image in root.GetComponentsInChildren<Image>()) image.enabled = false;
+
+            var overlay = root.gameObject.AddComponent<DamageOverlay>();
+            Wire(overlay, ("_edge", edge), ("_wash", wash), ("_arcs", arcs));
+            return overlay;
+        }
+
+        private static BossHud BuildBossHud(Transform parent, DamageOverlay damage)
         {
             Transform root = BuildRect("BossHud", parent);
-
-            // Phủ cả phần ngoài vùng an toàn, và nằm dưới mọi bảng.
-            Image flash = BuildImage("HitFlash", canvas, UiSprite("UI_Vignette"), new Color(1f, 0.16f, 0.12f));
-            flash.preserveAspect = false;
-            flash.enabled = false;
-            flash.transform.SetAsFirstSibling();
 
             // Ngay dưới đồng hồ: tên, thanh máu và trạng thái khiên.
             Image bar = BuildPanel("BossBar", root, BarColor);
@@ -453,7 +474,7 @@ namespace ARLaserTag.Editor
             Wire(hud,
                 ("_bar", bar.gameObject), ("_fill", fill.rectTransform), ("_fillGraphic", fill), ("_shieldLabel", shield.gameObject),
                 ("_arrivedBanner", arrived), ("_defeatedBanner", defeated), ("_arrow", arrow.rectTransform),
-                ("_flash", flash), ("_penaltyText", penalty));
+                ("_damage", damage), ("_penaltyText", penalty));
             return hud;
 
             GameObject Banner(string name, string key, Color color)

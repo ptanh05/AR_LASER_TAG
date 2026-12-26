@@ -72,6 +72,21 @@ def shapes():
     save(white(Image.fromarray(edge.astype(np.uint8), "L"), 256), "UI_Vignette")
 
 
+def hit_arc():
+    """Vạch cong chỉ hướng bị bắn, có mũi nhọn hướng ra ngoài. Tâm vòng tròn cách mép trên ảnh 250 px."""
+    w, h, reach = 240, 72, 250
+    y, x = np.mgrid[0:h * S, 0:w * S] / S
+    dx, dy = x - w / 2, reach - y
+    radius, angle = np.hypot(dx, dy), np.degrees(np.arctan2(dx, dy))
+    t = np.clip(1 - np.abs(angle) / 26, 0, 1)
+    band = np.clip((5 + 15 * t ** 0.6) * 0.5 - np.abs(radius - 212) + 0.5, 0, 1) * np.clip(t * 5, 0, 1)
+    tip = np.clip((244 - radius) * 0.75 - np.abs(dx) + 0.5, 0, 1) * (radius > 224)
+    alpha = Image.fromarray((np.maximum(band, tip) * 255).astype(np.uint8), "L").resize((w, h), Image.LANCZOS)
+    im = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    im.putalpha(alpha)
+    save(im, "UI_HitArc")
+
+
 def background():
     w, h = 1600, 1000
     y, x = np.mgrid[0:h, 0:w].astype(np.float64)
@@ -200,6 +215,7 @@ def lock():
 def main():
     os.makedirs(os.path.join(OUT, "Avatars"), exist_ok=True)
     shapes()
+    hit_arc()
     background()
     lock()
     for i, spec in enumerate(AVATARS):

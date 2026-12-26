@@ -1,0 +1,32 @@
+{
+    "pointsPerDamage": 1.0,
+    "maxMultiplier": 3,
+    "maxTargetsPerShot": 10,
+    "maxDamagePerShot": 900.0,
+    "maxTargetPoints": 200,
+    "bossPoints": 500,
+    "avatarCount": 8,
+    "modes": [
+        {
+            "id": "timed_60",
+            "durationSeconds": 60,
+            "maxShots": 792,
+            "maxKills": 172,
+            "maxDamage": 10530
+        },
+        {
+            "id": "timed_120",
+            "durationSeconds": 120,
+            "maxShots": 1584,
+            "maxKills": 335,
+            "maxDamage": 20260
+        },
+        {
+            "id": "timed_180",
+            "durationSeconds": 180,
+            "maxShots": 2376,
+            "maxKills": 494,
+            "maxDamage": 29950
+        }
+    ]
+}

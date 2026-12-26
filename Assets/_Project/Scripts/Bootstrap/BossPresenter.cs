@@ -68,7 +68,7 @@ namespace ARLaserTag.Bootstrap
 
         private void OnPlayerHit(int penalty)
         {
-            _hud.ShowPlayerHit(penalty);
+            _hud.ShowPlayerHit(penalty, _boss.Boss.Center);
             _weapons.Audio.Play(_weapons.Audio.Sounds.PlayerHit);
             _haptics.Pulse(_playerHitPulse, _pulseAmplitude);
         }

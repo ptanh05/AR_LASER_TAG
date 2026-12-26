@@ -4,7 +4,7 @@
 
 | Tầng | Kiểm tra gì | Chạy khi nào |
 |---|---|---|
-| EditMode, 883 test | Luật chơi, súng, lọc mẫu marker, lưu dữ liệu, chữ tiếng Việt, ranh giới module | Mỗi lần sửa code |
+| EditMode, 893 test | Luật chơi, súng, lọc mẫu marker, lưu dữ liệu, chữ tiếng Việt, ranh giới module | Mỗi lần sửa code |
 | PlayMode, 84 test | Cả ứng dụng trong một căn phòng ảo (XR Simulation), bằng thao tác chạm giả lập | Trước mỗi commit |
 | Máy ảo Android | APK mở được, menu, liên kết, nút Back, biểu tượng, vào phòng và mở phòng với máy tính | Trước mỗi bản phát hành |
 | Điện thoại thật | AR, cảm giác bắn, FPS, nhiệt, âm thanh, rung | Phần B của mỗi milestone |

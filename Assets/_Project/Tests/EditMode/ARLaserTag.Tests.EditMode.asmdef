@@ -16,6 +16,7 @@
         "Unity.TextMeshPro",
         "ARLaserTag.Utilities",
         "ARLaserTag.Bootstrap",
+        "ARLaserTag.Editor",
         "Unity.XR.ARFoundation",
         "Unity.XR.ARSubsystems",
         "Unity.XR.Management",

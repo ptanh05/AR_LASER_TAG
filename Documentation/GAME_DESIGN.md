@@ -76,6 +76,14 @@ Huy chương vàng khi vượt qua mọi đợt, bạc khi vượt qua ít nhấ
 
 Robot chỉ bay trong phần sân trống, chậm và cao ngang tầm mắt. Bắn vỡ cầu năng lượng là đủ để không mất máu, nên không ai phải chạy né. Đồng đội không bắn trúng nhau.
 
+## Khi bị trúng đạn
+
+- Cả màn hình ngả đỏ, đậm nhất ở rìa, rồi tan trong 0,9 giây. Mất nhiều máu thì đỏ hơn.
+- Một vạch cong quanh tâm ngắm chỉ về phía người bắn, hiện 1,6 giây. Tối đa ba vạch cùng lúc.
+- Sắp hết máu thì viền đỏ nhấp nháy mỗi giây một nhịp cho tới khi hồi máu hoặc gục.
+
+Áp dụng cho boss, Đấu Tự Do, Đấu Theo Đội và Sinh Tồn. Mục tiêu luyện tập không bắn trả, nên không làm đỏ màn hình.
+
 ## Điểm (khi chơi một mình)
 
 - Mỗi điểm sát thương được 1 điểm, cộng thêm điểm hạ theo loại mục tiêu.

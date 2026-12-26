@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "@neon/config": "^1.19.0",
+    "@neon/env": "^2.2.0",
+    "@neon/functions": "^0.12.0",
+    "hono": "^4.13.28",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  },
+  "name": "arlasertag-leaderboard",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "neon dev",
+    "migrate": "node --env-file=.env.local scripts/migrate.ts",
+    "test": "node --env-file=.env.local --test test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true
+}

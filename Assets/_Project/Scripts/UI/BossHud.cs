@@ -7,7 +7,7 @@ namespace ARLaserTag.UI
 {
     /// <summary>
     /// Máu boss, thông báo khi boss tới và khi bị hạ, mũi tên chỉ về mối nguy ngoài màn hình
-    /// và chớp đỏ khi người chơi trúng đạn.
+    /// và màn hình đỏ khi người chơi trúng đạn.
     /// </summary>
     public sealed class BossHud : MonoBehaviour
     {
@@ -33,16 +33,15 @@ namespace ARLaserTag.UI
         [SerializeField, Range(0f, 0.4f)] private float _edge = 0.05f;
 
         [Header("Trúng đạn")]
-        [SerializeField] private Graphic _flash;
-        [SerializeField, Range(0f, 1f)] private float _flashAlpha = 0.55f;
-        [SerializeField, Min(0.1f)] private float _flashSeconds = 0.6f;
+        [SerializeField] private DamageOverlay _damage;
+        [Tooltip("Chơi một mình không có máu, nên mỗi quả cầu được coi như làm mất bấy nhiêu phần máu.")]
+        [SerializeField, Range(0f, 1f)] private float _orbDamageRatio = 0.25f;
         [SerializeField] private TMP_Text _penaltyText;
         [SerializeField, Min(0.1f)] private float _penaltySeconds = 1.2f;
 
         private BossEncounter _boss;
         private Camera _camera;
         private float _bannerRemaining;
-        private float _flashRemaining;
         private float _penaltyRemaining;
 
         public void Setup(BossEncounter boss, Camera playerCamera)
@@ -55,7 +54,8 @@ namespace ARLaserTag.UI
         /// <summary>Xóa thông báo cũ khi bắt đầu ván mới.</summary>
         public void Clear()
         {
-            _bannerRemaining = _flashRemaining = _penaltyRemaining = 0f;
+            _bannerRemaining = _penaltyRemaining = 0f;
+            _damage.Clear();
             Refresh();
         }
 
@@ -63,9 +63,10 @@ namespace ARLaserTag.UI
 
         public void ShowDefeated() => ShowBanner(_defeatedBanner);
 
-        public void ShowPlayerHit(int penalty)
+        /// <param name="source">Chỗ boss đang đứng, để chỉ hướng bị bắn.</param>
+        public void ShowPlayerHit(int penalty, Vector3 source)
         {
-            _flashRemaining = _flashSeconds;
+            _damage.Show(_orbDamageRatio, source);
             _penaltyRemaining = _penaltySeconds;
             _penaltyText.SetText("-{0}", penalty);
         }
@@ -77,18 +78,16 @@ namespace ARLaserTag.UI
             _bannerRemaining = _bannerSeconds;
         }
 
-        // Lớp chớp đỏ nằm ngoài khối này nên không tự tắt theo.
+        // Lớp đỏ nằm ngoài khối này nên không tự tắt theo.
         private void OnDisable()
         {
-            _flashRemaining = 0f;
-            if (_flash != null) _flash.enabled = false;
+            if (_damage != null) _damage.Clear();
         }
 
         private void LateUpdate()
         {
             if (_boss == null) return;
             _bannerRemaining -= Time.deltaTime;
-            _flashRemaining -= Time.deltaTime;
             _penaltyRemaining -= Time.deltaTime;
             Refresh();
         }
@@ -101,14 +100,6 @@ namespace ARLaserTag.UI
                 Show(_defeatedBanner, false);
             }
             Show(_penaltyText.gameObject, _penaltyRemaining > 0f);
-            bool flashing = _flashRemaining > 0f;
-            if (_flash.enabled != flashing) _flash.enabled = flashing;
-            if (flashing)
-            {
-                Color color = _flash.color;
-                color.a = _flashAlpha * _flashRemaining / _flashSeconds;
-                _flash.color = color;
-            }
 
             BossBrain brain = _boss.Brain;
             Show(_bar, brain != null);

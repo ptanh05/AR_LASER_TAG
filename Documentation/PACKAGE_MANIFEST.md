@@ -63,18 +63,20 @@ Cột "Phiên bản thực tế" lấy từ `Packages/packages-lock.json` ngày 
 
 ---
 
-## Package M10 trở đi — Unity Gaming Services (chưa cài)
+## Thư viện của máy chủ bảng xếp hạng (`Backend/`)
 
-| Package | Phiên bản kế hoạch (Unity 6.3) | Mốc | Mục đích | Giấy phép | Trạng thái |
-|---|---|---|---|---|---|
-| `com.unity.services.core` | 1.19.1 | M10 | Nền tảng UGS, tự cài theo Authentication | Unity Companion | chưa cài |
-| `com.unity.services.authentication` | 3.9.1 | M10 | Đăng nhập Unity Gaming Services | Unity Companion | chưa cài |
-| `com.unity.services.cloudsave` | 3.4.2 | M10 | Lưu tiến trình người chơi | Unity Companion | chưa cài |
-| `com.unity.services.leaderboards` | 2.4.1 | M10 | Bảng xếp hạng | Unity Companion | chưa cài |
-| `com.unity.services.cloudcode` | 2.10.4 _(pre-release)_ | M10 | Xác thực kết quả trận trên server | Unity Companion | chưa cài |
-| `com.unity.services.analytics` | 6.3.0 | M10 | Thống kê hành vi người dùng | Unity Companion | chưa cài |
+Không vào APK. Unity Gaming Services trong kế hoạch cũ không dùng nữa.
 
-> **Lưu ý Cloud Code:** Trên Unity 6.3, chỉ có dòng 2.10 và tài liệu xếp 2.10.4 vào nhóm pre-release. Dòng 3.x yêu cầu Unity 6.7. Sẽ xem xét lại trước M10.
+| Thư viện npm | Phiên bản | Mục đích | Giấy phép |
+|---|---|---|---|
+| `hono` | 4.13.28 | Định tuyến HTTP | MIT |
+| `pg` | 8.23.1 | Kết nối Postgres | MIT |
+| `@neon/functions` | 0.12.0 | Giữ kết nối khi chạy trên Neon Functions | Apache-2.0 |
+| `@neon/env` | 2.2.0 | Đọc biến môi trường của Neon | Apache-2.0 |
+| `@neon/config` | 1.19.0 | File cấu hình `neon.ts` | Apache-2.0 |
+| `typescript` | 7.1.2 | Kiểm tra kiểu, chỉ dùng khi phát triển | Apache-2.0 |
+| `@types/node` | 24.19.5 | Kiểu dữ liệu, chỉ dùng khi phát triển | MIT |
+| `@types/pg` | 8.23.1 | Kiểu dữ liệu, chỉ dùng khi phát triển | MIT |
 
 ---
 

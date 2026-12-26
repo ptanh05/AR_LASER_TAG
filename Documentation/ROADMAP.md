@@ -224,17 +224,18 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## M10 — Backend
 
-**Trạng thái:** Đã có kế hoạch `M10_PLAN.md`, chờ duyệt. Chưa có code.
+**Trạng thái:** Máy chủ `UNIT TESTED`, chạy được trên máy tính với database Neon thật. Chưa đưa lên mạng, game chưa nối vào. Chi tiết ở `M10_PLAN.md`.
 
 **Phụ thuộc:** Tài khoản Neon. Developer chọn Neon thay cho Unity Gaming Services ngày 26/12/2026.
 
-**Mục tiêu:** Đăng nhập, lưu trữ điểm và xếp hạng; client bị sửa không ghi được điểm giả.
+**Mục tiêu:** Người chơi thấy điểm luyện tập của mình so với người khác; không có mạng vẫn chơi được đầy đủ.
 
 **Tiêu chí nghiệm thu:**
-- Đăng nhập hoạt động (Unity Authentication).
-- Điểm và tiến trình được lưu và tải lại đúng.
-- Bảng xếp hạng hiển thị đúng.
-- Client bị sửa không thể ghi điểm giả trực tiếp (Cloud Code chặn).
+- Bật bảng xếp hạng là có người chơi ẩn danh, không phải đăng ký.
+- Bảng xếp hạng chung hiển thị đúng, và có hạng của mình.
+- Client bị sửa không ghi được điểm vượt giới hạn của luật chơi.
+- Xóa được dữ liệu trên mạng ngay trong game.
+- Mất mạng hoặc máy chủ lỗi không làm hỏng trận.
 
 ---
 

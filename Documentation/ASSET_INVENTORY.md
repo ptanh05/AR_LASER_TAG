@@ -120,7 +120,8 @@ Không tải thêm gì từ ngoài.
 | `Models/Targets/SM_Target_Orb.fbx`, `SM_Target_Hologram.fbx`, `SM_Target_BossOrb.fbx` (2.962, 2.296 và 1.832 tam giác) | `Tools/blender/build_models.py`; file nguồn ở `ArtSource/Blender/` | Của project | Mục tiêu nổi, hình chiếu, cầu năng lượng của boss | Có |
 | `Prefabs/Survival/` (`Scout`, `Guard`, `Leader`) | Ghép bằng `SurvivalEnemyBuilder` từ mô hình drone, quả cầu và boss ở trên | Của project | Robot của chế độ Sinh Tồn Đồng Đội | Có |
 | `Art/Shaders/Hologram.shader`, `Art/Targets/` (2 vật liệu) | Viết tay; vật liệu tạo bằng `TargetArtBuilder` | Của project | Hình chiếu và khiên của boss | Có |
-| `Art/UI/UI_Vignette.png` | `Tools/make_ui_art.py` | Của project | Chớp đỏ ở viền màn hình khi trúng đạn | Có |
+| `Art/UI/UI_Vignette.png` | `Tools/make_ui_art.py` | Của project | Viền đỏ quanh màn hình khi trúng đạn | Có |
+| `Art/UI/UI_HitArc.png` | `Tools/make_ui_art.py` | Của project | Vạch cong quanh tâm ngắm, chỉ hướng bị bắn | Có |
 
 Sáu âm thanh trộn thêm từ bộ **Sci-Fi Sounds** của Kenney (CC0 1.0) đã ghi ở phần M5, nằm trong `Audio/Weapons/`:
 

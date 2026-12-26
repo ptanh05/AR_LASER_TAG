@@ -1,6 +1,14 @@
 # Kế hoạch M10 — Bảng xếp hạng chung trên Neon
 
-**Trạng thái:** Chờ Developer duyệt. Chưa viết code, chưa có database.
+**Trạng thái ngày 26/12/2026:** Máy chủ đã viết xong và chạy đúng trên máy tính với Postgres thật của Neon. Chưa đưa lên mạng, và game chưa gọi tới máy chủ.
+
+| Phần | Trạng thái |
+|---|---|
+| Project Neon `ar-laser-tag`, Singapore, Postgres 18 | Xong |
+| Bảng dữ liệu và API trong `Backend/` | Xong, 15 bài kiểm tra đạt |
+| Tài khoản database ít quyền cho API | Chưa làm; phải xong trước khi đưa lên mạng |
+| Đưa API lên địa chỉ công khai | Chưa làm, chờ Developer đồng ý |
+| Thẻ **Trên mạng** trong game, chính sách riêng tư | Chưa làm |
 
 ## Mục tiêu
 
@@ -41,40 +49,26 @@ Luyện tập chạy hoàn toàn trên máy người chơi, nên máy chủ **kh
 | Số phát bắn | Không quá tốc độ bắn cao nhất × thời gian trận, cộng 10% |
 | Số phát trúng | Không quá số phát bắn |
 | Điểm | Không quá sát thương tối đa của số phát trúng + số mục tiêu hạ × điểm mục tiêu cao nhất × hệ số chuỗi 3 |
+| Số mục tiêu hạ | Không quá số lần mục tiêu kịp xuất hiện lại trong trận |
 | Thời gian | Hai lần nộp phải cách nhau ít nhất một trận |
 | Nộp lại | Mỗi trận có một mã; nộp hai lần chỉ tính một |
 
-Các giới hạn lấy từ ScriptableObject của game qua một lệnh xuất ra file JSON. Như vậy đổi thông số súng thì máy chủ đổi theo.
+Các giới hạn lấy từ ScriptableObject của game: menu **AR Laser Tag → Xuất giới hạn điểm cho máy chủ** ghi ra `Backend/src/limits.json`. Đổi thông số súng mà quên xuất lại thì một test EditMode báo lỗi.
+
+Giới hạn này còn rộng: trận 60 giây với 200 phát, trúng 100, hạ 12 mục tiêu và boss vẫn được nhận tới khoảng 18.000 điểm.
 
 Vì vậy bảng xếp hạng chỉ để vui, không trao thưởng. Điểm đấu với bạn bè không lên bảng, vì máy chủ phòng cũng là máy của người chơi. Tiêu chí cũ của M10 "client bị sửa không ghi được điểm giả" được đổi thành "client bị sửa không ghi được điểm vượt giới hạn".
 
 ## Dữ liệu
 
-```sql
-CREATE TABLE players (
-    id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    token_hash   BYTEA NOT NULL UNIQUE,
-    display_name TEXT NOT NULL,
-    avatar       SMALLINT NOT NULL DEFAULT 0,
-    last_submit  TIMESTAMPTZ,
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+Hai bảng, định nghĩa trong `Backend/migrations/001_leaderboard.sql`:
 
--- Mỗi người một dòng cho mỗi chế độ: chỉ giữ điểm cao nhất.
-CREATE TABLE best_scores (
-    player_id  UUID NOT NULL REFERENCES players(id) ON DELETE CASCADE,
-    mode_id    TEXT NOT NULL CHECK (mode_id IN ('timed_60', 'timed_120', 'timed_180')),
-    score      INT  NOT NULL CHECK (score > 0),
-    match_id   UUID NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    PRIMARY KEY (player_id, mode_id)
-);
-CREATE INDEX best_scores_rank ON best_scores (mode_id, score DESC);
-```
+- `players`: bản băm của khóa, tên, ảnh đại diện, lần nộp gần nhất và mã trận gần nhất.
+- `best_scores`: điểm cao nhất của mỗi người ở mỗi chế độ. Xóa người chơi thì điểm mất theo.
 
 | API | Việc |
 |---|---|
-| `POST /players` | Tạo người chơi, trả về khóa. Giới hạn số lần theo địa chỉ mạng |
+| `POST /players` | Tạo người chơi, trả về khóa. Cả hệ thống nhận tối đa 300 người mới mỗi giờ, vì Neon Functions không cho biết địa chỉ mạng đáng tin của người gọi |
 | `DELETE /players/me` | Xóa người chơi và mọi điểm |
 | `POST /scores` | Nộp điểm một trận có tính giờ |
 | `GET /leaderboard/{mode}` | 50 người đầu bảng, và hạng của mình nếu có khóa |
@@ -91,11 +85,26 @@ Hàm dùng một tài khoản database chỉ có quyền trên hai bảng này, 
 | Bảng xếp hạng, Cài đặt, `vi.txt` | Thẻ **Trên mạng**, công tắc bật, nút xóa |
 | `PRIVACY_POLICY.md`, `privacy.txt`, `STORE_LISTING.md` | Hiện đang nói game không gửi dữ liệu; phải sửa trước khi bật tính năng |
 
-**Package Unity cần cài:** không. **Asset cần tải:** không. Phần `Backend` cần thư viện npm: `hono`, `@neondatabase/serverless`, `typescript`, công cụ dòng lệnh `neon`.
+**Package Unity cần cài:** không. **Asset cần tải:** không. Phần `Backend` cần thư viện npm: `hono`, `pg`, `typescript`, công cụ dòng lệnh `neon`.
+
+## Chạy máy chủ trên máy tính
+
+Trong thư mục `Backend`:
+
+| Lệnh | Việc |
+|---|---|
+| `npm install` | Tải thư viện, chạy một lần |
+| `neon env pull` | Lấy chuỗi kết nối về `.env.local`; Git bỏ qua file này |
+| `npm run build` | Kiểm tra kiểu và biên dịch |
+| `npm test` | Chạy bài kiểm tra trên Neon, trong một schema tạm tự xóa |
+| `npm run migrate` | Chạy các file SQL mới trong `migrations/` lên database thật |
+| `npm run dev` | Mở API ở `http://localhost:8787` |
+
+`neon deploy` đưa API lên địa chỉ công khai, nên chỉ chạy khi đã quyết định phát hành.
 
 ## Kiểm thử
 
-- API: test từng luật kiểm tra điểm, khóa sai, nộp trùng và xóa tài khoản, trên một nhánh thử của Neon.
+- API: test từng luật kiểm tra điểm, khóa sai, nộp trùng, nộp cùng lúc, mất database và xóa tài khoản.
 - Game: máy chủ giả cho test EditMode và PlayMode; mất mạng, máy chủ lỗi và máy chủ chậm không được làm hỏng trận.
 - Điện thoại thật: nộp điểm qua 4G, tắt mạng rồi bật lại.
 
@@ -107,8 +116,7 @@ Hàm dùng một tài khoản database chỉ có quyền trên hai bảng này, 
 | Lộ khóa database | Khóa chỉ nằm trên Neon và file `.env` đã bị Git bỏ qua |
 | Điểm giả nhưng nằm trong giới hạn | Không chặn hết được; có lệnh xóa tay |
 
-## Developer phải tự làm
+## Developer cần quyết định
 
-1. Tạo tài khoản ở neon.com, chọn vùng **AWS Singapore**.
-2. Tạo một project tên `ar-laser-tag`.
-3. Đăng nhập công cụ `neon` trên máy này khi được hướng dẫn. Không gửi mật khẩu hay chuỗi kết nối vào khung chat.
+1. Cho đưa API lên địa chỉ công khai, sau khi game có thẻ **Trên mạng** để dùng nó.
+2. Cho tạo tài khoản database ít quyền trên Neon để API không dùng tài khoản chủ.

@@ -208,7 +208,7 @@ namespace ARLaserTag.Bootstrap
             _arenaSetupPanel.Setup(_arenaSetup, _boundaryMonitor, _calibration.Calibration, _sessionManager);
 
             _weapons.Setup(_calibration.Arena, _arCamera);
-            _shootingHud.Setup(_weapons, _calibration.Calibration);
+            _shootingHud.Setup(_weapons, _calibration.Calibration, _arCamera.transform);
             _boss.Setup(_arCamera.transform);
             _bossPresenter.Setup(_haptics, _arCamera);
             _versus.Setup(_calibration.Arena, _arCamera, _haptics, _sounds);

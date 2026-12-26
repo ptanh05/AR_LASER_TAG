@@ -9,6 +9,9 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Thêm mới
 - Chơi một mình không phải đặt sân: bấm chơi là game tự đặt sân quanh chỗ đang đứng rồi đếm ngược. Chơi nhiều người vẫn quét marker A.
+- Bị trúng đạn thì cả màn hình ngả đỏ, kèm vạch cong chỉ hướng bị bắn; sắp hết máu thì viền đỏ nhấp nháy.
+- Máy chủ bảng xếp hạng trong `Backend/`, chạy với Postgres trên Neon. Chưa đưa lên mạng, game chưa dùng.
+- Menu **Xuất giới hạn điểm cho máy chủ**, để máy chủ loại điểm vô lý theo đúng thông số game.
 - Ai muốn tự chọn sân thì tạm dừng, bấm Chỉnh sân, rồi quét marker A hoặc bấm Đặt sân ở đây.
 - Bảng căn chỉnh có hình marker A, để biết cần quét hình nào.
 - `marker-a-man-hinh.html`: hiện marker A đúng cỡ thật trên màn hình laptop khi chưa có máy in.
@@ -30,11 +33,13 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Test EditMode | 883/883 đạt |
+| Test EditMode | 893/893 đạt |
+| Test máy chủ bảng xếp hạng trên Postgres thật | 15/15 đạt; chạy thử qua HTTP từ tạo người chơi đến xoá dữ liệu cũng đạt |
 | Test PlayMode bằng XR Simulation | 84/84 đạt |
 | Hai bản game riêng trên một máy tính | Đạt: cùng bảng điểm, tên hiện là Người chơi và Người chơi 2 |
 | Galaxy J5 Pro (Android 9), bản trước khi sửa | Chạy được: nhận marker A, chơi trọn trận 60 giây, vào phòng qua Wi-Fi; menu 60 FPS, lúc tìm marker 28 FPS |
-| Galaxy J5 Pro, bản này | Đạt: bấm CHƠI NGAY, đồng ý cảnh báo là vào trận, không có bước đặt sân. Sân đặt xong trong khoảng 2 giây từ lúc AR chạy, chân mục tiêu nằm trên sàn. Khi đang bắn khoảng 30 FPS, khung chậm nhất 50 ms, pin 30,6 °C. **Chưa kiểm tra** trường hợp mất vị trí giữa trận trên máy này |
+| Galaxy J5 Pro, bản có màn hình đỏ | Cài được, mở tới menu. **Chưa kiểm tra** màn hình đỏ trên máy thật vì cáp USB rớt giữa trận; mới xem qua ảnh chụp XR Simulation |
+| Galaxy J5 Pro, bản tự đặt sân | Đạt: bấm CHƠI NGAY, đồng ý cảnh báo là vào trận, không có bước đặt sân. Sân đặt xong trong khoảng 2 giây từ lúc AR chạy, chân mục tiêu nằm trên sàn. Khi đang bắn khoảng 30 FPS, khung chậm nhất 50 ms, pin 30,6 °C. **Chưa kiểm tra** trường hợp mất vị trí giữa trận trên máy này |
 | Galaxy J5 Pro, bản liền trước, bắn liên tục 6 phút | Trung bình 29,9 FPS, thấp nhất 26,5; pin từ 28,4 lên 30 °C |
 
 ---

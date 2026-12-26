@@ -44,9 +44,7 @@ namespace ARLaserTag.UI
         [SerializeField] private GameObject _banner;
         [SerializeField] private TMP_Text _bannerTitle;
         [SerializeField] private TMP_Text _bannerDetail;
-        [SerializeField] private Image _flash;
-        [SerializeField, Min(0.05f)] private float _flashSeconds = 0.35f;
-        [SerializeField, Range(0f, 1f)] private float _flashAlpha = 0.8f;
+        [SerializeField] private DamageOverlay _damage;
 
         [Header("Mũi tên")]
         [SerializeField] private RectTransform _arrow;
@@ -61,7 +59,6 @@ namespace ARLaserTag.UI
         private NetSession _session;
         private double[] _feedUntil;
         private string _killedBy;
-        private float _flashLeft;
         private float _nextPing;
         private int _shownTime;
         private Color _killsColor;
@@ -104,7 +101,7 @@ namespace ARLaserTag.UI
             ShowCaptions();
             _nextPing = 0f;
             foreach (TMP_Text line in _feed) line.gameObject.SetActive(false);
-            SetFlash(0f);
+            _damage.Clear();
             HideArrow();
             gameObject.SetActive(true);
             Update();
@@ -113,11 +110,12 @@ namespace ARLaserTag.UI
         public void Hide()
         {
             _session = null;
-            SetFlash(0f);
+            _damage.Clear();
             gameObject.SetActive(false);
         }
 
-        public void ShowHurt() => SetFlash(1f);
+        /// <param name="source">Chỗ kẻ bắn trong tọa độ thế giới; null khi không biết.</param>
+        public void ShowHurt(float damage, Vector3? source) => _damage.Show(damage / _session.Settings.Health, source);
 
         /// <summary>Ghi một lần hạ gục; người chơi trên máy này bị hạ thì nhớ tên để báo khi chờ hồi sinh.</summary>
         public void ShowKill(string shooter, string victim, bool victimIsMe)
@@ -155,7 +153,10 @@ namespace ARLaserTag.UI
             _feed[0].gameObject.SetActive(true);
         }
 
-        private void OnDisable() => SetFlash(0f);
+        private void OnDisable()
+        {
+            if (_damage != null) _damage.Clear();
+        }
 
         private void Update()
         {
@@ -164,7 +165,6 @@ namespace ARLaserTag.UI
             double now = NetSession.Now;
             for (int i = 0; i < _feed.Length; i++)
                 if (_feed[i].gameObject.activeSelf && now >= _feedUntil[i]) _feed[i].gameObject.SetActive(false);
-            if (_flashLeft > 0f) SetFlash(_flashLeft - Time.deltaTime / _flashSeconds);
 
             RoomPlayer me = _session.Client.Me;
             if (_session.Status != SessionStatus.Online || me == null)
@@ -292,11 +292,13 @@ namespace ARLaserTag.UI
             bool isProtected = me.IsAlive && me.ProtectedUntil > hostTime;
             if (_protectedLabel.activeSelf != isProtected) _protectedLabel.SetActive(isProtected);
 
+            float ratio = Mathf.Clamp01(me.Health / _session.Settings.Health);
+            _damage.SetCritical(me.IsAlive && ratio <= _lowHealthRatio);
+
             // Còn máu dù rất ít thì không được hiện số 0.
             int health = Mathf.CeilToInt(me.Health);
             if (health == _shownHealth) return;
             _shownHealth = health;
-            float ratio = Mathf.Clamp01(me.Health / _session.Settings.Health);
             _healthFill.anchorMax = new Vector2(ratio, 1f);
             _healthGraphic.color = ratio <= _lowHealthRatio ? _lowHealthColor : _healthColor;
             _healthText.SetText("{0}", health);
@@ -357,17 +359,6 @@ namespace ARLaserTag.UI
             _bannerDetail.text = leader
                 ? _texts.Format("survival.next_leader", next, waitSeconds)
                 : _texts.Format("survival.next", next, waitSeconds);
-        }
-
-        private void SetFlash(float left)
-        {
-            _flashLeft = Mathf.Max(0f, left);
-            if (_flash == null) return;
-            _flash.enabled = _flashLeft > 0f;
-            if (!_flash.enabled) return;
-            Color color = _flash.color;
-            color.a = _flashLeft * _flashAlpha;
-            _flash.color = color;
         }
     }
 }

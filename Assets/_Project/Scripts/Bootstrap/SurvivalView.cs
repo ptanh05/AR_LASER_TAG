@@ -68,15 +68,23 @@ namespace ARLaserTag.Bootstrap
 
         private readonly struct ShownOrb
         {
-            public ShownOrb(int id, BossOrb body)
+            public ShownOrb(in RoomOrb orb, BossOrb body)
             {
-                Id = id;
+                Id = orb.Id;
+                Origin = orb.Origin;
                 Body = body;
             }
 
             public int Id { get; }
+
+            /// <summary>Chỗ robot bắn ra, trong tọa độ sân.</summary>
+            public Vector3 Origin { get; }
+
             public BossOrb Body { get; }
         }
+
+        /// <summary>Chỗ robot đã bắn quả cầu vừa trúng người chơi trên máy này; null khi không biết.</summary>
+        public Vector3? LastOrbSource { get; private set; }
 
         /// <summary>Hình của một robot; null nếu đang không được vẽ.</summary>
         internal SurvivalEnemy BodyOf(int enemyId)
@@ -206,7 +214,7 @@ namespace ARLaserTag.Bootstrap
             foreach (ShownOrb shown in _shownOrbs)
                 if (shown.Id == orb.Id) return shown.Body;
             BossOrb body = _freeOrbs.Count > 0 ? _freeOrbs.Pop() : Instantiate(_orbPrefab, _root.transform, false);
-            _shownOrbs.Add(new ShownOrb(orb.Id, body));
+            _shownOrbs.Add(new ShownOrb(orb, body));
             return body;
         }
 
@@ -288,11 +296,21 @@ namespace ARLaserTag.Bootstrap
         {
             if (gone.End == OrbEnd.Faded) return;
             if (gone.End == OrbEnd.Shot && gone.Slot == _client.Slot) ShowOwnHit(1f, true);
+            // Tin này tới ngay trước tin mất máu.
+            if (gone.End == OrbEnd.HitPlayer && gone.Slot == _client.Slot) LastOrbSource = SourceOf(gone.Id);
             if (!CanDraw) return;
             Vector3 point = _arena.Frame.ArenaToWorld(gone.Point);
             _effects.PlayBreak(point, _orbColor);
             // Người bị trúng nghe tiếng trúng đạn của riêng mình.
             if (gone.End == OrbEnd.Shot) _weapons.Audio.PlayAt(_weapons.Audio.Sounds.TargetBreak, point);
+        }
+
+        private Vector3? SourceOf(int orbId)
+        {
+            if (!CanDraw) return null;
+            foreach (ShownOrb shown in _shownOrbs)
+                if (shown.Id == orbId) return _arena.Frame.ArenaToWorld(shown.Origin);
+            return null;
         }
 
         private void ShowOwnHit(float damage, bool killed)

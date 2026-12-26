@@ -83,6 +83,7 @@ namespace ARLaserTag.Tests.PlayMode
             yield return null;
             Assert.AreEqual(score - penalties, Score());
             Assert.IsTrue(HudShows("PenaltyText"));
+            AssertScreenIsRed(_boss.Boss.Center);
 
             // Bắn vỡ một quả khác.
             score = Score();

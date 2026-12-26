@@ -1,8 +1,10 @@
 using System.Collections;
+using System.Linq;
 using ARLaserTag.AR;
 using ARLaserTag.Bootstrap;
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
+using ARLaserTag.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -24,6 +26,21 @@ namespace ARLaserTag.Tests.PlayMode
             k_MarkerAPos + Quaternion.Euler(0f, k_MarkerAYaw, 0f) * arenaPoint;
 
         protected static bool IsShown(Component c) => c != null && c.gameObject.activeInHierarchy;
+
+        /// <summary>Màn hình đang đỏ và có vạch chỉ đúng về phía kẻ bắn.</summary>
+        protected static void AssertScreenIsRed(Vector3 source)
+        {
+            var overlay = FindInScene<DamageOverlay>();
+            Assert.Greater(overlay.Level, 0.2f, "[ARLT] Trúng đạn thì màn hình phải đỏ.");
+            Image[] shown = overlay.GetComponentsInChildren<Image>().Where(i => i.enabled).ToArray();
+            CollectionAssert.IsSubsetOf(new[] { "Wash", "Edge" }, shown.Select(i => i.name));
+            float expected = DamageOverlay.ArcAngle(Camera.main.transform, source);
+            Assert.IsTrue(shown.Any(i => i.name.StartsWith("Arc") &&
+                Mathf.Abs(Mathf.DeltaAngle(i.rectTransform.localEulerAngles.z, expected)) < 8f), "[ARLT] Phải có vạch chỉ về phía kẻ bắn.");
+        }
+
+        protected static void AssertScreenIsClear() =>
+            Assert.IsFalse(FindInScene<DamageOverlay>().GetComponentsInChildren<Image>().Any(i => i.enabled), "[ARLT] Hết trận thì màn hình phải hết đỏ.");
 
         protected static void Click(Component panel, string label)
         {

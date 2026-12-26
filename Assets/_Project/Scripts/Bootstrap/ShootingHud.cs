@@ -36,6 +36,7 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private Button _pauseButton;
         [SerializeField] private MatchHud _match;
         [SerializeField] private BossHud _boss;
+        [SerializeField] private DamageOverlay _damage;
         [SerializeField] private MirroredLayout _layout;
         [SerializeField] private GameObject _message;
         [SerializeField] private TMP_Text _messageText;
@@ -50,8 +51,9 @@ namespace ARLaserTag.Bootstrap
 
         public event Action PauseRequested;
 
-        public void Setup(PlayerWeapons weapons, IArenaCalibrationService calibration)
+        public void Setup(PlayerWeapons weapons, IArenaCalibrationService calibration, Transform viewer)
         {
+            _damage.Setup(viewer);
             _weapons = weapons;
             _calibration = calibration;
             _weapons.TargetHit += OnTargetHit;

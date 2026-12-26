@@ -225,7 +225,7 @@ namespace ARLaserTag.Bootstrap
             }
             if (hit.Victim == me && !hit.Blocked)
             {
-                _hud.ShowHurt();
+                _hud.ShowHurt(hit.Damage, SourceOf(hit));
                 audio.Play(audio.Sounds.PlayerHit);
                 _haptics.Pulse(hit.Killed ? _deathPulse : _hurtPulse, _pulseAmplitude);
             }
@@ -238,6 +238,14 @@ namespace ARLaserTag.Bootstrap
             if (fallen == null || victim == null || !victim.isActiveAndEnabled) return;
             _effects.PlayBreak(victim.Center, ColorOf(fallen));
             audio.PlayAt(audio.Sounds.TargetBreak, victim.Center);
+        }
+
+        private Vector3? SourceOf(PlayerHit hit)
+        {
+            if (hit.Shooter == RoomPlayer.EnemySlot) return _survival.LastOrbSource;
+            RemotePlayer shooter = PlayerAt(hit.Shooter);
+            if (hit.Shooter == _client.Slot || shooter == null || !shooter.IsShown) return null;
+            return shooter.Center;
         }
 
         private string NameOf(int slot) => _client.State.Find(slot)?.Name ?? "";

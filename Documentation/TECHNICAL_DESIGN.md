@@ -44,7 +44,7 @@ Mất theo dõi quá 0,3 giây thì game dừng bắn và dừng đồng hồ. C
 
 Một file JSON trong thư mục riêng của ứng dụng. `SaveStore` ghi ra file tạm rồi mới thay file cũ, nên tắt máy giữa chừng không làm mất dữ liệu. File đọc không được thì đổi tên thành `.corrupt` và game báo cho người chơi.
 
-Điểm cao chỉ lưu trên máy và người chơi sửa được. Chấp nhận được khi chơi một mình. Bảng xếp hạng chung (M10) phải do máy chủ tính, không nhận điểm do ứng dụng gửi lên.
+Điểm cao chỉ lưu trên máy và người chơi sửa được. Chấp nhận được khi chơi một mình. Trận luyện tập chạy hẳn trên máy, nên bảng xếp hạng chung (M10) chỉ loại được điểm vượt giới hạn của luật chơi và không trao thưởng.
 
 ## Hiệu năng
 

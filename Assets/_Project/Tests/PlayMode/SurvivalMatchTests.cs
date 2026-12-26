@@ -107,6 +107,8 @@ namespace ARLaserTag.Tests.PlayMode
 
             // Từ đây không bắn nữa, để robot hạ cả hai người.
             Tune("{\"_orbDamage\":30,\"_fasterPerWave\":0}");
+            Vector3? source = null;
+            App.HitConfirmed += hit => source ??= hit.Victim == App.Slot ? _versus.Survival.LastOrbSource : null;
             yield return WaitUntilOrFail(() => App.State.StandingCount == 1, 60f, "Phải có một người gục trước");
             yield return null;
             Assert.AreEqual(RoomPhase.Playing, App.State.Phase, "[ARLT] Còn một người đứng thì trận chưa kết thúc.");
@@ -120,6 +122,8 @@ namespace ARLaserTag.Tests.PlayMode
             yield return WaitUntilOrFail(() => App.State.Phase == RoomPhase.Ended, 60f, "Cả hai gục thì trận phải kết thúc");
             yield return null;
             Assert.IsTrue(App.State.Players.All(p => !p.IsAlive));
+            Assert.IsNotNull(source, "[ARLT] Trúng cầu năng lượng thì phải biết robot nào bắn.");
+            AssertScreenIsClear();
             Assert.AreEqual("RoomResult", MenuDriver.Screen);
             var result = (RoomResultScreen)MenuDriver.Menu.Current;
             Assert.AreEqual("CHƯA VƯỢT QUA ĐỢT NÀO", result.Headline);
