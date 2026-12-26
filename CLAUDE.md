@@ -71,9 +71,10 @@ Mỗi tính năng mang đúng một trạng thái — trạng thái cao nhất �
 | `ARLaserTag.Weapons` | Core, Utilities, Combat (không được tham chiếu AR hay Gameplay) |
 | `ARLaserTag.Gameplay` | Core, Utilities, Combat (không được tham chiếu AR hay AR Foundation) |
 | `ARLaserTag.Player` | Core, Utilities |
+| `ARLaserTag.Online` | Core, Utilities (module duy nhất được gọi máy chủ qua internet) |
 | `ARLaserTag.Multiplayer` | Core, Utilities, Combat, Weapons, Gameplay, Player, Netcode for GameObjects (module duy nhất được dùng thư viện mạng; không được tham chiếu AR hay UI) |
 | `ARLaserTag.UI` | Core, Utilities, Combat, Weapons, Gameplay, Player, Multiplayer, TMP, uGUI (không được tham chiếu AR) |
-| `ARLaserTag.Bootstrap` | Core, Utilities, AR, Combat, Weapons, Gameplay, Player, Multiplayer, UI, Input System, TMP, uGUI |
+| `ARLaserTag.Bootstrap` | Core, Utilities, AR, Combat, Weapons, Gameplay, Player, Online, Multiplayer, UI, Input System, TMP, uGUI |
 | `ARLaserTag.Editor` | (editor only) |
 | `ARLaserTag.Tests.EditMode` | Mọi module trên, trừ Editor |
 | `ARLaserTag.Tests.PlayMode` | Mọi module trên, trừ Editor |

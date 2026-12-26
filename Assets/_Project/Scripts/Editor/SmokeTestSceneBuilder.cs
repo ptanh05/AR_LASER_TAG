@@ -6,6 +6,7 @@ using ARLaserTag.Bootstrap;
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
 using ARLaserTag.Multiplayer;
+using ARLaserTag.Online;
 using ARLaserTag.Weapons;
 using Unity.XR.CoreUtils;
 using UnityEditor;
@@ -33,6 +34,7 @@ namespace ARLaserTag.Editor
         const string k_CalibSettingsPath = "Assets/_Project/ScriptableObjects/CalibrationSettings.asset";
         const string k_MatchSettingsPath = "Assets/_Project/ScriptableObjects/MatchSettings.asset";
         const string k_MultiplayerSettingsPath = "Assets/_Project/ScriptableObjects/MultiplayerSettings.asset";
+        const string k_OnlineSettingsPath = "Assets/_Project/ScriptableObjects/OnlineSettings.asset";
         const string k_SurvivalSettingsPath = "Assets/_Project/ScriptableObjects/SurvivalSettings.asset";
         const string k_SourceFont        = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
 
@@ -373,6 +375,7 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_textFile",            UiKit.TextFile);
                 SetObjectProp(so, "_weaponSettings",      WeaponAssetBuilder.GetOrCreateSettings());
                 SetObjectProp(so, "_matchSettings",       matchSettings);
+                SetObjectProp(so, "_onlineSettings",      GetOrCreateOnlineSettings());
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -542,6 +545,18 @@ namespace ARLaserTag.Editor
 
             var settings = ScriptableObject.CreateInstance<MatchSettings>();
             AssetDatabase.CreateAsset(settings, k_MatchSettingsPath);
+            AssetDatabase.SaveAssets();
+            return settings;
+        }
+
+        static OnlineSettings GetOrCreateOnlineSettings()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<OnlineSettings>(k_OnlineSettingsPath);
+            if (existing != null)
+                return existing;
+
+            var settings = ScriptableObject.CreateInstance<OnlineSettings>();
+            AssetDatabase.CreateAsset(settings, k_OnlineSettingsPath);
             AssetDatabase.SaveAssets();
             return settings;
         }

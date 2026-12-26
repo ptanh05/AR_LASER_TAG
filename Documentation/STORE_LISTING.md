@@ -1,6 +1,6 @@
 # Hồ sơ Google Play — AR Laser Tag
 
-Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, và chơi tới 4 người qua cùng mạng Wi-Fi). Thêm tài khoản hoặc chơi qua internet thì phải trả lời lại mục 3 và 4.
+Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, chơi tới 4 người qua cùng mạng Wi-Fi, bảng xếp hạng trên mạng tự chọn bật). Gửi thêm loại dữ liệu nào thì phải trả lời lại mục 3 và 4.
 
 ## 1. Trang giới thiệu
 
@@ -25,6 +25,7 @@ Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, v
 > • Đấu Tự Do: 2 đến 4 người bắn nhau trong cùng một căn phòng, chung mạng Wi-Fi.
 > • Đấu Theo Đội: Đội Xanh gặp Đội Cam, điểm tính chung cả đội.
 > • Sinh Tồn Đồng Đội: một mình hoặc cùng bạn bè chống lại từng đợt robot mạnh dần để giành huy chương.
+> • Bảng xếp hạng trên mạng cho các ván tính giờ, bật khi bạn muốn.
 > • Có bố cục cho người thuận tay trái.
 >
 > CẦN CHUẨN BỊ
@@ -35,7 +36,7 @@ Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, v
 > Dọn trống sân trước khi chơi, không chạy, giữ khoảng cách với người xung quanh và đồ đạc. Trẻ em cần có người lớn đi kèm.
 >
 > RIÊNG TƯ
-> Không cần tài khoản, không quảng cáo. Chơi một mình không cần mạng; chơi cùng bạn bè thì các máy gửi thẳng cho nhau qua Wi-Fi. Hình ảnh camera chỉ được xử lý trên điện thoại của bạn.
+> Không cần đăng ký tài khoản, không quảng cáo. Chơi một mình không cần mạng; chơi cùng bạn bè thì các máy gửi thẳng cho nhau qua Wi-Fi. Bảng xếp hạng trên mạng tắt sẵn; khi bạn bật, game gửi điểm và số ảnh đại diện tới máy chủ, còn tên trên bảng do máy chủ đặt. Tắt đi là xóa. Hình ảnh camera chỉ được xử lý trên điện thoại của bạn.
 >
 > Ứng dụng này chạy trên Google Play Services for AR (ARCore), do Google cung cấp và tuân theo Chính sách quyền riêng tư của Google.
 
@@ -57,14 +58,16 @@ Màn hình 2424 × 1080 có tỉ lệ 2,24 nên dùng được nguyên ảnh ch�
 
 | Câu hỏi | Trả lời | Căn cứ |
 |---|---|---|
-| Ứng dụng có thu thập hoặc chia sẻ loại dữ liệu nào không? | Có, thu thập | Google định nghĩa thu thập là đưa dữ liệu ra khỏi thiết bị ([nguồn](https://support.google.com/googleplay/android-developer/answer/10787469)). Tên hiển thị được gửi sang máy bạn chơi khi vào phòng. Trang này không nói riêng về truyền trong mạng nội bộ, nên chọn cách khai chặt hơn |
-| Loại dữ liệu | Thông tin cá nhân → Tên | Google tính cả biệt danh là tên |
-| Có chia sẻ với bên thứ ba không? | Không | Chỉ gửi khi người chơi tự vào phòng, là trường hợp được miễn khai |
-| Xử lý tạm thời? | Có | Chỉ giữ trong bộ nhớ khi phòng còn mở |
-| Bắt buộc hay tùy chọn? | Tùy chọn | Chơi một mình thì không gửi gì |
+| Ứng dụng có thu thập hoặc chia sẻ loại dữ liệu nào không? | Có, thu thập | Google định nghĩa thu thập là đưa dữ liệu ra khỏi thiết bị ([nguồn](https://support.google.com/googleplay/android-developer/answer/10787469)). Tên hiển thị được gửi sang máy bạn chơi khi vào phòng; điểm được gửi tới máy chủ khi bật bảng xếp hạng trên mạng. Trang này không nói riêng về truyền trong mạng nội bộ, nên chọn cách khai chặt hơn |
+| Loại dữ liệu | Thông tin cá nhân → Tên (chơi Wi-Fi) | Google tính cả biệt danh là tên |
+| | Thông tin cá nhân → Mã nhận dạng người dùng (bảng xếp hạng) | Khóa ngẫu nhiên và tên do máy chủ đặt |
+| | Hoạt động trong ứng dụng → Hành động khác (bảng xếp hạng) | Điểm và số liệu của ván tính giờ |
+| Có chia sẻ với bên thứ ba không? | Không | Chỉ gửi khi người chơi tự vào phòng hoặc tự bật bảng xếp hạng, là trường hợp được miễn khai. Neon chỉ lưu trữ thay cho nhà phát triển |
+| Xử lý tạm thời? | Tên: có. Mã nhận dạng và điểm: không | Tên chỉ giữ trong bộ nhớ khi phòng còn mở; điểm được lưu trên máy chủ cho tới khi xóa |
+| Bắt buộc hay tùy chọn? | Tùy chọn | Chỉ gửi khi vào phòng hoặc khi bật bảng xếp hạng |
 | Mục đích | Chức năng của ứng dụng | |
-| Mã hóa khi truyền? | Không | Các máy gửi thẳng cho nhau, chưa mã hóa |
-| Người dùng yêu cầu xóa được không? | Không cần | Nhà phát triển không giữ dữ liệu nào; xóa trên máy bằng nút "Xóa dữ liệu" |
+| Mã hóa khi truyền? | Không | Bảng xếp hạng dùng HTTPS, nhưng khi chơi Wi-Fi các máy gửi thẳng cho nhau, chưa mã hóa. Câu hỏi này tính cho toàn bộ dữ liệu |
+| Người dùng yêu cầu xóa được không? | Có | Tắt bảng xếp hạng hoặc bấm "Xóa dữ liệu" là xóa trên máy chủ. Cần thêm một trang web nhận yêu cầu xóa, làm ở M14 |
 | Đường dẫn chính sách quyền riêng tư | Địa chỉ trang công khai | Nội dung: `PRIVACY_POLICY.md` |
 
 Kiểm tra lại quyền của file trước mỗi lần tải lên, theo mục 18 của `BUILD_GUIDE.md`.
@@ -84,12 +87,14 @@ Kiểm tra lại quyền của file trước mỗi lần tải lên, theo mục 
 - Vũ khí là súng laser tưởng tượng.
 - Không có nội dung tình dục, ngôn từ tục, chất kích thích, cờ bạc.
 - Người chơi tương tác với nhau trong trận qua mạng Wi-Fi chung và thấy tên hiển thị do người khác tự đặt. Không có trò chuyện bằng chữ hay giọng nói.
+- Bảng xếp hạng trên mạng chỉ hiện tên do máy chủ đặt, ảnh có sẵn và điểm; người chơi không gửi được chữ cho nhau.
 - Không chia sẻ vị trí địa lý, không mua hàng.
 
 ## 5. Trước khi bấm gửi
 
 - [ ] Chốt ID ứng dụng. Đã tải lên một lần thì không đổi và không dùng lại được.
 - [ ] Đăng chính sách quyền riêng tư và điền email liên hệ.
+- [ ] Có trang web nhận yêu cầu xóa dữ liệu bảng xếp hạng.
 - [ ] Có đường dẫn tải marker.
 - [ ] Hoàn thành phần B của M1 đến M7 trên điện thoại thật.
 - [ ] Chụp ảnh màn hình.

@@ -154,25 +154,31 @@ namespace ARLaserTag.Editor
                 Fill(title.rectTransform, new Vector2(from, 1f), new Vector2(to, 1f), left + 8f, -top - 50f, right, top);
                 RectTransform row = BuildRect(name, parent);
                 Fill(row, new Vector2(from, 1f), new Vector2(to, 1f), left, -top - 54f - MinTouch, right, top + 54f);
-                var buttons = new List<Object>();
-                var labels = new List<Object>();
-                var marks = new List<Object>();
-                for (int i = 0; i < count; i++)
-                {
-                    Button button = BuildButton(row, "", CellColor, Color.white, $"Choice{i}").GetComponent<Button>();
-                    PlaceInGrid((RectTransform)button.transform, i, count, 1, k_Gap);
-                    var text = button.GetComponentInChildren<TextMeshProUGUI>();
-                    text.fontSize = 40f;
-                    FitOneLine(text, 26f);
-                    Inset(text.rectTransform, 16f, 8f, 16f, 8f);
-                    buttons.Add(button);
-                    labels.Add(text);
-                    marks.Add(BuildOutline(button.transform, FireColor).gameObject);
-                }
-                var choices = row.gameObject.AddComponent<ChoiceRow>();
-                Wire(choices, ("_buttons", buttons), ("_labels", labels), ("_marks", marks));
-                return choices;
+                return BuildChoices(row, count, count, 40f);
             }
+        }
+
+        /// <summary>Lấp đầy một vùng bằng các nút chỉ chọn được một.</summary>
+        private static ChoiceRow BuildChoices(RectTransform area, int count, int columns, float textSize)
+        {
+            var buttons = new List<Object>();
+            var labels = new List<Object>();
+            var marks = new List<Object>();
+            for (int i = 0; i < count; i++)
+            {
+                Button button = BuildButton(area, "", CellColor, Color.white, $"Choice{i}").GetComponent<Button>();
+                PlaceInGrid((RectTransform)button.transform, i, columns, count / columns, k_Gap);
+                var text = button.GetComponentInChildren<TextMeshProUGUI>();
+                text.fontSize = textSize;
+                FitOneLine(text, 26f);
+                Inset(text.rectTransform, 16f, 8f, 16f, 8f);
+                buttons.Add(button);
+                labels.Add(text);
+                marks.Add(BuildOutline(button.transform, FireColor).gameObject);
+            }
+            var choices = area.gameObject.AddComponent<ChoiceRow>();
+            Wire(choices, ("_buttons", buttons), ("_labels", labels), ("_marks", marks));
+            return choices;
         }
 
         private static LobbyScreen BuildLobby(Transform area, AvatarSet avatars, MultiplayerSettings settings)

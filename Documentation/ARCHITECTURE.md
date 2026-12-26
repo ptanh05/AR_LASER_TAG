@@ -9,13 +9,14 @@ Mỗi thư mục trong `Assets/_Project/Scripts/` là một assembly riêng, nê
 | Module | Việc của nó | Lớp nên đọc trước |
 |---|---|---|
 | Core | Kiểu dữ liệu và interface dùng chung, không phụ thuộc gì | `ArenaFrame`, `IArenaCoordinateSystem` |
-| Utilities | Đo FPS | `FrameRateCounter` |
+| Utilities | Đo FPS, ghi file an toàn | `FrameRateCounter`, `SafeFile` |
 | AR | Phiên ARCore, theo dõi, marker, hệ tọa độ sân | `ARSessionManager`, `CalibrationFlow` |
 | Combat | Máu và sát thương | `Health`, `BlastDamage` |
 | Weapons | Sáu súng, đạn, hiệu ứng bắn | `PlayerWeapons`, `WeaponState` |
 | Gameplay | Sân, mục tiêu, boss, luật một ván | `PracticeMatch`, `BossBrain`, `ArenaSetupFlow` |
 | Player | Hồ sơ, cài đặt, điểm cao và file lưu | `PlayerDataService`, `SaveStore` |
 | Multiplayer | Phòng chơi, gói tin, xác nhận phát bắn | `NetSession`, `RoomServer`, `RoomClient`, `SurvivalDirector` |
+| Online | Gửi và tải bảng xếp hạng qua HTTPS | `LeaderboardClient`, `OnlineStore` |
 | UI | Màn hình menu, HUD, nhạc | `ScreenNavigator`, `TextCatalog` |
 | Bootstrap | Ghép mọi thứ, chuyển màn hình | `AppBootstrap`, `MenuFlow`, `MatchController`, `RoomFlow`, `VersusMatch` |
 | Editor | Dựng scene, prefab, build | `RebuildAll`, `AndroidBuilder` |

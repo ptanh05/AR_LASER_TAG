@@ -10,7 +10,7 @@ namespace ARLaserTag.Tests.EditMode
     /// Kiểm tra kiến trúc: tải các file asmdef và xác nhận chiều phụ thuộc được phép
     /// theo hợp đồng: Core → không có gì; Utilities → Core; AR → Core, Utilities, ARFoundation;
     /// Combat → Core, Utilities; Weapons và Gameplay → Core, Utilities, Combat (không biết AR);
-    /// Player → Core, Utilities; Multiplayer → các module trò chơi và gói mạng (không biết AR, UI);
+    /// Player và Online → Core, Utilities; Multiplayer → các module trò chơi và gói mạng (không biết AR, UI);
     /// UI → các module trò chơi, TMP, uGUI (không biết AR);
     /// Bootstrap → mọi module trên, TMP, uGUI.
     /// </summary>
@@ -66,6 +66,16 @@ namespace ARLaserTag.Tests.EditMode
             Assert.AreEqual(0, data.references.Length,
                 $"Core phải không có tham chiếu nào, nhưng có: [{string.Join(", ", data.references)}]");
         }
+
+        // ---------------------------------------------------------------------------
+        // Online: không biết gì về trò chơi hay giao diện
+        // ---------------------------------------------------------------------------
+
+        [Test]
+        public void Online_ReferencesOnlyCoreAndUtilities() =>
+            CollectionAssert.AreEquivalent(
+                new[] { "ARLaserTag.Core", "ARLaserTag.Utilities" },
+                ReadAsmdef("Online/ARLaserTag.Online.asmdef").references);
 
         // ---------------------------------------------------------------------------
         // Utilities: chỉ tham chiếu Core

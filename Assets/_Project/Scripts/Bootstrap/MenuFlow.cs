@@ -96,6 +96,8 @@ namespace ARLaserTag.Bootstrap
 
             _settings.LicensesButton.onClick.AddListener(() => _navigator.Push(_licenses));
             _settings.PrivacyButton.onClick.AddListener(() => _navigator.Push(_privacy));
+            _settings.OnlineToggled += AskOnline;
+            _leaderboard.OnlineRequested += () => AskOnline(true);
             _settings.ResetButton.onClick.AddListener(() => Ask("dialog.reset", ResetData));
             _dialog.Answered += _navigator.Back;
 
@@ -213,9 +215,24 @@ namespace ARLaserTag.Bootstrap
             _navigator.Push(_leaderboard);
         }
 
+        private void AskOnline(bool on)
+        {
+            if (on) Ask("dialog.online", () => SetOnline(true));
+            else Ask("dialog.online_off", () => SetOnline(false));
+        }
+
+        private void SetOnline(bool on)
+        {
+            _context.Player.EditOptions(o => o.onlineRanking = on);
+            _context.Player.Flush();
+            if (!on) _context.Online.DeletePlayer();
+            if (Current == _settings) _settings.Open();
+        }
+
         private void ResetData()
         {
             _context.Player.ResetAll();
+            _context.Online.DeletePlayer();
             // Mở lại để màn hình cài đặt hiện các giá trị mặc định.
             _settings.Open();
         }

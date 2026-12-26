@@ -10,6 +10,7 @@
         "ARLaserTag.Gameplay",
         "ARLaserTag.Player",
         "ARLaserTag.Multiplayer",
+        "ARLaserTag.Online",
         "ARLaserTag.UI",
         "ARLaserTag.Bootstrap",
         "Unity.XR.ARFoundation",

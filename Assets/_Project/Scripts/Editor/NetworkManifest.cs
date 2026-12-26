@@ -5,7 +5,7 @@ using UnityEditor.Android;
 namespace ARLaserTag.Editor
 {
     /// <summary>
-    /// Khai báo các quyền cần cho chơi qua Wi-Fi. INTERNET mở được cổng mạng, quyền còn lại để nghe lời rao phòng.
+    /// Khai báo các quyền mạng. INTERNET để mở cổng khi chơi qua Wi-Fi và gọi bảng xếp hạng, quyền còn lại để nghe lời rao phòng.
     /// Ghi rõ ở đây vì Unity chỉ tự thêm INTERNET khi đoán rằng game có dùng mạng.
     /// Khi nâng targetSdk lên 37 phải xin thêm ACCESS_LOCAL_NETWORK lúc chạy.
     /// </summary>

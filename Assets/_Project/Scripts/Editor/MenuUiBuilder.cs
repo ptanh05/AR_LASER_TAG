@@ -52,7 +52,7 @@ namespace ARLaserTag.Editor
                 ("_modeSelect", BuildModeSelect(area, matches)),
                 ("_loadout", BuildLoadout(area, weapons)),
                 ("_armory", BuildArmory(area, weapons)),
-                ("_leaderboard", BuildLeaderboard(area, matches)),
+                ("_leaderboard", BuildLeaderboard(area, avatars, matches)),
                 ("_safety", BuildSafety(area)),
                 ("_pause", BuildPause(area)),
                 ("_result", BuildResult(area)),
@@ -499,8 +499,12 @@ namespace ARLaserTag.Editor
         // ---------------------------------------------------------------------
 
         private static readonly float[] s_RecordColumns = { 0f, 0.12f, 0.36f, 0.54f, 0.76f, 1f };
+        private static readonly float[] s_OnlineColumns = { 0f, 0.12f, 0.22f, 0.68f, 1f };
 
-        private static LeaderboardScreen BuildLeaderboard(Transform area, MatchSettings matches)
+        /// <summary>Một dòng tiêu đề và các dòng điểm.</summary>
+        private const int k_RecordLines = Player.PlayerDataService.RecordsPerMode + 1;
+
+        private static LeaderboardScreen BuildLeaderboard(Transform area, AvatarSet avatars, MatchSettings matches)
         {
             RectTransform root = BuildScreen("Leaderboard", area);
             Button back = BuildHeader(root, "leaderboard.title");
@@ -522,48 +526,117 @@ namespace ARLaserTag.Editor
                 marks.Add(BuildOutline(tab.transform, FireColor).gameObject);
             }
 
-            RectTransform table = BuildColumn("Table", root, 0f, 1f);
-            const int lines = Player.PlayerDataService.RecordsPerMode + 1;
-            RectTransform grid = BuildRect("Rows", table);
-            Inset(grid, 28f, 60f, 28f, 16f);
+            const float side = 300f;
+            RectTransform scopeArea = BuildRect("Scopes", root);
+            Fill(scopeArea, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                k_Margin, -k_HeaderHeight - MinTouch * 2f - k_Gap, -k_Margin - side, k_HeaderHeight);
+            ChoiceRow scopes = BuildChoices(scopeArea, 2, 1, 34f);
 
-            RectTransform header = BuildRect("Header", grid);
-            PlaceInGrid(header, 0, 1, lines, 4f);
-            string[] keys = { "leaderboard.rank", "leaderboard.score", "leaderboard.kills", "leaderboard.accuracy", "leaderboard.date" };
-            for (int c = 0; c < keys.Length; c++) PlaceColumn(BuildLabel(keys[c], header, 28f, AccentColor), c);
+            RectTransform me = BuildPanel("MyPanel", root, PanelColor).rectTransform;
+            Fill(me, Vector2.zero, new Vector2(0f, 1f), k_Margin, k_Margin, -k_Margin - side, k_HeaderHeight + MinTouch * 2f + k_Gap * 2f);
+            TextMeshProUGUI myName = MyText("MyNameText", 34f, Color.white, 24f, 120f);
+            TextMeshProUGUI myRank = MyText("MyRankText", 48f, FireColor, 156f, 64f);
+            TextMeshProUGUI myScore = MyText("MyScoreText", 34f, Color.white, 224f, 50f);
+            TextMeshProUGUI waiting = BuildLabel("leaderboard.waiting", me, 26f, AccentColor);
+            PlaceMine(waiting, 290f, 100f);
 
+            RectTransform table = BuildPanel("Table", root, PanelColor).rectTransform;
+            Fill(table, Vector2.zero, Vector2.one, k_Margin + side + k_Gap, k_Margin, k_Margin, k_HeaderHeight);
+
+            RectTransform local = BuildTable("LocalTable", s_RecordColumns,
+                "leaderboard.rank", "leaderboard.score", "leaderboard.kills", "leaderboard.accuracy", "leaderboard.date");
             var rows = new List<Object>();
-            for (int i = 1; i < lines; i++)
+            for (int i = 1; i < k_RecordLines; i++)
             {
-                Image line = BuildImage($"Row{i}", grid, null, i % 2 == 0 ? RowColor : RowAltColor);
-                line.preserveAspect = false;
-                PlaceInGrid(line.rectTransform, i, 1, lines, 4f);
-                var texts = new TMP_Text[keys.Length];
+                RectTransform line = BuildLine(local, i);
+                var texts = new TMP_Text[s_RecordColumns.Length - 1];
                 for (int c = 0; c < texts.Length; c++)
-                {
-                    TextMeshProUGUI text = BuildText($"Column{c}", line.transform, 34f, c == 1 ? Color.white : MutedTextColor);
-                    if (c < 2) text.fontStyle = FontStyles.Bold;
-                    if (i == 1) text.color = FireColor;
-                    PlaceColumn(text, c);
-                    texts[c] = text;
-                }
+                    texts[c] = BuildCellText(line, i, c, s_RecordColumns, bold: c < 2, bright: c == 1);
                 var row = line.gameObject.AddComponent<RecordRow>();
                 Wire(row, ("_rankText", texts[0]), ("_scoreText", texts[1]), ("_killsText", texts[2]),
                     ("_accuracyText", texts[3]), ("_dateText", texts[4]));
                 rows.Add(row);
             }
 
-            TextMeshProUGUI empty = BuildLabel("leaderboard.empty", table, 40f, MutedTextColor);
-            TextMeshProUGUI note = BuildLabel("leaderboard.note", table, 24f, MutedTextColor);
+            RectTransform online = BuildTable("OnlineTable", s_OnlineColumns,
+                "leaderboard.rank", null, "leaderboard.player", "leaderboard.score");
+            var onlineRows = new List<Object>();
+            for (int i = 1; i < k_RecordLines; i++)
+            {
+                RectTransform line = BuildLine(online, i);
+                TextMeshProUGUI rank = BuildCellText(line, i, 0, s_OnlineColumns, bold: true, bright: false);
+                Image avatar = BuildImage("Avatar", line, avatars.Get(0), Color.white);
+                PlaceColumn(avatar.rectTransform, 1, s_OnlineColumns);
+                TextMeshProUGUI player = BuildCellText(line, i, 2, s_OnlineColumns, bold: true, bright: true);
+                // Tên do máy chủ gửi về, không được hiểu thành lệnh định dạng chữ.
+                player.richText = false;
+                FitOneLine(player, 20f);
+                TextMeshProUGUI score = BuildCellText(line, i, 3, s_OnlineColumns, bold: true, bright: true);
+                var row = line.gameObject.AddComponent<OnlineRow>();
+                Wire(row, ("_rankText", rank), ("_avatar", avatar), ("_nameText", player), ("_scoreText", score),
+                    ("_myMark", BuildOutline(line, AccentColor).gameObject));
+                onlineRows.Add(row);
+            }
+
+            TextMeshProUGUI message = BuildText("MessageText", table, 40f, MutedTextColor);
+            Inset(message.rectTransform, 40f, 280f, 40f, 60f);
+            Button action = BuildMenuButton("leaderboard.retry", table, null, FireColor, ButtonTextColor, "ActionButton");
+            Place((RectTransform)action.transform, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(480f, MinTouch));
+            TextMeshProUGUI note = BuildText("NoteText", table, 24f, MutedTextColor);
             Fill(note.rectTransform, Vector2.zero, new Vector2(1f, 0f), 0f, 14f, 0f, -52f);
 
             return Finish<LeaderboardScreen>(root,
-                ("_backButton", back), ("_tabs", tabs), ("_tabLabels", labels), ("_tabMarks", marks), ("_rows", rows),
-                ("_header", header.gameObject), ("_emptyMessage", empty.gameObject));
+                ("_backButton", back), ("_tabs", tabs), ("_tabLabels", labels), ("_tabMarks", marks), ("_scopes", scopes),
+                ("_localTable", local.gameObject), ("_rows", rows), ("_avatars", avatars), ("_onlineTable", online.gameObject),
+                ("_onlineRows", onlineRows), ("_myPanel", me.gameObject), ("_myNameText", myName), ("_myRankText", myRank),
+                ("_myScoreText", myScore), ("_waitingMessage", waiting.gameObject), ("_messageText", message),
+                ("_actionButton", action), ("_actionLabel", action.GetComponentInChildren<TextMeshProUGUI>()), ("_noteText", note));
 
-            static void PlaceColumn(TMP_Text text, int column) =>
-                Fill(text.rectTransform, new Vector2(s_RecordColumns[column], 0f), new Vector2(s_RecordColumns[column + 1], 1f));
+            TextMeshProUGUI MyText(string name, float size, Color color, float top, float height)
+            {
+                TextMeshProUGUI text = BuildText(name, me, size, color);
+                text.fontStyle = FontStyles.Bold;
+                text.richText = false;
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 22f;
+                text.fontSizeMax = size;
+                PlaceMine(text, top, height);
+                return text;
+            }
+
+            static void PlaceMine(TMP_Text text, float top, float height) =>
+                Fill(text.rectTransform, new Vector2(0f, 1f), Vector2.one, 16f, -top - height, 16f, top);
+
+            RectTransform BuildTable(string name, float[] columns, params string[] keys)
+            {
+                RectTransform grid = BuildRect(name, table);
+                Inset(grid, 28f, 60f, 28f, 16f);
+                RectTransform header = BuildRect("Header", grid);
+                PlaceInGrid(header, 0, 1, k_RecordLines, 4f);
+                for (int c = 0; c < keys.Length; c++)
+                    if (keys[c] != null) PlaceColumn(BuildLabel(keys[c], header, 28f, AccentColor).rectTransform, c, columns);
+                return grid;
+            }
         }
+
+        private static RectTransform BuildLine(Transform grid, int rank)
+        {
+            Image line = BuildImage($"Row{rank}", grid, null, rank % 2 == 0 ? RowColor : RowAltColor);
+            line.preserveAspect = false;
+            PlaceInGrid(line.rectTransform, rank, 1, k_RecordLines, 4f);
+            return line.rectTransform;
+        }
+
+        private static TextMeshProUGUI BuildCellText(Transform line, int rank, int column, float[] columns, bool bold, bool bright)
+        {
+            TextMeshProUGUI text = BuildText($"Column{column}", line, 34f, rank == 1 ? FireColor : bright ? Color.white : MutedTextColor);
+            if (bold) text.fontStyle = FontStyles.Bold;
+            PlaceColumn(text.rectTransform, column, columns);
+            return text;
+        }
+
+        private static void PlaceColumn(RectTransform cell, int column, float[] columns) =>
+            Fill(cell, new Vector2(columns[column], 0f), new Vector2(columns[column + 1], 1f));
 
         private static SettingsScreen BuildSettings(Transform area)
         {
@@ -581,17 +654,19 @@ namespace ARLaserTag.Editor
             Toggle haptics = ToggleRow("settings.haptics", "HapticsToggle", 4);
             Toggle leftHanded = ToggleRow("settings.left_handed", "LeftHandedToggle", 1);
             Toggle diagnostics = ToggleRow("settings.diagnostics", "DiagnosticsToggle", 3);
-            Button licenses = BuildMenuButton("settings.licenses", grid, "information", CellColor, Color.white, "LicensesButton");
-            PlaceInGrid((RectTransform)licenses.transform, 5, 2, 4, k_Gap);
-            Button privacy = BuildMenuButton("settings.privacy", grid, "locked", CellColor, Color.white, "PrivacyButton");
-            PlaceInGrid((RectTransform)privacy.transform, 6, 2, 4, k_Gap);
+            Toggle online = ToggleRow("settings.online", "OnlineToggle", 6);
+            Button licenses = BuildMenuButton("settings.licenses", grid, null, CellColor, Color.white, "LicensesButton");
+            // Hai nút này chia đôi một ô: lưới bốn cột có mép trùng với lưới hai cột.
+            PlaceInGrid((RectTransform)licenses.transform, 10, 4, 4, k_Gap);
+            Button privacy = BuildMenuButton("settings.privacy", grid, null, CellColor, Color.white, "PrivacyButton");
+            PlaceInGrid((RectTransform)privacy.transform, 11, 4, 4, k_Gap);
             Button reset = BuildMenuButton("settings.reset", grid, "trashcan", new Color(0.4f, 0.06f, 0.12f, 0.95f), Color.white, "ResetButton");
             PlaceInGrid((RectTransform)reset.transform, 7, 2, 4, k_Gap);
 
             return Finish<SettingsScreen>(root,
                 ("_backButton", back), ("_musicSlider", music), ("_musicText", musicText), ("_soundSlider", sound),
                 ("_soundText", soundText), ("_hapticsToggle", haptics), ("_leftHandedToggle", leftHanded),
-                ("_diagnosticsToggle", diagnostics), ("_licensesButton", licenses), ("_privacyButton", privacy), ("_resetButton", reset),
+                ("_diagnosticsToggle", diagnostics), ("_onlineToggle", online), ("_licensesButton", licenses), ("_privacyButton", privacy), ("_resetButton", reset),
                 ("_versionText", version));
 
             (Slider, TMP_Text) SliderRow(string key, string icon, int cell)

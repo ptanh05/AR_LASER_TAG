@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
 using ARLaserTag.Player;
 using ARLaserTag.Weapons;
@@ -9,18 +10,21 @@ namespace ARLaserTag.UI
     /// <summary>Dữ liệu mà các màn hình cùng cần.</summary>
     public sealed class MenuContext
     {
-        public MenuContext(TextCatalog texts, PlayerDataService player, WeaponSettings weapons, MatchSettings matches)
+        public MenuContext(TextCatalog texts, PlayerDataService player, WeaponSettings weapons, MatchSettings matches,
+            ILeaderboardService online)
         {
             Texts = texts ?? throw new ArgumentNullException(nameof(texts));
             Player = player ?? throw new ArgumentNullException(nameof(player));
             Weapons = weapons != null ? weapons : throw new ArgumentNullException(nameof(weapons));
             Matches = matches != null ? matches : throw new ArgumentNullException(nameof(matches));
+            Online = online ?? throw new ArgumentNullException(nameof(online));
         }
 
         public TextCatalog Texts { get; }
         public PlayerDataService Player { get; }
         public WeaponSettings Weapons { get; }
         public MatchSettings Matches { get; }
+        public ILeaderboardService Online { get; }
 
         public WeaponDefinition Primary => Weapons.Find(Player.PrimaryWeapon) ?? FirstExcept(Player.SecondaryWeapon);
 

@@ -42,9 +42,11 @@ Mất theo dõi quá 0,3 giây thì game dừng bắn và dừng đồng hồ. C
 
 ## Lưu dữ liệu
 
-Một file JSON trong thư mục riêng của ứng dụng. `SaveStore` ghi ra file tạm rồi mới thay file cũ, nên tắt máy giữa chừng không làm mất dữ liệu. File đọc không được thì đổi tên thành `.corrupt` và game báo cho người chơi.
+Một file JSON trong thư mục riêng của ứng dụng. `SaveStore` (qua `SafeFile`) ghi ra file tạm rồi mới thay file cũ, nên tắt máy giữa chừng không làm mất dữ liệu. File đọc không được thì đổi tên thành `.corrupt` và game báo cho người chơi.
 
 Điểm cao chỉ lưu trên máy và người chơi sửa được. Chấp nhận được khi chơi một mình. Trận luyện tập chạy hẳn trên máy, nên bảng xếp hạng chung (M10) chỉ loại được điểm vượt giới hạn của luật chơi và không trao thưởng.
+
+Khóa bảng xếp hạng và các điểm chờ gửi nằm ở file riêng `online.json`, trong thư mục Android không sao lưu, để khóa không đi theo bản sao lưu sang máy khác. `LeaderboardClient` chỉ gửi khi đang ở menu, mỗi lúc một yêu cầu, và chờ lâu dần sau mỗi lần lỗi.
 
 ## Hiệu năng
 

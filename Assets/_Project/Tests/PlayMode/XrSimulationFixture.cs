@@ -49,6 +49,9 @@ namespace ARLaserTag.Tests.PlayMode
         /// <summary>Thư mục lưu riêng của bài đang chạy, để không đụng tới hồ sơ thật trên máy này.</summary>
         public string SaveFolder { get; private set; }
 
+        /// <summary>Thay cho máy chủ bảng xếp hạng thật.</summary>
+        internal FakeLeaderboardServer Server { get; private set; }
+
         /// <summary>XR đã khởi tạo và sẵn sàng để tải scene.</summary>
         public bool XrIsReady => _usesProjectLoader || _xrInitialized;
 
@@ -70,6 +73,8 @@ namespace ARLaserTag.Tests.PlayMode
             {
                 SaveFolder = Path.Combine(Application.temporaryCachePath, "arlt_test_save_" + Guid.NewGuid().ToString("N"));
                 AppBootstrap.SaveFolderForTests = SaveFolder;
+                Server = new FakeLeaderboardServer();
+                AppBootstrap.TransportForTests = Server;
                 SetupXR(loaderType);
 
                 if (environmentPrefab != null)
@@ -93,6 +98,7 @@ namespace ARLaserTag.Tests.PlayMode
             RestoreEnvironmentPrefab();
             TeardownXR();
             AppBootstrap.SaveFolderForTests = null;
+            AppBootstrap.TransportForTests = null;
             if (Directory.Exists(SaveFolder)) Directory.Delete(SaveFolder, true);
         }
 

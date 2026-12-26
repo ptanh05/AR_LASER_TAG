@@ -1,14 +1,15 @@
 # Kế hoạch M10 — Bảng xếp hạng chung trên Neon
 
-**Trạng thái ngày 26/12/2026:** Máy chủ đã viết xong và chạy đúng trên máy tính với Postgres thật của Neon. Chưa đưa lên mạng, và game chưa gọi tới máy chủ.
+**Trạng thái ngày 26/12/2026:** Máy chủ đang chạy công khai tại `https://br-summer-sun-br2hcay8-leaderboard.compute.c-6.ap-southeast-1.aws.neon.tech`. Game đã có thẻ **Trên mạng**; chạy trong Unity Editor, phần mạng của game đã gửi điểm, tải bảng và xóa được trên máy chủ thật. Chưa thử trên điện thoại thật.
 
 | Phần | Trạng thái |
 |---|---|
 | Project Neon `ar-laser-tag`, Singapore, Postgres 18 | Xong |
-| Bảng dữ liệu và API trong `Backend/` | Xong, 15 bài kiểm tra đạt |
-| Tài khoản database ít quyền cho API | Chưa làm; phải xong trước khi đưa lên mạng |
-| Đưa API lên địa chỉ công khai | Chưa làm, chờ Developer đồng ý |
-| Thẻ **Trên mạng** trong game, chính sách riêng tư | Chưa làm |
+| Bảng dữ liệu và API trong `Backend/` | Xong, 16 bài kiểm tra đạt |
+| Tài khoản database ít quyền cho API | Xong: `app_user` |
+| Đưa API lên địa chỉ công khai | Xong, Developer đồng ý ngày 26/12/2026 |
+| Thẻ **Trên mạng** trong game, chính sách riêng tư | Xong |
+| Gửi điểm từ điện thoại thật | Chưa thử |
 
 ## Mục tiêu
 
@@ -35,8 +36,8 @@ Không bắt đăng ký. Khi người chơi bật bảng xếp hạng lần đ�
 - Khóa chỉ gửi về máy một lần. Database chỉ giữ bản băm SHA-256.
 - Game lưu khóa trong thư mục riêng của ứng dụng và không đưa vào bản sao lưu Android.
 - Không gửi mã thiết bị hay email.
-- Gỡ game là mất tài khoản. Liên kết Google để giữ tài khoản thì làm sau, nếu cần.
-- Có nút **Xóa dữ liệu trên mạng** trong Cài đặt, xóa thật ngay lập tức. Google Play còn đòi một trang web để yêu cầu xóa ([quy định](https://support.google.com/googleplay/android-developer/answer/13327111)); trang này làm cùng M14.
+- Gỡ game là mất khóa, nhưng tên và điểm vẫn còn trên máy chủ; phải tắt bảng xếp hạng trước khi gỡ hoặc gửi email. Liên kết Google để giữ tài khoản thì làm sau, nếu cần.
+- Tắt công tắc **Bảng xếp hạng trên mạng** trong Cài đặt là xóa thật trên máy chủ, nên không cần nút xóa riêng. Nút **Xóa dữ liệu** cũng xóa cả phần trên mạng. Đang mất mạng thì game nhớ và xóa khi có mạng lại. Google Play còn đòi một trang web để yêu cầu xóa ([quy định](https://support.google.com/googleplay/android-developer/answer/13327111)); trang này làm cùng M14.
 
 Tên trên bảng xếp hạng là tên game tự đặt từ danh sách có sẵn kèm số, ví dụ "Xạ Thủ 4821". Nếu cho hiện tên tự gõ thì phải có thêm phần báo cáo và duyệt tên.
 
@@ -75,15 +76,15 @@ Hai bảng, định nghĩa trong `Backend/migrations/001_leaderboard.sql`:
 
 Hàm dùng một tài khoản database chỉ có quyền trên hai bảng này, không dùng tài khoản chủ.
 
-## File sẽ tạo và sửa
+## File đã tạo và sửa
 
 | Chỗ | Nội dung |
 |---|---|
 | `Backend/` (mới, ngoài `Assets`) | API, file SQL, test |
 | `Scripts/Core/ILeaderboardService.cs` | Giao diện để UI không biết đến mạng |
 | `Scripts/Online/` (assembly mới) | Gọi API bằng `UnityWebRequest`, hàng chờ khi mất mạng |
-| Bảng xếp hạng, Cài đặt, `vi.txt` | Thẻ **Trên mạng**, công tắc bật, nút xóa |
-| `PRIVACY_POLICY.md`, `privacy.txt`, `STORE_LISTING.md` | Hiện đang nói game không gửi dữ liệu; phải sửa trước khi bật tính năng |
+| Bảng xếp hạng, Cài đặt, `vi.txt` | Thẻ **Trên mạng**, công tắc bật và xóa |
+| `PRIVACY_POLICY.md`, `privacy.txt`, `STORE_LISTING.md` | Nói rõ game gửi gì khi bật bảng xếp hạng |
 
 **Package Unity cần cài:** không. **Asset cần tải:** không. Phần `Backend` cần thư viện npm: `hono`, `pg`, `typescript`, công cụ dòng lệnh `neon`.
 
@@ -98,9 +99,11 @@ Trong thư mục `Backend`:
 | `npm run build` | Kiểm tra kiểu và biên dịch |
 | `npm test` | Chạy bài kiểm tra trên Neon, trong một schema tạm tự xóa |
 | `npm run migrate` | Chạy các file SQL mới trong `migrations/` lên database thật |
+| `npm run app-role` | Tạo tài khoản database ít quyền cho API, ghi vào `.env.local` |
 | `npm run dev` | Mở API ở `http://localhost:8787` |
+| `npm run deploy` | Đưa API lên địa chỉ công khai |
 
-`neon deploy` đưa API lên địa chỉ công khai, nên chỉ chạy khi đã quyết định phát hành.
+Lệnh cuối thay luôn máy chủ mà game đang dùng, nên chỉ chạy sau khi `npm test` đạt. Địa chỉ máy chủ trong game nằm ở `ScriptableObjects/OnlineSettings.asset`.
 
 ## Kiểm thử
 
@@ -115,8 +118,3 @@ Trong thư mục `Backend`:
 | Người khác gọi API liên tục làm hết gói miễn phí | Giới hạn lượt gọi; hết gói thì bảng xếp hạng tạm dừng, game vẫn chơi được |
 | Lộ khóa database | Khóa chỉ nằm trên Neon và file `.env` đã bị Git bỏ qua |
 | Điểm giả nhưng nằm trong giới hạn | Không chặn hết được; có lệnh xóa tay |
-
-## Developer cần quyết định
-
-1. Cho đưa API lên địa chỉ công khai, sau khi game có thẻ **Trên mạng** để dùng nó.
-2. Cho tạo tài khoản database ít quyền trên Neon để API không dùng tài khoản chủ.

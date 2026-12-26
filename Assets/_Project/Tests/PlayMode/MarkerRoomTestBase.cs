@@ -60,6 +60,7 @@ namespace ARLaserTag.Tests.PlayMode
         private readonly XrSimulationFixture _fixture = new XrSimulationFixture();
 
         protected string SaveFolder => _fixture.SaveFolder;
+        private protected FakeLeaderboardServer Server => _fixture.Server;
 
         // ---------------------------------------------------------------------------
         // Chuẩn bị / dọn từng bài. Môi trường giả lập được tạo khi phiên AR chạy lần đầu và bị gỡ

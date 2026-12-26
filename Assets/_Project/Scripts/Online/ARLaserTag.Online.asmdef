@@ -1,0 +1,9 @@
+{
+    "name": "ARLaserTag.Online",
+    "rootNamespace": "ARLaserTag.Online",
+    "references": [
+        "ARLaserTag.Core",
+        "ARLaserTag.Utilities"
+    ],
+    "autoReferenced": false
+}

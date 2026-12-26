@@ -9,6 +9,7 @@
         "ARLaserTag.Gameplay",
         "ARLaserTag.Player",
         "ARLaserTag.Multiplayer",
+        "ARLaserTag.Online",
         "Unity.Collections",
         "Unity.Netcode.Runtime",
         "Unity.Networking.Transport",

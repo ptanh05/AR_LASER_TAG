@@ -2,6 +2,7 @@ using System;
 using ARLaserTag.AR;
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
+using ARLaserTag.Online;
 using ARLaserTag.Player;
 using ARLaserTag.UI;
 using ARLaserTag.Weapons;
@@ -49,6 +50,7 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] TextAsset _textFile;
         [SerializeField] WeaponSettings _weaponSettings;
         [SerializeField] MatchSettings _matchSettings;
+        [SerializeField] OnlineSettings _onlineSettings;
 
         /// <summary>Khung hình mỗi giây ở menu. Khi AR chạy, ARSession tự đặt lại theo camera.</summary>
         [SerializeField, Range(30, 120)] int _menuFrameRate = 60;
@@ -63,12 +65,16 @@ namespace ARLaserTag.Bootstrap
         /// <summary>Thư mục lưu dùng khi chạy test, để không đụng tới hồ sơ thật của người chơi.</summary>
         internal static string SaveFolderForTests;
 
+        /// <summary>Máy chủ giả dùng khi chạy test, để không ghi vào bảng xếp hạng thật.</summary>
+        internal static IHttpTransport TransportForTests;
+
         // Unity báo nút Back của Android thành phím Escape. Dùng InputAction vì Android có thể gửi phím xuống
         // và lên trong cùng một khung hình, khi đó Key.wasPressedThisFrame bỏ sót lần bấm đầu tiên.
         readonly InputAction _back = new InputAction("Back", InputActionType.Button, "<Keyboard>/escape");
 
         readonly Haptics _haptics = new Haptics();
         MenuContext _context;
+        LeaderboardClient _online;
         MatchController _match;
         ArenaSetupFlow _arenaSetup;
         AutoArenaPlacer _placer;
@@ -91,7 +97,12 @@ namespace ARLaserTag.Bootstrap
             if (!Debug.isDebugBuild) Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
 
             var player = new PlayerDataService(new SaveStore(SaveFolderForTests ?? Application.persistentDataPath));
-            _context = new MenuContext(new TextCatalog(_textFile.text), player, _weaponSettings, _matchSettings);
+            _online = new LeaderboardClient(
+                _onlineSettings,
+                TransportForTests ?? new UnityHttpTransport(_onlineSettings.ServerUrl, _onlineSettings.TimeoutSeconds),
+                new OnlineStore(SaveFolderForTests ?? OnlineStore.DefaultFolder()),
+                () => player.Avatar);
+            _context = new MenuContext(new TextCatalog(_textFile.text), player, _weaponSettings, _matchSettings, _online);
             foreach (LocalizedLabel label in _canvas.GetComponentsInChildren<LocalizedLabel>(true))
                 label.Apply(_context.Texts);
 
@@ -134,6 +145,8 @@ namespace ARLaserTag.Bootstrap
         void Update()
         {
             if (_screen == AppScreen.Shooting) _match.Tick(Time.deltaTime);
+            // Chỉ gọi máy chủ ở menu, để mạng chậm không ảnh hưởng tới lúc đang bắn.
+            if (_screen == AppScreen.Menu) _online.Tick(Time.unscaledDeltaTime);
             TickPlacing();
             _versus.Tick(_screen == AppScreen.Shooting, _menu.Current != null);
             SyncTargets();
@@ -163,6 +176,7 @@ namespace ARLaserTag.Bootstrap
             if (_context != null) Player.Changed -= ApplyOptions;
             _back.Dispose();
             _match?.Dispose();
+            _online?.Dispose();
             _haptics.Dispose();
             _driftLog?.Dispose();
             _measurementLog?.Dispose();
@@ -461,6 +475,8 @@ namespace ARLaserTag.Bootstrap
                 kills = match.Kills,
                 utcTicks = DateTime.UtcNow.Ticks
             }, match.Elapsed);
+            _online.Submit(new ScoreReport(
+                match.Mode.Id, match.Score, match.ShotsFired, match.ShotsHit, match.Kills, match.BossDefeated));
 
             _sounds.MatchFinish();
             _haptics.Pulse(_finishPulse, _pulseAmplitude);
@@ -475,6 +491,7 @@ namespace ARLaserTag.Bootstrap
             _sounds.Volume = options.soundVolume;
             _weapons.SoundVolume = options.soundVolume;
             _haptics.Enabled = options.haptics;
+            _online.Enabled = options.onlineRanking;
             _shootingHud.SetLeftHanded(options.leftHanded);
             _sessionStatusPanel.ShowDiagnostics(options.diagnostics);
         }

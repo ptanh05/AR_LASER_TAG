@@ -1,3 +1,4 @@
+using System;
 using ARLaserTag.Player;
 using TMPro;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace ARLaserTag.UI
         [SerializeField] private Toggle _hapticsToggle;
         [SerializeField] private Toggle _leftHandedToggle;
         [SerializeField] private Toggle _diagnosticsToggle;
+        [SerializeField] private Toggle _onlineToggle;
         [SerializeField] private Button _licensesButton;
         [SerializeField] private Button _privacyButton;
         [SerializeField] private Button _resetButton;
@@ -23,6 +25,9 @@ namespace ARLaserTag.UI
         public Button PrivacyButton => _privacyButton;
         public Button ResetButton => _resetButton;
 
+        /// <summary>Muốn bật hoặc tắt bảng xếp hạng trên mạng. Công tắc chỉ đổi khi người chơi đã xác nhận.</summary>
+        public event Action<bool> OnlineToggled;
+
         protected override void OnSetup()
         {
             PlayerDataService player = Context.Player;
@@ -31,6 +36,11 @@ namespace ARLaserTag.UI
             _hapticsToggle.onValueChanged.AddListener(on => player.EditOptions(o => o.haptics = on));
             _leftHandedToggle.onValueChanged.AddListener(on => player.EditOptions(o => o.leftHanded = on));
             _diagnosticsToggle.onValueChanged.AddListener(on => player.EditOptions(o => o.diagnostics = on));
+            _onlineToggle.onValueChanged.AddListener(on =>
+            {
+                _onlineToggle.SetIsOnWithoutNotify(!on);
+                OnlineToggled?.Invoke(on);
+            });
             _versionText.text = Texts.Format("settings.version", Application.version);
         }
 
@@ -44,6 +54,7 @@ namespace ARLaserTag.UI
             _hapticsToggle.SetIsOnWithoutNotify(options.haptics);
             _leftHandedToggle.SetIsOnWithoutNotify(options.leftHanded);
             _diagnosticsToggle.SetIsOnWithoutNotify(options.diagnostics);
+            _onlineToggle.SetIsOnWithoutNotify(options.onlineRanking);
         }
 
         // Thanh trượt đổi liên tục nên chỉ ghi ra file khi rời màn hình.

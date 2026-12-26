@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using ARLaserTag.Utilities;
 using UnityEngine;
 
 namespace ARLaserTag.Player
@@ -56,17 +57,12 @@ namespace ARLaserTag.Player
             return new PlayerData();
         }
 
-        /// <summary>Ghi ra file tạm rồi mới thay file cũ, để mất điện giữa chừng không làm hỏng dữ liệu.</summary>
         public bool Save(PlayerData data)
         {
             if (!_writable) return false;
             try
             {
-                string temporary = _path + ".tmp";
-                Directory.CreateDirectory(Path.GetDirectoryName(_path));
-                File.WriteAllText(temporary, JsonUtility.ToJson(data));
-                if (File.Exists(_path)) File.Replace(temporary, _path, null);
-                else File.Move(temporary, _path);
+                SafeFile.Write(_path, JsonUtility.ToJson(data));
                 return true;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)

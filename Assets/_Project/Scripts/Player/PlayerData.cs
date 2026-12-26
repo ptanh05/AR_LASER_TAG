@@ -29,6 +29,9 @@ namespace ARLaserTag.Player
         public bool haptics = true;
         public bool leftHanded;
         public bool diagnostics;
+
+        /// <summary>Gửi điểm lên bảng xếp hạng chung. Chỉ bật sau khi người chơi đồng ý.</summary>
+        public bool onlineRanking;
     }
 
     [Serializable]

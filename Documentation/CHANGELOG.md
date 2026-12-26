@@ -10,7 +10,8 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ### Thêm mới
 - Chơi một mình không phải đặt sân: bấm chơi là game tự đặt sân quanh chỗ đang đứng rồi đếm ngược. Chơi nhiều người vẫn quét marker A.
 - Bị trúng đạn thì cả màn hình ngả đỏ, kèm vạch cong chỉ hướng bị bắn; sắp hết máu thì viền đỏ nhấp nháy.
-- Máy chủ bảng xếp hạng trong `Backend/`, chạy với Postgres trên Neon. Chưa đưa lên mạng, game chưa dùng.
+- Máy chủ bảng xếp hạng trong `Backend/`, chạy công khai trên Neon với tài khoản database ít quyền.
+- Bảng xếp hạng có thẻ **Trên mạng**: 10 người đầu bảng và hạng của mình ở mỗi chế độ tính giờ. Tắt sẵn, hỏi trước khi bật; tắt là xóa tên và điểm trên máy chủ. Mất mạng thì điểm được giữ lại để gửi sau.
 - Menu **Xuất giới hạn điểm cho máy chủ**, để máy chủ loại điểm vô lý theo đúng thông số game.
 - Ai muốn tự chọn sân thì tạm dừng, bấm Chỉnh sân, rồi quét marker A hoặc bấm Đặt sân ở đây.
 - Bảng căn chỉnh có hình marker A, để biết cần quét hình nào.
@@ -33,9 +34,10 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Test EditMode | 893/893 đạt |
-| Test máy chủ bảng xếp hạng trên Postgres thật | 15/15 đạt; chạy thử qua HTTP từ tạo người chơi đến xoá dữ liệu cũng đạt |
-| Test PlayMode bằng XR Simulation | 84/84 đạt |
+| Test EditMode | 922/922 đạt |
+| Test máy chủ bảng xếp hạng trên Postgres thật | 16/16 đạt; chạy thử qua HTTP từ tạo người chơi đến xoá dữ liệu cũng đạt |
+| Test PlayMode bằng XR Simulation | 88/88 đạt |
+| Bảng xếp hạng từ Unity Editor tới máy chủ thật | Đạt: tạo người chơi, gửi điểm, tải bảng, xóa. **Chưa thử** trên điện thoại thật |
 | Hai bản game riêng trên một máy tính | Đạt: cùng bảng điểm, tên hiện là Người chơi và Người chơi 2 |
 | Galaxy J5 Pro (Android 9), bản trước khi sửa | Chạy được: nhận marker A, chơi trọn trận 60 giây, vào phòng qua Wi-Fi; menu 60 FPS, lúc tìm marker 28 FPS |
 | Galaxy J5 Pro, bản có màn hình đỏ | Cài được, mở tới menu. **Chưa kiểm tra** màn hình đỏ trên máy thật vì cáp USB rớt giữa trận; mới xem qua ảnh chụp XR Simulation |
