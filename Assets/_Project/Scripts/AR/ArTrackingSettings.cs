@@ -10,8 +10,15 @@ namespace ARLaserTag.AR
         [SerializeField] private float _recoveryConfirmSeconds = 0.5f;
         [SerializeField] private float _sessionStartTimeoutSeconds = 20f;
 
+        /// <summary>
+        /// Số giây ở menu liên tục (không có ván, không trong phòng) trước khi phiên AR nghỉ:
+        /// camera tắt, màn hình được phép tối.
+        /// </summary>
+        [SerializeField, Range(5f, 600f)] private float _menuIdleRestSeconds = 60f;
+
         public float LossConfirmSeconds => _lossConfirmSeconds;
         public float RecoveryConfirmSeconds => _recoveryConfirmSeconds;
         public float SessionStartTimeoutSeconds => _sessionStartTimeoutSeconds;
+        public float MenuIdleRestSeconds => _menuIdleRestSeconds;
     }
 }

@@ -37,9 +37,9 @@ namespace ARLaserTag.Bootstrap
                 case ArFailureReason.None:
                     return "Phiên AR bị lỗi";
                 case ArFailureReason.DeviceNotSupported:
-                    return "Thiết bị này không hỗ trợ AR";
+                    return "Điện thoại này không hỗ trợ AR nên không vào trận được";
                 case ArFailureReason.ServicesInstallFailed:
-                    return "Chưa cài được Dịch vụ Google Play cho AR — hãy cài từ CH Play rồi thử lại";
+                    return "Chưa cài được Dịch vụ Google Play cho AR. Hãy cài từ CH Play rồi thử lại. Nếu CH Play báo máy không tương thích thì máy này không chơi được AR";
                 case ArFailureReason.CameraPermissionDenied:
                     return "Ứng dụng cần quyền truy cập camera để chạy AR";
                 case ArFailureReason.CameraPermissionBlocked:

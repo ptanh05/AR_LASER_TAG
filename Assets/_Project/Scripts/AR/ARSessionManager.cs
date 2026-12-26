@@ -29,6 +29,35 @@ namespace ARLaserTag.AR
         public ArFailureReason FailureReason => _flow.FailureReason;
         public event Action<ArSessionPhase> PhaseChanged;
 
+        /// <summary>Số giây ở menu trước khi phiên AR nghỉ.</summary>
+        public float MenuIdleRestSeconds => _settings != null ? _settings.MenuIdleRestSeconds : 60f;
+
+        /// <summary>
+        /// Nghỉ: tắt camera AR và trả timeout màn hình về mặc định hệ thống.
+        /// Chỉ có tác dụng khi pha đang là <see cref="ArSessionPhase.Running"/> và component đang bật.
+        /// Pha không thay đổi — không cần xin quyền lại khi thức dậy.
+        /// </summary>
+        public void Rest()
+        {
+            if (!isActiveAndEnabled || _flow.Phase != ArSessionPhase.Running) return;
+            if (_session != null) _session.enabled = false;
+            Screen.sleepTimeout = SleepTimeout.SystemSetting;
+            Debug.Log("[ARLT] Phiên AR nghỉ (menu không hoạt động)");
+        }
+
+        /// <summary>
+        /// Thức: bật lại camera AR và giữ màn hình sáng.
+        /// Chỉ có tác dụng khi pha đang là <see cref="ArSessionPhase.Running"/> và component đang bật.
+        /// Hệ thống tự đặt lại sân (cùng cơ chế như khi ứng dụng trở lại từ nền).
+        /// </summary>
+        public void Wake()
+        {
+            if (!isActiveAndEnabled || _flow.Phase != ArSessionPhase.Running) return;
+            if (_session != null) _session.enabled = true;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Debug.Log("[ARLT] Phiên AR thức dậy");
+        }
+
         public void Begin()
         {
             // Kiểm tra pha trước khi tăng số: Begin() gọi thừa không được làm dừng lần chạy hiện tại.
@@ -54,6 +83,8 @@ namespace ARLaserTag.AR
             _permission = permission ?? throw new ArgumentNullException(nameof(permission));
         }
 
+        internal bool HasGyroscope { get; set; }
+
         // ── Unity lifecycle ────────────────────────────────────────────────
 
         private void Awake()
@@ -64,6 +95,7 @@ namespace ARLaserTag.AR
             if (_session != null) _session.attemptUpdate = false;
 
             _permission = CreateDefaultPermission();
+            HasGyroscope = DetectGyroscope();
         }
 
         private void OnDisable()
@@ -109,6 +141,16 @@ namespace ARLaserTag.AR
 #endif
         }
 
+        // XR Simulation trên máy tính không cần con quay hồi chuyển.
+        private static bool DetectGyroscope()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            return SystemInfo.supportsGyroscope;
+#else
+            return true;
+#endif
+        }
+
         private void TryRetryIfPermissionNowGranted()
         {
             if (_flow.Phase == ArSessionPhase.Failed &&
@@ -140,11 +182,9 @@ namespace ARLaserTag.AR
             }
 
             var arState = ARSession.state;
-            bool supported = arState != ARSessionState.Unsupported &&
-                             arState != ARSessionState.None;
-            // Installing: lần chạy trước bị tắt giữa chừng nhưng việc cài đặt vẫn đang tiếp tục.
-            bool needsInstall = arState == ARSessionState.NeedsInstall ||
-                                arState == ARSessionState.Installing;
+            bool supported = ArSupportCheck.IsSupported(arState, HasGyroscope);
+            bool needsInstall = ArSupportCheck.NeedsInstall(arState);
+            Debug.Log($"[ARLT] Kiểm tra AR: {arState}, con quay hồi chuyển: {(HasGyroscope ? "có" : "không")}");
 
             _flow.ReportSupport(supported, needsInstall);
             if (_flow.Phase == ArSessionPhase.Failed || run != _runId) yield break;

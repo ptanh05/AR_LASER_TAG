@@ -15,3 +15,4 @@ MonoBehaviour:
   _lossConfirmSeconds: 0.3
   _recoveryConfirmSeconds: 0.5
   _sessionStartTimeoutSeconds: 20
+  _menuIdleRestSeconds: 60

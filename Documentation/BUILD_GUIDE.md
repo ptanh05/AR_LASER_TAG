@@ -346,9 +346,10 @@ Dòng cuối phải là `Verification successful`. Lệnh này chỉ kiểm tra 
 
 ### Thiết bị không hỗ trợ
 
-- Ứng dụng hiện thông báo "Thiết bị này không hỗ trợ AR".
+- Ứng dụng hiện thông báo "Điện thoại này không hỗ trợ AR nên không vào trận được".
 - Kiểm tra model máy trong [danh sách hỗ trợ ARCore](https://developers.google.com/ar/devices).
 - Máy không có trong danh sách thì không chạy được AR; phải dùng máy khác.
+- Máy thiếu con quay hồi chuyển được báo ngay, không mời cài dịch vụ AR. Log ghi dòng `[ARLT] Kiểm tra AR: …`.
 
 ### Google Play Services for AR chưa cài
 

@@ -43,7 +43,7 @@ AppBootstrap.Awake      tạo hồ sơ, menu; chưa động tới camera
     MatchController     đếm ngược → chơi → kết quả → lưu
 ```
 
-Phiên AR vẫn chạy khi quay về menu, nên ván sau vào được ngay. Sân tự chọn được dùng lại, sân tự đặt thì đặt lại theo chỗ đang đứng.
+Phiên AR nghỉ sau 60 giây ở menu liên tục (camera tắt, màn hình được phép tối) nếu không trong phòng. Khi người chơi chọn chế độ hoặc vào phòng, AR thức ngay — không cần xin quyền lại, tracking khởi động lại như khi ứng dụng trở về từ nền, sân tự đặt lại. Thời gian có thể chỉnh trong `ArTrackingSettings._menuIdleRestSeconds`.
 
 ## Hệ tọa độ sân
 

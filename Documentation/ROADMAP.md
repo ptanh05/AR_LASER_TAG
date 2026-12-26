@@ -261,7 +261,7 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## Sinh Tồn một mình (thêm sau M11)
 
-**Trạng thái:** `PLAYMODE TESTED`, chưa thử trên điện thoại thật
+**Trạng thái:** `PLAYMODE TESTED`; đã chơi trọn ván trên Galaxy J5 Pro ngày 27/12/2026, còn các mục ST chưa đạt trong `TEST_PLAN.md`
 
 Chế độ trong Luyện tập, không cần phòng hay marker. Dùng lại robot và luật Sinh Tồn; số cân bằng riêng trong `SurvivalSolo.asset`.
 
@@ -273,7 +273,7 @@ Chế độ trong Luyện tập, không cần phòng hay marker. Dùng lại rob
 | Test EditMode (luật đợt, hồi máu, kỷ lục) | Đạt; cả bộ 936/936 |
 | Test PlayMode — chơi trọn ba đợt bằng nút bấm | Đạt; cả bộ 97/97 |
 | Test PlayMode — tạm dừng, đếm ngược 3 giây, chơi tiếp | Đạt |
-| Điện thoại thật — một điện thoại, chơi hết đợt 1 | CHƯA THỬ |
+| Điện thoại thật — một điện thoại, chơi hết đợt 1 | Đạt ngày 27/12/2026 trên Galaxy J5 Pro (qua 3 đợt) |
 
 ---
 

@@ -31,7 +31,8 @@ Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, c
 >
 > CẦN CHUẨN BỊ
 > • Điện thoại Android 10 trở lên có hỗ trợ Google Play Services for AR.
-> • Một khoảng trống ít nhất 2 × 2 mét, đủ sáng, và một tấm marker in trên giấy A4.
+> • Một khoảng trống ít nhất 2 × 2 mét, đủ sáng.
+> • Chơi cùng bạn bè: cần thêm một tấm marker in trên giấy A4. Chơi một mình thì không cần.
 >
 > CHƠI AN TOÀN
 > Dọn trống sân trước khi chơi, không chạy, giữ khoảng cách với người xung quanh và đồ đạc. Trẻ em cần có người lớn đi kèm.
@@ -41,7 +42,7 @@ Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, c
 >
 > Ứng dụng này chạy trên Google Play Services for AR (ARCore), do Google cung cấp và tuân theo Chính sách quyền riêng tư của Google.
 
-Người chơi cần tấm marker để vào sân, nên trước khi phát hành phải có đường dẫn công khai để tải `Documentation/Print/arena-markers-a4.pdf` và thêm vào mô tả.
+Chơi một mình không cần marker. Các chế độ chơi cùng bạn bè cần tấm marker để các máy chung một sân, nên trước khi phát hành phải có đường dẫn công khai để tải `Documentation/Print/arena-markers-a4.pdf` và thêm vào mô tả.
 
 **Phân loại:** Trò chơi, Hành động.
 
@@ -78,7 +79,7 @@ Kiểm tra lại quyền của file trước mỗi lần tải lên, theo mục 
 | Mục | Trả lời đề xuất | Lý do |
 |---|---|---|
 | Quảng cáo | Không có | |
-| Quyền truy cập ứng dụng | Không cần đăng nhập. Ghi chú cho người duyệt: cần điện thoại có ARCore và tấm marker in kèm | Người duyệt không có marker sẽ không vào được sân |
+| Quyền truy cập ứng dụng | Không cần đăng nhập. Ghi chú cho người duyệt: cần điện thoại có ARCore; vào Luyện tập, chọn Sinh Tồn một mình là chơi được ngay, không cần marker. Marker in kèm chỉ dùng cho các chế độ chơi cùng bạn bè | Người duyệt chỉ có một máy và không có marker vẫn phải thấy được game chạy |
 | Đối tượng | Từ 13 tuổi | Chọn nhóm dưới 13 tuổi thì phải theo thêm chính sách dành cho gia đình, và game yêu cầu di chuyển ngoài đời thật |
 | Tin tức, sức khỏe, tài chính, cơ quan nhà nước | Không | |
 

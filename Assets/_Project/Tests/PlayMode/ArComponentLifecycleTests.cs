@@ -211,6 +211,20 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.AreEqual(2, SlowSessionLoader.InstallCount);
         }
 
+        [UnityTest]
+        public IEnumerator SessionManager_WithoutGyroscope_ReportsUnsupportedWithoutInstalling()
+        {
+            SlowSessionLoader.Availability = SessionAvailability.Supported;
+            var manager = AddActive<ARSessionManager>();
+            manager.HasGyroscope = false;
+            manager.Begin();
+            yield return WaitWhileInPhase(manager, ArSessionPhase.CheckingSupport);
+
+            Assert.AreEqual(ArSessionPhase.Failed, manager.Phase);
+            Assert.AreEqual(ArFailureReason.DeviceNotSupported, manager.FailureReason);
+            Assert.AreEqual(0, SlowSessionLoader.InstallCount);
+        }
+
         private static IEnumerator WaitWhileInPhase(ARSessionManager manager, ArSessionPhase phase) =>
             WaitUntilOrTimeout(() => manager.Phase != phase);
 

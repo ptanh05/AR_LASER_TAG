@@ -89,6 +89,8 @@ namespace ARLaserTag.Bootstrap
         MatchMode _mode;
         AppScreen _screen;
         bool _arStarted;
+        bool _arResting;             // AR đã nghỉ (camera tắt) do ở menu quá lâu
+        float _menuIdleSeconds;      // Thời gian liên tục ở menu kể từ khi bắt đầu AR, theo thời gian thực
         bool _targetsWithdrawn;
         bool _arenaShared;
 
@@ -165,6 +167,7 @@ namespace ARLaserTag.Bootstrap
             // Chỉ gọi máy chủ ở menu, để mạng chậm không ảnh hưởng tới lúc đang bắn.
             if (_screen == AppScreen.Menu) _online.Tick(Time.unscaledDeltaTime);
             TickPlacing();
+            TickMenuIdleRest();
             _versus.Tick(_screen == AppScreen.Shooting, _menu.Current != null || _survival.IsHeld);
             SyncTargets();
             _driftLog?.Tick(_arCamera.transform.position);
@@ -308,8 +311,50 @@ namespace ARLaserTag.Bootstrap
             _calibration.Calibration.Phase == CalibrationPhase.Calibrated
             || _calibration.Calibration.Phase == CalibrationPhase.Suspended;
 
+        /// <summary>
+        /// Tích thời gian ở menu. Khi vượt ngưỡng và AR đang chạy (không trong phòng),
+        /// phiên AR nghỉ: camera tắt, màn hình được phép tối.
+        /// Khi vào phòng hoặc điều hướng ra khỏi menu, AR thức dậy trong <see cref="Show"/>.
+        /// </summary>
+        void TickMenuIdleRest()
+        {
+            // Vào phòng từ menu không đi qua Show().
+            if (_arResting && _room.InRoom)
+            {
+                WakeAr();
+                return;
+            }
+
+            // Rest() không làm gì khi phiên chưa Running, nên không được đánh dấu là đang nghỉ.
+            if (!_arStarted || _screen != AppScreen.Menu || _room.InRoom || _arResting
+                || _sessionManager.Phase != ArSessionPhase.Running)
+            {
+                _menuIdleSeconds = 0f;
+                return;
+            }
+
+            _menuIdleSeconds += Time.unscaledDeltaTime;
+            if (_menuIdleSeconds >= _sessionManager.MenuIdleRestSeconds)
+            {
+                _sessionManager.Rest();
+                _arResting = true;
+            }
+        }
+
+        void WakeAr()
+        {
+            _sessionManager.Wake();
+            _arResting = false;
+            _menuIdleSeconds = 0f;
+        }
+
         void Show(AppScreen screen)
         {
+            // Rời menu → thức phiên AR nếu đang nghỉ.
+            if (screen != AppScreen.Menu && _arResting)
+                WakeAr();
+
+            _menuIdleSeconds = 0f;
             _screen = screen;
             if (screen != AppScreen.Shooting) _local.Suspend();
             if (screen != AppScreen.Menu) _menu.CloseAll();
