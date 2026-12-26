@@ -620,8 +620,8 @@ Phiếu làm từng bước để in ra hoặc mở trên máy tính: [PHIEU_THU
 Cần ít nhất hai điện thoại hỗ trợ ARCore, cài cùng một bản APK, và một marker A đã in. Dọn sân như mục 14; hai người chơi luôn giữ khoảng cách ít nhất 1 m.
 
 1. Nối hai máy vào cùng một Wi-Fi. Nếu Wi-Fi chặn các máy nối với nhau (thường gặp ở trường học, quán cà phê), bật điểm phát sóng trên một máy rồi cho máy kia nối vào.
-2. Máy 1: **Đấu với bạn bè** → **Tạo phòng**. Giữ game mở suốt trận.
-3. Máy 2: **Đấu với bạn bè** → **Tham gia phòng**. Phòng tự hiện trong danh sách; nếu không thấy thì gõ mã phòng.
+2. Máy 1: **Đấu với bạn bè** → **TẠO PHÒNG** → chọn chế độ → **MỞ PHÒNG**. Giữ game mở suốt trận.
+3. Máy 2: **Đấu với bạn bè**. Phòng tự hiện trong danh sách, chạm để vào; nếu không thấy thì gõ mã phòng.
 4. Cả hai quét cùng một marker A, bấm **SẴN SÀNG**, rồi chủ phòng bấm **BẮT ĐẦU**.
 
 | Mục | Cần ghi lại |
