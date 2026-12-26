@@ -224,7 +224,7 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## M10 — Backend
 
-**Trạng thái:** `PLAYMODE TESTED` với máy chủ giả; từ Unity Editor đã gửi điểm, tải bảng và xóa được trên máy chủ thật đang chạy công khai. Chưa thử gửi điểm từ điện thoại thật. Chi tiết ở `M10_PLAN.md`.
+**Trạng thái:** `PLAYMODE TESTED` với máy chủ giả; từ Unity Editor đã gửi điểm, tải bảng và xóa được trên máy chủ thật đang chạy công khai. Bản Android trên máy ảo đã tải được bảng, báo đúng khi mất mạng và tắt được. Chưa thử gửi điểm từ điện thoại thật. Chi tiết ở `M10_PLAN.md`.
 
 **Phụ thuộc:** Tài khoản Neon. Developer chọn Neon thay cho Unity Gaming Services ngày 26/12/2026.
 

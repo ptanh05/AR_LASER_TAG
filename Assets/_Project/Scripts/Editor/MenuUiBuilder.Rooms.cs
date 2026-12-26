@@ -95,7 +95,7 @@ namespace ARLaserTag.Editor
             busy.preserveAspect = false;
             busy.raycastTarget = true;
             Inset(busy.rectTransform, -600f, -600f, -600f, -600f);
-            RectTransform panel = BuildPanel("Panel", busy.transform, new Color(0.04f, 0.07f, 0.17f, 0.97f)).rectTransform;
+            RectTransform panel = BuildPanel("Panel", busy.transform, new Color(0.04f, 0.07f, 0.17f)).rectTransform;
             Place(panel, Center, Vector2.zero, new Vector2(900f, 380f));
             BuildOutline(panel, AccentColor);
             Place(BuildLabel("join.connecting", panel, 44f, Color.white).rectTransform, TopCenter, new Vector2(0f, -50f),

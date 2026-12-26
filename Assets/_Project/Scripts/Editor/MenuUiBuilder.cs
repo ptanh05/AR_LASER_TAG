@@ -91,7 +91,7 @@ namespace ARLaserTag.Editor
             dim.raycastTarget  = true;
             Inset(dim.rectTransform, -600f, -600f, -600f, -600f);
 
-            RectTransform panel = BuildPanel("Panel", root, new Color(0.04f, 0.07f, 0.17f, 0.97f)).rectTransform;
+            RectTransform panel = BuildPanel("Panel", root, new Color(0.04f, 0.07f, 0.17f)).rectTransform;
             Place(panel, Center, Vector2.zero, size);
             BuildOutline(panel, AccentColor);
             return (root, panel);

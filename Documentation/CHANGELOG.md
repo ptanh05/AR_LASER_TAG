@@ -28,6 +28,7 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Sửa lỗi
 - Dòng báo không thấy marker hiện hai lần.
+- Chữ của màn hình phía sau lộ mờ qua nền hộp thoại, đè lên chữ của hộp thoại.
 - Tên người chơi do máy chủ phòng gửi tới được lọc lại. Trước đó một bản game bị sửa có thể chèn thẻ định dạng để làm vỡ chữ trên máy khác.
 
 ### Kết quả kiểm thử ngày 26/12/2026
