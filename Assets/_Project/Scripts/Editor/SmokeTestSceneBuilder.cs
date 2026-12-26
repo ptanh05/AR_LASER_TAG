@@ -33,6 +33,7 @@ namespace ARLaserTag.Editor
         const string k_CalibSettingsPath = "Assets/_Project/ScriptableObjects/CalibrationSettings.asset";
         const string k_MatchSettingsPath = "Assets/_Project/ScriptableObjects/MatchSettings.asset";
         const string k_MultiplayerSettingsPath = "Assets/_Project/ScriptableObjects/MultiplayerSettings.asset";
+        const string k_SurvivalSettingsPath = "Assets/_Project/ScriptableObjects/SurvivalSettings.asset";
         const string k_SourceFont        = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
 
         const string k_ForceRebuildArg = "-forceRebuildScene";
@@ -420,6 +421,7 @@ namespace ARLaserTag.Editor
             MenuFlow menu, ArenaView arenaView, PlayerWeapons weapons, ShootingHud hud)
         {
             var settings = ArenaArtBuilder.GetOrCreateScriptableObject<MultiplayerSettings>(k_MultiplayerSettingsPath);
+            Wire(settings, ("_survival", ArenaArtBuilder.GetOrCreateScriptableObject<SurvivalSettings>(k_SurvivalSettingsPath)));
             WeaponSettings weaponSettings = WeaponAssetBuilder.GetOrCreateSettings();
 
             var session = new GameObject("Net Session").AddComponent<NetSession>();
@@ -431,10 +433,17 @@ namespace ARLaserTag.Editor
             var go = new GameObject("Versus Match");
             // Hiệu ứng riêng, để người khác bắn dồn dập không lấy mất tia của súng trên máy này.
             var effects = (ShotEffects)PrefabUtility.InstantiatePrefab(WeaponArtBuilder.EffectsPrefab, go.transform);
+            var versusHud = hud.GetComponentInChildren<UI.VersusHud>(true);
+            var survival = go.AddComponent<SurvivalView>();
+            Wire(survival,
+                ("_enemyPrefabs", SurvivalEnemyBuilder.Rebuild()), ("_orbPrefab", TargetArtBuilder.BossOrbPrefab),
+                ("_effects", effects), ("_weapons", weapons), ("_arenaView", arenaView), ("_hud", versusHud),
+                ("_shootingHud", hud));
             var versus = go.AddComponent<VersusMatch>();
             Wire(versus,
                 ("_playerPrefab", player), ("_effects", effects), ("_weapons", weapons), ("_weaponSettings", weaponSettings),
-                ("_arenaView", arenaView), ("_hud", hud.GetComponentInChildren<UI.VersusHud>(true)), ("_shootingHud", hud));
+                ("_arenaView", arenaView), ("_hud", versusHud), ("_shootingHud", hud),
+                ("_survival", survival));
 
             var so = new SerializedObject(versus);
             SerializedProperty colors = so.FindProperty("_slotColors");

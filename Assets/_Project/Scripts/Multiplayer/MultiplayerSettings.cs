@@ -57,6 +57,8 @@ namespace ARLaserTag.Multiplayer
         [Tooltip("Màu nhận diện của hai đội; tên đội trong vi.txt phải khớp với màu.")]
         [SerializeField] private Color[] _teamColors = { new Color(0f, 0.898f, 1f), new Color(1f, 0.54f, 0f) };
 
+        [SerializeField] private SurvivalSettings _survival;
+
         public int GamePort => _gamePort;
         public int DiscoveryPort => _discoveryPort;
         public int MaxPlayers => _maxPlayers;
@@ -83,5 +85,6 @@ namespace ARLaserTag.Multiplayer
         public IReadOnlyList<int> DurationsSeconds => _durationsSeconds;
         public IReadOnlyList<int> KillLimits => _killLimits;
         public IReadOnlyList<Color> TeamColors => _teamColors;
+        public SurvivalSettings Survival { get => _survival; internal set => _survival = value; }
     }
 }

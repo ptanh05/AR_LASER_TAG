@@ -359,6 +359,11 @@ Dòng cuối phải là `Verification successful`. Lệnh này chỉ kiểm tra 
 - Lỗi `Minimum target SDK` → đảm bảo API tối thiểu đặt là 29.
 - Lỗi về AGP version → thường do package ARCore không phù hợp; kiểm tra lại phiên bản.
 
+### Báo "có mảnh thừa hoặc thiếu" khi build, hoặc game đứng ở màn hình tối khi mở
+
+- **Nguyên nhân:** bộ đệm build còn sót file của lần build trước. Hay gặp khi chép cả thư mục `Library` sang chỗ khác.
+- **Cách sửa:** đóng Unity, xóa thư mục `Library/Bee` rồi build lại. Unity tự tạo lại thư mục này.
+
 ### GameActivity không tương thích ARCore
 
 - **Triệu chứng:** crash ngay khi mở, hoặc camera không hoạt động.
@@ -617,6 +622,7 @@ Cần ít nhất hai điện thoại hỗ trợ ARCore, cài cùng một bản A
 | Rớt mạng | Tắt Wi-Fi máy 2 khoảng 10 giây giữa trận rồi bật lại: có tự vào lại và giữ nguyên điểm không |
 | Kết quả | Bảng kết quả hai máy có giống nhau không |
 | Đấu Theo Đội | Tạo phòng chế độ Đấu Theo Đội: có nhận ra ngay ai là đồng đội không; bắn đồng đội có mất máu không (đúng là không); đội thắng có đúng không |
+| Sinh Tồn Đồng Đội | Hai máy có thấy robot ở cùng một chỗ trong phòng không; cầu năng lượng có kịp bắn vỡ mà không phải chạy không; đợt nào bắt đầu thấy quá khó hoặc quá dễ |
 | Trận 10 phút | FPS, nhiệt độ và phần trăm pin trước và sau |
 | An toàn | Có lúc nào hai người suýt va vào nhau không |
 
@@ -624,4 +630,4 @@ Nếu hình đối thủ lệch nhiều, cho cả hai máy quét lại marker r�
 
 ---
 
-*Cập nhật lần cuối: M11, Đấu Theo Đội (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*
+*Cập nhật lần cuối: M11 (26/12/2026). Bổ sung sau mỗi milestone khi có thông tin mới.*

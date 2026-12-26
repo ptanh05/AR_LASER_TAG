@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c393ad782c7880f48aba9a3a91856662, type: 3}
+  m_Name: SurvivalSettings
+  m_EditorClassIdentifier: ARLaserTag.Multiplayer::ARLaserTag.Multiplayer.SurvivalSettings
+  _waveOptions: 05000000080000000c000000
+  _breakSeconds: 5
+  _graceSeconds: 10
+  _silverRatio: 0.5
+  _firstWaveCount: 3
+  _countPerWave: 1.5
+  _countPerExtraPlayer: 0.5
+  _maxAlive: 6
+  _spawnSeconds: 1
+  _lowestMeters: 1.2
+  _highestMeters: 2
+  _edgeMeters: 0.3
+  _spawnDistanceMeters: 1.5
+  _keepDistanceMeters: 1.2
+  _apartMeters: 0.7
+  _firstShotSeconds: 3
+  _fasterPerWave: 0.05
+  _fastestRatio: 0.5
+  _orbMetersPerSecond: 1.1
+  _orbRadiusMeters: 0.17
+  _orbDamage: 20
+  _orbSeconds: 8
+  _maxOrbs: 4
+  _enemies:
+  - _name: "Trinh S\xE1t"
+    _health: 40
+    _radiusMeters: 0.25
+    _metersPerSecond: 0.6
+    _fireSeconds: 5
+    _firstWave: 1
+    _weight: 3
+    _leadsEveryWaves: 0
+    _color: {r: 0, g: 0.898, b: 1, a: 1}
+  - _name: "H\u1ED9 V\u1EC7"
+    _health: 90
+    _radiusMeters: 0.27
+    _metersPerSecond: 0.35
+    _fireSeconds: 4
+    _firstWave: 2
+    _weight: 1
+    _leadsEveryWaves: 0
+    _color: {r: 1, g: 0.54, b: 0, a: 1}
+  - _name: "Ch\u1EC9 Huy"
+    _health: 400
+    _radiusMeters: 0.42
+    _metersPerSecond: 0.3
+    _fireSeconds: 2.5
+    _firstWave: 1
+    _weight: 0
+    _leadsEveryWaves: 4
+    _color: {r: 0.69, g: 0.15, b: 1, a: 1}

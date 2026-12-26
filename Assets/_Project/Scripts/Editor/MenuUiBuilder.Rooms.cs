@@ -112,13 +112,17 @@ namespace ARLaserTag.Editor
             Button back = BuildHeader(root, "create.title");
             RectTransform column = BuildColumn("Rules", root, 0f, 1f);
 
-            ChoiceRow modes = Choices("create.mode", "Modes", System.Enum.GetValues(typeof(RoomMode)).Length, 12f, 0f, 1f);
+            ChoiceRow modes = Choices(column, "create.mode", "Modes", System.Enum.GetValues(typeof(RoomMode)).Length, 12f, 0f, 1f);
             TextMeshProUGUI modeText = BuildText("ModeText", column, 32f, Color.white);
             modeText.alignment = TextAlignmentOptions.TopLeft;
             Fill(modeText.rectTransform, new Vector2(0f, 1f), Vector2.one, 40f, -254f, 40f, 208f);
             FitOneLine(modeText, 24f);
-            ChoiceRow durations = Choices("create.duration", "Durations", settings.DurationsSeconds.Count, 268f, 0f, 0.46f);
-            ChoiceRow limits = Choices("create.kill_limit", "KillLimits", settings.KillLimits.Count, 268f, 0.46f, 1f);
+            RectTransform versusRules = RuleGroup("VersusRules"), survivalRules = RuleGroup("SurvivalRules");
+            ChoiceRow durations = Choices(versusRules, "create.duration", "Durations", settings.DurationsSeconds.Count, 268f, 0f, 0.46f);
+            ChoiceRow limits = Choices(versusRules, "create.kill_limit", "KillLimits", settings.KillLimits.Count, 268f, 0.46f, 1f);
+            ChoiceRow waves = Choices(
+                survivalRules, "create.waves", "Waves", settings.Survival.WaveOptions.Count, 268f, 0f, 1f);
+            survivalRules.gameObject.SetActive(false);
 
             TextMeshProUGUI note = BuildLabel("create.note", column, 32f, MutedTextColor);
             note.alignment = TextAlignmentOptions.Left;
@@ -130,16 +134,25 @@ namespace ARLaserTag.Editor
             label.fontSize = 64f;
 
             return Finish<CreateRoomScreen>(root,
-                ("_backButton", back), ("_settings", settings), ("_modes", modes), ("_modeText", modeText), ("_durations", durations), ("_killLimits", limits),
+                ("_backButton", back), ("_settings", settings), ("_modes", modes), ("_modeText", modeText),
+                ("_versusRules", versusRules.gameObject), ("_durations", durations), ("_killLimits", limits),
+                ("_survivalRules", survivalRules.gameObject), ("_waves", waves),
                 ("_createButton", create));
 
-            ChoiceRow Choices(string key, string name, int count, float top, float from, float to)
+            RectTransform RuleGroup(string name)
             {
-                TextMeshProUGUI title = BuildLabel(key, column, 34f, AccentColor);
+                RectTransform group = BuildRect(name, column);
+                SetFullStretch(group);
+                return group;
+            }
+
+            ChoiceRow Choices(Transform parent, string key, string name, int count, float top, float from, float to)
+            {
+                TextMeshProUGUI title = BuildLabel(key, parent, 34f, AccentColor);
                 title.alignment = TextAlignmentOptions.Left;
                 float left = from > 0f ? k_Gap / 2f : 32f, right = to < 1f ? k_Gap / 2f : 32f;
                 Fill(title.rectTransform, new Vector2(from, 1f), new Vector2(to, 1f), left + 8f, -top - 50f, right, top);
-                RectTransform row = BuildRect(name, column);
+                RectTransform row = BuildRect(name, parent);
                 Fill(row, new Vector2(from, 1f), new Vector2(to, 1f), left, -top - 54f - MinTouch, right, top + 54f);
                 var buttons = new List<Object>();
                 var labels = new List<Object>();

@@ -139,33 +139,15 @@ namespace ARLaserTag.UI
                 if (!orb.IsFlying) continue;
                 Vector3 position = orb.transform.position;
                 float distance = (position - player).sqrMagnitude;
-                if (distance >= nearest || !IsOffScreen(position, out Vector2 toOrb)) continue;
+                if (distance >= nearest || !ScreenEdge.IsOffScreen(_camera, position, _edge, out Vector2 toOrb)) continue;
                 nearest = distance;
                 direction = toOrb;
             }
 
-            bool visible = nearest < float.MaxValue || IsOffScreen(_boss.Boss.Center, out direction);
+            bool visible = nearest < float.MaxValue 
+                || ScreenEdge.IsOffScreen(_camera, _boss.Boss.Center, _edge, out direction);
             Show(_arrow.gameObject, visible);
-            if (!visible) return;
-            Vector2 half = ((RectTransform)_arrow.parent).rect.size * 0.5f;
-            _arrow.anchoredPosition = Vector2.Scale(direction, Vector2.Scale(half, _arrowRatio));
-            _arrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
-        }
-
-        private bool IsOffScreen(Vector3 worldPosition, out Vector2 direction)
-        {
-            // Hướng tính theo góc nhìn chứ không theo điểm chiếu, vì điểm chiếu bị lật khi vật ở sau lưng.
-            Vector3 local = _camera.transform.InverseTransformPoint(worldPosition);
-            var side = new Vector2(local.x, local.y);
-            direction = side.sqrMagnitude > 1e-6f ? side.normalized : Vector2.right;
-            if (local.z <= 0f)
-            {
-                // Ở sau lưng thì chỉ sang trái hoặc phải để người chơi quay người.
-                direction = local.x < 0f ? Vector2.left : Vector2.right;
-                return true;
-            }
-            Vector3 view = _camera.WorldToViewportPoint(worldPosition);
-            return view.x < _edge || view.x > 1f - _edge || view.y < _edge || view.y > 1f - _edge;
+            if (visible) ScreenEdge.Place(_arrow, direction, _arrowRatio);
         }
 
         private static void Show(GameObject target, bool visible)

@@ -84,8 +84,8 @@ namespace ARLaserTag.UI
             if (!_online) return "lobby.hint_reconnecting";
             if (!calibrated) return "lobby.hint_calibrate";
             if (!host) return ready ? "lobby.hint_wait_host" : "lobby.hint_ready";
-            if (state.Players.Count < 2) return "lobby.hint_need_players";
-            if (!state.HasEnoughPlayers) return "lobby.hint_need_teams";
+            if (!state.HasEnoughPlayers)
+                return state.Players.Count < 2 ? "lobby.hint_need_players" : "lobby.hint_need_teams";
             return state.CanStart ? "lobby.hint_start" : "lobby.hint_wait_players";
         }
     }

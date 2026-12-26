@@ -12,6 +12,11 @@ namespace ARLaserTag.UI
         [SerializeField] private MultiplayerSettings _settings;
         [SerializeField] private TMP_Text _headlineText;
         [SerializeField] private Color _headlineColor = new Color(1f, 0.54f, 0f);
+        [Tooltip("Màu huy chương đồng, bạc, vàng.")]
+        [SerializeField] private Color[] _medalColors =
+        {
+            new Color(0.87f, 0.56f, 0.32f), new Color(0.8f, 0.86f, 0.92f), new Color(1f, 0.8f, 0.2f)
+        };
         [SerializeField] private RankRow[] _rows;
         [SerializeField] private Button _lobbyButton;
         [SerializeField] private GameObject _waitText;
@@ -34,11 +39,34 @@ namespace ARLaserTag.UI
                     _rows[i].Show(ranking[i], state.RankOf(ranking[i]), ranking[i].Slot == mySlot, Texts,
                         teams ? _settings.TeamColors[ranking[i].Team] : (Color?)null);
             }
-            _headlineText.text = teams ? TeamHeadline(state) : HeadlineFor(state, ranking, mySlot);
-            _headlineText.color = state.WinningTeam >= 0 ? _settings.TeamColors[state.WinningTeam] : _headlineColor;
+            if (state.Rules.Mode == RoomMode.Survival) ShowMedal(state);
+            else
+            {
+                _headlineText.text = teams ? TeamHeadline(state) : HeadlineFor(state, ranking, mySlot);
+                _headlineText.color = state.WinningTeam >= 0 ? _settings.TeamColors[state.WinningTeam] : _headlineColor;
+            }
             bool host = mySlot == 0;
             _lobbyButton.gameObject.SetActive(host);
             _waitText.SetActive(!host);
+        }
+
+        private void ShowMedal(RoomState state)
+        {
+            SurvivalMedal medal = _settings.Survival.MedalFor(state.WavesCleared, state.Rules.Waves);
+            if (medal == SurvivalMedal.None)
+            {
+                _headlineText.text = Texts.Get("room_result.no_wave");
+                _headlineText.color = _headlineColor;
+                return;
+            }
+            string key = medal switch
+            {
+                SurvivalMedal.Gold => "room_result.gold",
+                SurvivalMedal.Silver => "room_result.silver",
+                _ => "room_result.bronze"
+            };
+            _headlineText.text = Texts.Format(key, state.WavesCleared, state.Rules.Waves);
+            _headlineText.color = _medalColors[(int)medal - 1];
         }
 
         private string TeamHeadline(RoomState state)

@@ -2,7 +2,7 @@
 
 Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo. Ngày 25/12/2026 Developer đã duyệt trước toàn bộ các milestone, nên không phải chờ duyệt từng bước.
 
-**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1, phần A của M2 đến M9 và M13, và Đấu Theo Đội của M11 đã xong phần code và kiểm thử trên máy tính. Tất cả đang chờ điện thoại thật.
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1, phần A của M2 đến M9 và M13, và M11 đã xong phần code và kiểm thử trên máy tính. Tất cả đang chờ điện thoại thật.
 
 ---
 
@@ -240,7 +240,7 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## M11 — Chế độ Đấu Theo Đội và Sinh Tồn Đồng Đội
 
-**Trạng thái:** ĐANG LÀM. Đấu Theo Đội: `PLAYMODE TESTED`, chưa thử trên điện thoại thật. Sinh Tồn Đồng Đội: đang làm. Kế hoạch ở `M11_PLAN.md`.
+**Trạng thái:** Cả hai chế độ `PLAYMODE TESTED`, chưa thử trên điện thoại thật. Kế hoạch ở `M11_PLAN.md`.
 
 **Mục tiêu:** Hai chế độ chơi nhóm hoàn chỉnh.
 

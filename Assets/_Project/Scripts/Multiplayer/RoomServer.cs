@@ -14,7 +14,7 @@ namespace ARLaserTag.Multiplayer
     /// Phòng chơi ở máy chủ phòng: nơi duy nhất quyết định ai trúng đạn, ai được điểm và khi nào hết trận.
     /// Máy khách chỉ gửi vị trí của mình và "tôi bắn từ đây theo hướng này". Không phụ thuộc gói mạng cụ thể.
     /// </summary>
-    public sealed class RoomServer
+    public sealed partial class RoomServer
     {
         /// <summary>Dữ liệu riêng của chủ phòng về một người, không gửi đi.</summary>
         private sealed class Seat
@@ -52,7 +52,7 @@ namespace ARLaserTag.Multiplayer
         private bool _dirty;
 
         internal RoomServer(MultiplayerSettings settings, IReadOnlyList<WeaponDefinition> weapons, string version,
-            RoomRules rules, ArenaSize arena, IServerOutput output)
+            RoomRules rules, ArenaSize arena, IServerOutput output, System.Random random = null)
         {
             _settings = settings != null ? settings : throw new ArgumentNullException(nameof(settings));
             _weapons = weapons ?? throw new ArgumentNullException(nameof(weapons));
@@ -61,6 +61,8 @@ namespace ARLaserTag.Multiplayer
             State.Rules = rules;
             State.Arena = arena;
             State.MaxPlayers = settings.MaxPlayers;
+            if (rules.Mode == RoomMode.Survival)
+                _survival = new SurvivalDirector(settings.Survival, State, this, random ?? new System.Random());
         }
 
         public RoomState State { get; } = new RoomState();
@@ -122,6 +124,7 @@ namespace ARLaserTag.Multiplayer
                 writer.WriteValueSafe(_now);
                 _output.Send(client, writer, true);
             }
+            SendOrbsTo(client);
             _dirty = true;
         }
 
@@ -189,6 +192,7 @@ namespace ARLaserTag.Multiplayer
             State.WinningTeam = -1;
             State.Phase = RoomPhase.Countdown;
             State.PhaseEndsAt = _now + _settings.CountdownSeconds;
+            _survival?.Begin(State.PhaseEndsAt, _seats.Count);
             _dirty = true;
             return true;
         }
@@ -229,8 +233,10 @@ namespace ARLaserTag.Multiplayer
             }
             if (State.Phase == RoomPhase.Playing)
             {
-                RespawnPlayers();
+                // Sinh Tồn: người gục chỉ trở lại khi đồng đội vượt qua đợt.
+                if (_survival == null) RespawnPlayers();
                 StepProjectiles(deltaTime);
+                _survival?.Step(now, deltaTime);
             }
             if (State.InMatch) CheckEnd();
 
@@ -238,6 +244,7 @@ namespace ARLaserTag.Multiplayer
             {
                 _nextPoses = now + _settings.PoseInterval;
                 SendPoses();
+                if (_survival != null && State.Phase == RoomPhase.Playing) SendEnemies();
             }
             if (_dirty)
             {
@@ -288,9 +295,17 @@ namespace ARLaserTag.Multiplayer
                 }
                 if (limit > 0 && (teams ? State.TeamScore(p.Team) : p.Kills) >= limit) limitReached = true;
             }
-            bool enough = present >= 2 && (!teams || teamsPresent == 3);
-            bool timeUp = State.Phase == RoomPhase.Playing && _now >= State.PhaseEndsAt;
-            if (enough && !limitReached && !timeUp) return;
+            if (_survival != null)
+            {
+                if (!_survival.IsFinished && AnyoneStands()) return;
+                _survival.Clear();
+            }
+            else
+            {
+                bool enough = present >= 2 && (!teams || teamsPresent == 3);
+                bool timeUp = State.Phase == RoomPhase.Playing && _now >= State.PhaseEndsAt;
+                if (enough && !limitReached && !timeUp) return;
+            }
 
             if (teams) State.WinningTeam = WinnerOf(teamsPresent);
             State.Phase = RoomPhase.Ended;
@@ -440,8 +455,10 @@ namespace ARLaserTag.Multiplayer
             if (!(viewTime >= earliest)) viewTime = earliest;
             if (viewTime > _now) viewTime = _now;
             Seat victim = FindHit(shooter, origin, direction, weapon.RangeMeters, 0f, viewTime, out float distance);
+            int enemy = _survival != null ? FindEnemy(origin, direction, viewTime, ref distance) : 0;
             SendShot(new ShotSeen(player.Slot, weaponIndex, origin, direction, distance, 0));
-            if (victim != null) Damage(shooter, victim, weaponIndex, weapon.Damage);
+            if (enemy != 0) StrikeEnemy(shooter, enemy, weaponIndex);
+            else if (victim != null) Damage(shooter, victim, weaponIndex, weapon.Damage);
             return ShotVerdict.Accepted;
         }
 
@@ -477,10 +494,16 @@ namespace ARLaserTag.Multiplayer
                 float step = Mathf.Min(weapon.ProjectileSpeed * deltaTime, remaining);
                 Seat victim = FindHit(p.Owner, p.Position, p.Direction, step, weapon.ProjectileRadiusMeters, _now,
                     out float distance);
-                if (victim != null || distance < step)
+                int enemy = 0;
+                if (_survival != null && _survival.TryHit(p.Position, p.Direction, distance,
+                        weapon.ProjectileRadiusMeters, _now, _now, out enemy, out float enemyDistance))
+                    distance = enemyDistance;
+                if (victim != null || enemy != 0 || distance < step)
                 {
                     _projectiles.RemoveAt(i);
-                    Explode(p, victim, p.Position + p.Direction * distance);
+                    Vector3 point = p.Position + p.Direction * distance;
+                    Explode(p, victim, point);
+                    if (_survival != null) BlastEnemies(p, enemy, point);
                     continue;
                 }
                 p.Position += p.Direction * step;
@@ -512,6 +535,7 @@ namespace ARLaserTag.Multiplayer
             }
         }
 
+        /// <summary><paramref name="shooter"/> là null khi robot gây sát thương.</summary>
         private void Damage(Seat shooter, Seat victim, int weaponIndex, float amount)
         {
             RoomPlayer target = victim.Player;
@@ -527,11 +551,11 @@ namespace ARLaserTag.Multiplayer
             {
                 target.Deaths++;
                 target.RespawnAt = _now + _settings.RespawnSeconds;
-                shooter.Player.Kills++;
+                if (shooter != null) shooter.Player.Kills++;
             }
 
             using FastBufferWriter writer = Begin(DownKind.Hit, 16);
-            writer.WriteValueSafe((byte)shooter.Player.Slot);
+            writer.WriteValueSafe((byte)(shooter != null ? shooter.Player.Slot : RoomPlayer.EnemySlot));
             writer.WriteValueSafe((byte)target.Slot);
             writer.WriteValueSafe((byte)weaponIndex);
             writer.WriteValueSafe(applied);

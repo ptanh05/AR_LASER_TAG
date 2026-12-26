@@ -37,3 +37,7 @@ MonoBehaviour:
   _countdownSeconds: 5
   _durationsSeconds: b40000002c01000058020000
   _killLimits: 000000000a00000014000000
+  _teamColors:
+  - {r: 0, g: 0.898, b: 1, a: 1}
+  - {r: 1, g: 0.54, b: 0, a: 1}
+  _survival: {fileID: 11400000, guid: c300bda5897582546a29934fe5adcadd, type: 2}

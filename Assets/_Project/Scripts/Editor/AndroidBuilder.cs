@@ -1,7 +1,9 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -67,7 +69,8 @@ namespace ARLaserTag.Editor
                 try
                 {
                     EditorUserBuildSettings.buildAppBundle = bundle;
-                    Build(defaultOutput, BuildOptions.None);
+                    // Dựng sạch, vì bộ đệm cũ có thể để sót mảnh dữ liệu thừa (xem RequireWholeSplits)
+                    Build(defaultOutput, BuildOptions.CleanBuildCache);
                 }
                 finally
                 {
@@ -286,7 +289,33 @@ namespace ARLaserTag.Editor
                     $"[ARLT] Build thất bại: {summary.result} — {errors} lỗi, {warnings} cảnh báo.");
             }
 
+            RequireWholeSplits(outputPath);
             Debug.Log($"[ARLT] Build thành công! File đã lưu tại: {Path.GetFullPath(outputPath)}");
+        }
+
+        /// <summary>
+        /// Unity cắt file lớn thành các mảnh .split0, .split1… dài bằng nhau, chỉ mảnh cuối được ngắn hơn.
+        /// Sót một mảnh của lần build trước thì game treo ở màn hình tối khi mở mà không báo lỗi nào.
+        /// </summary>
+        static void RequireWholeSplits(string outputPath)
+        {
+            const long splitBytes = 1024 * 1024;
+            using ZipArchive archive = ZipFile.OpenRead(outputPath);
+            var files = archive.Entries
+                .Select(e => (match: Regex.Match(e.FullName, @"^(.+)\.split(\d+)$"), e.Length))
+                .Where(e => e.match.Success)
+                .GroupBy(e => e.match.Groups[1].Value, e => (index: int.Parse(e.match.Groups[2].Value), e.Length));
+            foreach (var file in files)
+            {
+                var splits = file.OrderBy(s => s.index).ToList();
+                for (int i = 0; i < splits.Count; i++)
+                {
+                    if (splits[i].index != i || (i < splits.Count - 1 && splits[i].Length != splitBytes))
+                        throw new BuildFailedException(
+                            $"[ARLT] {file.Key} có mảnh thừa hoặc thiếu ở mảnh {i}, game sẽ không mở được. " +
+                            "Hãy đóng Unity, xóa thư mục Library/Bee rồi build lại.");
+                }
+            }
         }
 
         // -------------------------------------------------------------------------

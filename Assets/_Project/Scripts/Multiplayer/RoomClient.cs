@@ -10,7 +10,7 @@ namespace ARLaserTag.Multiplayer
     /// Phòng chơi nhìn từ một máy, kể cả máy của chủ phòng: bản sao tình trạng phòng, vị trí người khác và các
     /// sự kiện để vẽ hiệu ứng. Không tự quyết định sát thương hay điểm.
     /// </summary>
-    public sealed class RoomClient
+    public sealed partial class RoomClient
     {
         private readonly MultiplayerSettings _settings;
         private readonly IClientOutput _output;
@@ -124,6 +124,7 @@ namespace ARLaserTag.Multiplayer
             _poses.Clear();
             _tracking.Clear();
             _nextPose = 0;
+            ClearSurvival();
         }
 
         internal void OnMessage(FastBufferReader reader, double localTime)
@@ -140,6 +141,7 @@ namespace ARLaserTag.Multiplayer
                     break;
                 case DownKind.State:
                     State = RoomProtocol.ReadState(ref reader);
+                    if (State.Phase != RoomPhase.Playing) ClearSurvival();
                     StateChanged?.Invoke();
                     break;
                 case DownKind.Poses:
@@ -169,6 +171,18 @@ namespace ARLaserTag.Multiplayer
                     reader.ReadValueSafe(out bool killed);
                     reader.ReadValueSafe(out bool blocked);
                     HitConfirmed?.Invoke(new PlayerHit(attacker, victim, hitWeapon, damage, killed, blocked));
+                    break;
+                case DownKind.Enemies:
+                    ReadEnemies(reader);
+                    break;
+                case DownKind.EnemyHit:
+                    ReadEnemyHit(reader);
+                    break;
+                case DownKind.Orb:
+                    ReadOrb(reader, localTime);
+                    break;
+                case DownKind.OrbGone:
+                    ReadOrbGone(reader);
                     break;
                 case DownKind.Closing:
                     Closing?.Invoke();

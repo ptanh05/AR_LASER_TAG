@@ -5,32 +5,45 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
-## [Chưa phát hành] — M11 Đấu Theo Đội (chờ hai điện thoại thật)
+## [Chưa phát hành] — M11 Đấu Theo Đội và Sinh Tồn Đồng Đội (chờ hai điện thoại thật)
 
 ### Thêm mới
 - Chế độ Đấu Theo Đội: Đội Xanh và Đội Cam, điểm tính chung cả đội, đồng đội bắn trúng nhau không mất máu.
+- Chế độ Sinh Tồn Đồng Đội: cả phòng cùng chống 5, 8 hoặc 12 đợt robot, mỗi đợt một khó hơn. Có ba loại robot là Trinh Sát, Hộ Vệ và Chỉ Huy. Robot bắn cầu năng lượng bay chậm, bắn vỡ được.
+- Ai gục thì đứng dậy ở đợt sau; cả đội cùng gục thì trận kết thúc. Kết quả được huy chương vàng, bạc hoặc đồng theo số đợt đã qua.
+- Mũi tên ở mép màn hình chỉ về phía robot ngoài tầm nhìn.
+- Hồ sơ ghi đợt cao nhất và số huy chương vàng của Sinh Tồn, cũng chỉ để tự xem.
 - Chọn chế độ ở màn hình Tạo phòng; nút Đổi đội ở Phòng chờ; tên đội luôn đi kèm màu.
 - Hồ sơ đếm số trận đấu với bạn bè và số trận thắng. Số này chỉ để tự xem, không dùng để trao thưởng.
-- `RoomTexts.cs`, `M11_PLAN.md`.
+- `RoomTexts.cs`, `SurvivalDirector.cs`, `SurvivalSettings.asset`, ba prefab robot trong `Prefabs/Survival`, `M11_PLAN.md`.
+- Test nhiều tiến trình chạy được cả ba chế độ qua biến `ARLT_VERSUS_MODE`.
 
 ### Thay đổi
 - Giao thức phòng lên số 2. Hai máy khác giao thức không thấy phòng của nhau.
 - `ARSmokeTest.unity` và `ShotEffects.prefab` được tạo lại.
+- Bản phát hành luôn được dựng sạch, nên lâu hơn trước (khoảng 4 phút).
 
 ### Sửa lỗi
+- Bộ đệm dựng cũ có thể để sót một mảnh dữ liệu trong APK, làm game treo ở màn hình tối khi mở. Trình dựng giờ báo lỗi khi gặp file như vậy.
 - Chữ trên nút Căn chỉnh lại lấn quá mép ô.
+- Số liệu ở Hồ sơ xuống hai dòng trên màn hình 4:3.
 
 ### Kết quả kiểm thử ngày 26/12/2026
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Test EditMode | 844/844 đạt |
-| Test PlayMode bằng XR Simulation | 79/79 đạt, gồm một trận Đấu Theo Đội chơi từ đầu đến cuối bằng nút bấm |
+| Test EditMode | 857/857 đạt |
+| Test PlayMode bằng XR Simulation | 81/81 đạt, gồm một trận Đấu Theo Đội, một trận Sinh Tồn thắng trọn và một trận Sinh Tồn cả đội gục, đều chơi bằng nút bấm |
+| Ba bản game riêng trên một máy tính | Đấu Theo Đội 3/3, Sinh Tồn 3/3 đạt: mọi máy có cùng bảng điểm và đều tự hạ được mục tiêu. Trận Sinh Tồn này dùng ít robot và cầu năng lượng nhẹ cho ngắn |
 | Giao diện | Đã xem ảnh chụp các màn hình phòng ở 2400×1080 và 1600×1200 |
+| APK phát hành | Thành công, 0 lỗi; 51,5 MB |
+| Căn chỉnh trang nhớ 16 KB | `check-16kb.py` và `zipalign` đều đạt |
+| Máy ảo Pixel 9, OpenGL ES 3, bản phát hành | Đạt: mở game, Cài đặt, nút Back, mở phòng Sinh Tồn. Mới thử tới Phòng chờ, vì máy ảo không có AR |
 | Điện thoại thật, Wi-Fi thật | **Chưa kiểm tra** |
 
 ### Vấn đề đã biết
 - Đội không tự cân lại khi có người rời giữa trận.
+- Độ khó của Sinh Tồn mới tính trên giấy, chưa có người chơi thử.
 
 ---
 

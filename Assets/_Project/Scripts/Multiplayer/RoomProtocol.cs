@@ -26,7 +26,11 @@ namespace ARLaserTag.Multiplayer
         Shot,
         Explosion,
         Hit,
-        Closing
+        Closing,
+        Enemies,
+        EnemyHit,
+        Orb,
+        OrbGone
     }
 
     /// <summary>Nơi chủ phòng gửi gói đi; tách riêng để thử luật chơi mà không cần mạng.</summary>
@@ -77,6 +81,11 @@ namespace ARLaserTag.Multiplayer
             writer.WriteValueSafe((sbyte)state.WinningTeam);
             writer.WriteValueSafe(state.Rules.DurationSeconds);
             writer.WriteValueSafe(state.Rules.KillLimit);
+            writer.WriteValueSafe((byte)state.Rules.Waves);
+            writer.WriteValueSafe((byte)state.Wave);
+            writer.WriteValueSafe((byte)state.WavesCleared);
+            writer.WriteValueSafe((byte)state.EnemiesLeft);
+            writer.WriteValueSafe(state.NextWaveAt);
             writer.WriteValueSafe(state.Arena.Width);
             writer.WriteValueSafe(state.Arena.Length);
             writer.WriteValueSafe((byte)state.MaxPlayers);
@@ -107,13 +116,22 @@ namespace ARLaserTag.Multiplayer
             reader.ReadValueSafe(out sbyte winningTeam);
             reader.ReadValueSafe(out int duration);
             reader.ReadValueSafe(out int killLimit);
+            reader.ReadValueSafe(out byte waves);
+            reader.ReadValueSafe(out byte wave);
+            reader.ReadValueSafe(out byte wavesCleared);
+            reader.ReadValueSafe(out byte enemiesLeft);
+            reader.ReadValueSafe(out double nextWaveAt);
             reader.ReadValueSafe(out float width);
             reader.ReadValueSafe(out float length);
             reader.ReadValueSafe(out byte maxPlayers);
             reader.ReadValueSafe(out double endsAt);
             reader.ReadValueSafe(out byte count);
             state.Phase = (RoomPhase)phase;
-            state.Rules = new RoomRules(duration, killLimit, (RoomMode)mode);
+            state.Rules = new RoomRules(duration, killLimit, (RoomMode)mode, waves);
+            state.Wave = wave;
+            state.WavesCleared = wavesCleared;
+            state.EnemiesLeft = enemiesLeft;
+            state.NextWaveAt = nextWaveAt;
             state.WinningTeam = winningTeam;
             state.Arena = new ArenaSize(width, length);
             state.MaxPlayers = maxPlayers;

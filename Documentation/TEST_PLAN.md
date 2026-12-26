@@ -4,8 +4,8 @@
 
 | Tầng | Kiểm tra gì | Chạy khi nào |
 |---|---|---|
-| EditMode, 844 test | Luật chơi, súng, lọc mẫu marker, lưu dữ liệu, chữ tiếng Việt, ranh giới module | Mỗi lần sửa code |
-| PlayMode, 79 test | Cả ứng dụng trong một căn phòng ảo (XR Simulation), bằng thao tác chạm giả lập | Trước mỗi commit |
+| EditMode, 857 test | Luật chơi, súng, lọc mẫu marker, lưu dữ liệu, chữ tiếng Việt, ranh giới module | Mỗi lần sửa code |
+| PlayMode, 81 test | Cả ứng dụng trong một căn phòng ảo (XR Simulation), bằng thao tác chạm giả lập | Trước mỗi commit |
 | Máy ảo Android | APK mở được, menu, liên kết, nút Back, biểu tượng, vào phòng và mở phòng với máy tính | Trước mỗi bản phát hành |
 | Điện thoại thật | AR, cảm giác bắn, FPS, nhiệt, âm thanh, rung | Phần B của mỗi milestone |
 
@@ -13,7 +13,7 @@ Lệnh chạy test nằm ở mục 9 của `CLAUDE.md`; máy ảo ở mục 7.1 
 
 ## Trận giữa nhiều tiến trình
 
-`MultiProcessTests` cho nhiều bản game riêng chơi chung một trận trên một máy tính. Test này không chạy cùng bộ PlayMode, phải gọi đích danh. Mỗi tiến trình cần một bản sao của project (một project chỉ mở được trong một Unity), rồi chạy cùng lúc với `-testFilter ARLaserTag.Tests.PlayMode.MultiProcessTests` và bốn biến môi trường:
+`MultiProcessTests` cho nhiều bản game riêng chơi chung một trận trên một máy tính. Test này không chạy cùng bộ PlayMode, phải gọi đích danh. Mỗi tiến trình cần một bản sao của project (một project chỉ mở được trong một Unity), rồi chạy cùng lúc với `-testFilter ARLaserTag.Tests.PlayMode.MultiProcessTests` và các biến môi trường:
 
 | Biến | Giá trị |
 |---|---|
@@ -21,6 +21,7 @@ Lệnh chạy test nằm ở mục 9 của `CLAUDE.md`; máy ảo ở mục 7.1 
 | `ARLT_VERSUS_COUNT` | Số tiến trình |
 | `ARLT_VERSUS_PORT` | Một cổng UDP trống, giống nhau ở mọi tiến trình |
 | `ARLT_VERSUS_FOLDER` | Một thư mục trống dùng chung, tạo mới cho mỗi lần chạy |
+| `ARLT_VERSUS_MODE` | `FreeForAll` (mặc định), `Teams` hoặc `Survival`, giống nhau ở mọi tiến trình |
 
 Mỗi tiến trình đặt marker ở vị trí và hướng khác nhau, nên có hệ tọa độ AR riêng như điện thoại thật.
 

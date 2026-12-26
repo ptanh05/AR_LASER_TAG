@@ -26,6 +26,8 @@ profile.accuracy = Độ chính xác
 profile.time = Thời gian chơi
 profile.versus = Đấu với bạn bè
 profile.versus_value = {0:N0} trận  ·  thắng {1:N0}
+profile.survival = Sinh Tồn
+profile.survival_value = Đợt {0:N0}  ·  {1:N0} HCV
 
 mode.title = CHỌN CHẾ ĐỘ
 mode.best = Điểm cao: {0:N0}
@@ -131,6 +133,7 @@ versus.kills = Hạ gục
 versus.rank = Hạng
 versus.protected = ĐANG ĐƯỢC BẢO VỆ
 versus.kill = {0} hạ {1}
+versus.fallen_line = {0} đã gục
 versus.killed = BẠN ĐÃ BỊ HẠ
 versus.killed_by = {0} ĐÃ HẠ BẠN
 versus.respawn_in = Trở lại sau {0} giây. Đứng yên và nhìn xung quanh.
@@ -141,6 +144,17 @@ versus.my_team = {0} (bạn)
 versus.your_team = BẠN Ở {0}
 versus.team_note = Đồng đội mang cùng màu với bạn. Bắn trúng đồng đội không gây sát thương.
 
+survival.wave = Đợt
+survival.enemies = Robot còn lại
+survival.standing = Còn đứng
+survival.briefing = CÙNG NHAU SỐNG SÓT
+survival.briefing_detail = Không cần chạy. Hãy bắn vỡ cầu năng lượng trước khi chúng chạm vào bạn.
+survival.cleared = ĐÃ VƯỢT QUA ĐỢT {0}
+survival.next = Đợt {0} bắt đầu sau {1} giây.
+survival.next_leader = Đợt {0} có Chỉ Huy, bắt đầu sau {1} giây.
+survival.fallen = BẠN ĐÃ GỤC
+survival.fallen_detail = Đồng đội vượt qua đợt này thì bạn sẽ trở lại.
+
 team.first = Đội Xanh
 team.second = Đội Cam
 
@@ -148,8 +162,11 @@ room_mode.free_for_all.name = Đấu Tự Do
 room_mode.free_for_all.desc = Ai cũng là đối thủ của nhau. Người hạ được nhiều nhất sẽ thắng.
 room_mode.teams.name = Đấu Theo Đội
 room_mode.teams.desc = Chia thành Đội Xanh và Đội Cam, điểm tính chung cả đội. Mỗi đội cần ít nhất một người.
+room_mode.survival.name = Sinh Tồn Đồng Đội
+room_mode.survival.desc = Cả phòng cùng chống lại từng đợt robot, càng về sau càng khó. Chơi một mình cũng được.
 
 room.minutes = {0} phút
+room.waves = {0} đợt
 room.kill_limit = {0} lần hạ
 room.no_kill_limit = Không giới hạn
 
@@ -174,12 +191,14 @@ create.title = TẠO PHÒNG
 create.mode = Chế độ chơi
 create.duration = Thời gian trận
 create.kill_limit = Thắng sớm khi đạt
+create.waves = Số đợt robot
 create.note = Tối đa 4 người, chung một mạng Wi-Fi và chung một căn phòng. Máy này làm chủ phòng, nên hãy giữ game mở suốt trận.
 create.open = MỞ PHÒNG
 
 lobby.title = PHÒNG CHỜ
 lobby.code = Mã phòng
 lobby.rules = {0}  ·  {1} phút  ·  {2}
+lobby.rules_waves = {0}  ·  {1} đợt
 lobby.empty = Chỗ trống
 lobby.me = {0} (bạn)
 lobby.host = Chủ phòng  ·  {0}
@@ -213,6 +232,10 @@ room_result.winner = {0} THẮNG
 room_result.draw = HÒA
 room_result.team_win = {0} THẮNG  {1} – {2}
 room_result.team_draw = HÒA  {0} – {1}
+room_result.gold = HUY CHƯƠNG VÀNG  ·  {0}/{1} ĐỢT
+room_result.silver = HUY CHƯƠNG BẠC  ·  {0}/{1} ĐỢT
+room_result.bronze = HUY CHƯƠNG ĐỒNG  ·  {0}/{1} ĐỢT
+room_result.no_wave = CHƯA VƯỢT QUA ĐỢT NÀO
 room_result.in_team = {0}  ·  {1}
 room_result.rank = Hạng
 room_result.name = Người chơi

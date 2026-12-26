@@ -14,17 +14,21 @@ namespace ARLaserTag.Multiplayer
     public enum RoomMode : byte
     {
         FreeForAll,
-        Teams
+        Teams,
+
+        /// <summary>Cả phòng cùng chống các đợt robot.</summary>
+        Survival
     }
 
     /// <summary>Luật do chủ phòng chọn khi tạo phòng.</summary>
     public readonly struct RoomRules
     {
-        public RoomRules(int durationSeconds, int killLimit, RoomMode mode = RoomMode.FreeForAll)
+        public RoomRules(int durationSeconds, int killLimit, RoomMode mode = RoomMode.FreeForAll, int waves = 0)
         {
             DurationSeconds = durationSeconds;
             KillLimit = killLimit;
             Mode = mode;
+            Waves = waves;
         }
 
         public RoomMode Mode { get; }
@@ -32,11 +36,17 @@ namespace ARLaserTag.Multiplayer
 
         /// <summary>Số lần hạ để thắng sớm, tính theo người hoặc theo đội; 0 là không giới hạn.</summary>
         public int KillLimit { get; }
+
+        /// <summary>Số đợt phải vượt qua; chỉ dùng khi chơi Sinh Tồn, và khi đó không tính giờ hay số lần hạ.</summary>
+        public int Waves { get; }
     }
 
     /// <summary>Một người trong phòng, theo số liệu của chủ phòng.</summary>
     public sealed class RoomPlayer
     {
+        /// <summary>Thay cho chỗ của người bắn khi robot gây sát thương.</summary>
+        public const int EnemySlot = 255;
+
         public int Slot { get; internal set; }
         public string Name { get; internal set; }
 
@@ -87,6 +97,16 @@ namespace ARLaserTag.Multiplayer
         /// <summary>Đội thắng do chủ phòng kết luận khi hết trận; -1 là hòa hoặc không đấu theo đội.</summary>
         public int WinningTeam { get; internal set; } = -1;
 
+        /// <summary>Đợt robot hiện tại, từ 1; 0 khi chưa có đợt nào.</summary>
+        public int Wave { get; internal set; }
+        public int WavesCleared { get; internal set; }
+
+        /// <summary>Số robot còn lại của đợt, kể cả con chưa xuất hiện.</summary>
+        public int EnemiesLeft { get; internal set; }
+
+        /// <summary>Giờ chủ phòng mà đợt sau bắt đầu; 0 khi đang trong một đợt.</summary>
+        public double NextWaveAt { get; internal set; }
+
         /// <summary>Đang đếm ngược hoặc đang đấu.</summary>
         public bool InMatch => Phase == RoomPhase.Countdown || Phase == RoomPhase.Playing;
 
@@ -100,7 +120,32 @@ namespace ARLaserTag.Multiplayer
         }
 
         /// <summary>Hai người cùng phe nên không gây sát thương cho nhau.</summary>
-        public bool AreAllies(RoomPlayer a, RoomPlayer b) => Rules.Mode == RoomMode.Teams && a.Team == b.Team;
+        public bool AreAllies(RoomPlayer a, RoomPlayer b) =>
+            Rules.Mode == RoomMode.Survival || (Rules.Mode == RoomMode.Teams && a.Team == b.Team);
+
+        /// <summary>Số người trong phòng, không tính người đã rời.</summary>
+        public int PresentCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < PlayerList.Count; i++)
+                    if (!PlayerList[i].Left) count++;
+                return count;
+            }
+        }
+
+        /// <summary>Số người còn đứng: đang nối và chưa bị hạ.</summary>
+        public int StandingCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < PlayerList.Count; i++)
+                    if (PlayerList[i].Connected && PlayerList[i].IsAlive) count++;
+                return count;
+            }
+        }
 
         public int TeamSize(int team)
         {
@@ -119,9 +164,13 @@ namespace ARLaserTag.Multiplayer
             return score;
         }
 
-        /// <summary>Đủ người, và đủ hai đội nếu đấu theo đội.</summary>
-        public bool HasEnoughPlayers =>
-            PlayerList.Count >= 2 && (Rules.Mode != RoomMode.Teams || (TeamSize(0) > 0 && TeamSize(1) > 0));
+        /// <summary>Đủ người, và đủ hai đội nếu đấu theo đội. Sinh Tồn chơi một mình cũng được.</summary>
+        public bool HasEnoughPlayers => Rules.Mode switch
+        {
+            RoomMode.Survival => PlayerList.Count >= 1,
+            RoomMode.Teams => TeamSize(0) > 0 && TeamSize(1) > 0,
+            _ => PlayerList.Count >= 2
+        };
 
         /// <summary>Có thể bắt đầu: đủ người, ai cũng căn chỉnh xong, khách đều đã sẵn sàng.</summary>
         public bool CanStart
@@ -151,9 +200,12 @@ namespace ARLaserTag.Multiplayer
             return ranking;
         }
 
-        /// <summary>Thắng trận: thuộc đội thắng, hoặc một mình đứng đầu khi không chia đội.</summary>
+        /// <summary>
+        /// Thắng trận: vượt qua mọi đợt khi chơi Sinh Tồn, thuộc đội thắng khi chia đội, còn lại là một mình đứng đầu.
+        /// </summary>
         public bool IsWinner(RoomPlayer player)
         {
+            if (Rules.Mode == RoomMode.Survival) return WavesCleared >= Rules.Waves;
             if (Rules.Mode == RoomMode.Teams) return player.Team == WinningTeam;
             if (RankOf(player) != 1) return false;
             for (int i = 0; i < PlayerList.Count; i++)

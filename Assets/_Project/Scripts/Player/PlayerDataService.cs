@@ -136,6 +136,17 @@ namespace ARLaserTag.Player
             SaveAndNotify();
         }
 
+        /// <summary>Ghi một trận Sinh Tồn đã chơi hết. Chỉ để người chơi tự xem, không dùng để trao thưởng.</summary>
+        public void RecordSurvival(int wavesCleared, bool gold, float seconds)
+        {
+            PlayerStats stats = _data.stats;
+            stats.survivalMatches++;
+            stats.survivalBestWave = Mathf.Max(stats.survivalBestWave, wavesCleared);
+            if (gold) stats.survivalGold++;
+            stats.playSeconds += Mathf.Max(0f, seconds);
+            SaveAndNotify();
+        }
+
         /// <summary>Điểm cao của một chế độ, cao nhất đứng đầu; bằng điểm thì ván cũ đứng trước.</summary>
         public List<MatchRecord> Records(string modeId)
         {

@@ -63,6 +63,8 @@ Script cấp phát 0 byte mỗi khung hình ở mức trung vị; khung hình ca
 
 **Lỗi của Unity Transport 2.7.5.** Nếu gói chấp nhận kết nối bị mất hoặc tới sau gói kế tiếp, máy khách kẹt mãi ở "đang kết nối" và không có thông báo nào. Trong thử nghiệm 90 lần vào phòng qua mạng xấu giả lập, 25 lần bị kẹt. `NetSession` tự bỏ lần đang kẹt và nối lại sau mỗi 2 giây; chạy lại 90 lần thì không còn lần nào kẹt. Nâng phiên bản gói mạng thì chạy lại `NetSessionTests` trước khi bỏ đoạn này.
 
+**Robot Sinh Tồn.** `SurvivalDirector` chạy ở máy chủ phòng, quyết định đợt, đường bay, phát bắn và sát thương; các máy khác chỉ vẽ lại. Vị trí robot được gửi đều như vị trí người. Cầu năng lượng chỉ gửi một lần lúc bắn ra và một lần lúc vỡ, giữa hai lần đó mỗi máy tự tính theo giờ chung của phòng.
+
 **Cấp phát bộ nhớ.** Mỗi lần gửi, Netcode cấp phát khoảng 41 byte. Vì vậy một gói cho nhiều người được gửi bằng một lần gọi. Không gói nào được gửi cho chính máy chủ phòng qua mạng.
 
 **Gói tin lạ.** Mọi gói đều được kiểm tra độ dài và giá trị trước khi dùng; gói hỏng bị bỏ qua. Dữ liệu không được mã hóa. Game chỉ nối tới địa chỉ trong mạng nội bộ.

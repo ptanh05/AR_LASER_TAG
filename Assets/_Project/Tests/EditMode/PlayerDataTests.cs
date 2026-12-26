@@ -185,6 +185,20 @@ namespace ARLaserTag.Tests.EditMode
         }
 
         [Test]
+        public void RecordSurvival_KeepsBestWaveAndCountsGold()
+        {
+            PlayerDataService player = Open();
+            player.RecordSurvival(5, true, 60f);
+            player.RecordSurvival(3, false, 30f);
+            PlayerStats saved = Open().Stats;
+            Assert.AreEqual(2, saved.survivalMatches);
+            Assert.AreEqual(5, saved.survivalBestWave, "Trận sau kém hơn không làm mất kỷ lục.");
+            Assert.AreEqual(1, saved.survivalGold);
+            Assert.AreEqual(90f, saved.playSeconds);
+            Assert.AreEqual(0, saved.versusMatches, "Không lẫn với trận đấu với bạn bè.");
+        }
+
+        [Test]
         public void RecordMatch_RanksPerMode_KeepsTenBest_OlderWinsTie()
         {
             PlayerDataService player = Open();

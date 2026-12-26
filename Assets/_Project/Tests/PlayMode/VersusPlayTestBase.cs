@@ -72,13 +72,16 @@ namespace ARLaserTag.Tests.PlayMode
         }
 
         /// <summary>Tạo phòng trên màn hình tới khi vào phòng chờ.</summary>
-        protected IEnumerator CreateRoom(RoomMode mode = RoomMode.FreeForAll)
+        protected IEnumerator CreateRoom(RoomMode mode = RoomMode.FreeForAll, System.Action<CreateRoomScreen> choose = null)
         {
             yield return MenuDriver.TapTo("VersusButton", "JoinRoom");
             AssertNoProblems(MenuDriver.Menu.Current);
             yield return MenuDriver.TapTo("CreateButton", "CreateRoom");
             AssertNoProblems(MenuDriver.Menu.Current);
-            Finger.Tap(((CreateRoomScreen)MenuDriver.Menu.Current).Modes.Buttons[(int)mode].transform);
+            var create = (CreateRoomScreen)MenuDriver.Menu.Current;
+            Finger.Tap(create.Modes.Buttons[(int)mode].transform);
+            yield return null;
+            choose?.Invoke(create);
             yield return null;
             AssertNoProblems(MenuDriver.Menu.Current);
             MenuDriver.Tap("CreateButton");

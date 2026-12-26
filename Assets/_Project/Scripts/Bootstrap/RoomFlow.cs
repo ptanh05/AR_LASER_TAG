@@ -224,8 +224,10 @@ namespace ARLaserTag.Bootstrap
         {
             MatchEnded?.Invoke();
             RoomPlayer me = _session.Client.Me;
-            if (me != null)
-                _context.Player.RecordVersus(state.IsWinner(me), (float)(NetSession.Now - _matchStartedAt));
+            float seconds = (float)(NetSession.Now - _matchStartedAt);
+            if (state.Rules.Mode == RoomMode.Survival) _context.Player.RecordSurvival(state.WavesCleared,
+                _session.Settings.Survival.MedalFor(state.WavesCleared, state.Rules.Waves) == SurvivalMedal.Gold, seconds);
+            else if (me != null) _context.Player.RecordVersus(state.IsWinner(me), seconds);
             _result.Show(state, _session.Client.Slot);
             MenuNeeded?.Invoke();
             _menu.ShowOnly(_result);

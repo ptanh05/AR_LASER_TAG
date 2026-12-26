@@ -202,7 +202,7 @@ namespace ARLaserTag.Editor
         // ── Tiện ích ─────────────────────────────────────────────────────────
 
         // Trục của bộ phận nhập từ FBX có thể bị xoay, nên đổi trục đứng của mô hình về trục riêng của nó.
-        private static void Spin(Transform visual, string part, float degreesPerSecond)
+        internal static void Spin(Transform visual, string part, float degreesPerSecond)
         {
             Transform target = FindPart(visual, part);
             AddSpinner(target, target.InverseTransformDirection(visual.up), degreesPerSecond);

@@ -24,6 +24,7 @@ Nội dung để dán vào Play Console cho bản 0.1.0 (chơi một người, v
 > • Hạ mục tiêu liên tiếp để nhân điểm và phá kỷ lục của chính bạn.
 > • Đấu Tự Do: 2 đến 4 người bắn nhau trong cùng một căn phòng, chung mạng Wi-Fi.
 > • Đấu Theo Đội: Đội Xanh gặp Đội Cam, điểm tính chung cả đội.
+> • Sinh Tồn Đồng Đội: một mình hoặc cùng bạn bè chống lại từng đợt robot mạnh dần để giành huy chương.
 > • Có bố cục cho người thuận tay trái.
 >
 > CẦN CHUẨN BỊ

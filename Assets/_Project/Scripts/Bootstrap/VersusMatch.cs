@@ -22,6 +22,8 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private ArenaView _arenaView;
         [SerializeField] private VersusHud _hud;
         [SerializeField] private ShootingHud _shootingHud;
+        [Tooltip("Robot và cầu năng lượng của chế độ Sinh Tồn.")]
+        [SerializeField] private SurvivalView _survival;
 
         [Tooltip("Màu của người chơi theo số ghế khi không chia đội.")]
         [SerializeField] private Color[] _slotColors;
@@ -47,6 +49,7 @@ namespace ARLaserTag.Bootstrap
         private bool _hasPose;
 
         public VersusHud Hud => _hud;
+        internal SurvivalView Survival => _survival;
 
         /// <summary>Hình của một người chơi khác; null nếu chưa có.</summary>
         internal RemotePlayer PlayerAt(int slot) =>
@@ -58,6 +61,7 @@ namespace ARLaserTag.Bootstrap
             _camera = playerCamera;
             _haptics = haptics;
             _sounds = sounds;
+            _survival.Setup(arena, playerCamera, haptics, sounds);
             _hud.CountdownChanged += OnCountdownChanged;
         }
 
@@ -76,6 +80,7 @@ namespace ARLaserTag.Bootstrap
             _weapons.SetActive(false);
             _weapons.Equip(new[] { _weaponSettings.Weapons[me.Primary], _weaponSettings.Weapons[me.Secondary] });
             _hud.Show(session);
+            if (_client.State.Rules.Mode == RoomMode.Survival) _survival.Begin(_client, session.Settings.Survival);
         }
 
         public void End()
@@ -89,6 +94,7 @@ namespace ARLaserTag.Bootstrap
             _hasPose = false;
             _shots.Clear();
             _hud.Hide();
+            if (_survival != null) _survival.End();
             if (_effects != null) _effects.Clear();
             if (_weapons != null)
             {
@@ -124,6 +130,7 @@ namespace ARLaserTag.Bootstrap
             if (online && _hasPose) _client.SendPose(_lastPose, reliable, now);
 
             ShowPlayers(state, me, now, reliable);
+            _survival.Tick(now, reliable && online);
 
             // Hiệu ứng nằm trong tọa độ thế giới nên không vẽ khi chưa biết sân ở đâu.
             _shots.Step(Time.deltaTime);
@@ -224,7 +231,8 @@ namespace ARLaserTag.Bootstrap
             }
             if (!hit.Killed) return;
 
-            _hud.ShowKill(NameOf(hit.Shooter), NameOf(hit.Victim), hit.Victim == me);
+            if (hit.Shooter == RoomPlayer.EnemySlot) _hud.ShowFallen(NameOf(hit.Victim));
+            else _hud.ShowKill(NameOf(hit.Shooter), NameOf(hit.Victim), hit.Victim == me);
             RemotePlayer victim = PlayerAt(hit.Victim);
             RoomPlayer fallen = _client.State.Find(hit.Victim);
             if (fallen == null || victim == null || !victim.isActiveAndEnabled) return;

@@ -256,24 +256,25 @@ namespace ARLaserTag.Editor
             Inset(stats, 28f, 28f, 28f, 96f);
             TMP_Text matches = StatRow("profile.matches", 0), kills = StatRow("profile.kills", 1);
             TMP_Text accuracy = StatRow("profile.accuracy", 2), time = StatRow("profile.time", 3);
-            TMP_Text versus = StatRow("profile.versus", 4);
+            TMP_Text versus = StatRow("profile.versus", 4), survival = StatRow("profile.survival", 5);
 
             return Finish<ProfileScreen>(root,
                 ("_backButton", back), ("_avatars", avatars), ("_avatar", avatar), ("_nameInput", input),
                 ("_avatarButtons", buttons), ("_avatarMarks", marks), ("_matchesText", matches), ("_killsText", kills),
-                ("_accuracyText", accuracy), ("_timeText", time), ("_versusText", versus));
+                ("_accuracyText", accuracy), ("_timeText", time), ("_versusText", versus), ("_survivalText", survival));
 
             TMP_Text StatRow(string key, int row)
             {
                 Image panel = BuildPanel(key, stats, CellColor);
-                PlaceInGrid(panel.rectTransform, row, 1, 5, 14f);
+                PlaceInGrid(panel.rectTransform, row, 1, 6, 14f);
                 TextMeshProUGUI label = BuildLabel(key, panel.transform, 32f, MutedTextColor);
                 label.alignment = TextAlignmentOptions.Left;
                 Inset(label.rectTransform, 28f, 0f, 240f, 0f);
                 TextMeshProUGUI value = BuildText("Value", panel.transform, 48f, Color.white);
                 value.font      = TitleFont;
                 value.alignment = TextAlignmentOptions.Right;
-                Inset(value.rectTransform, 240f, 0f, 28f, 0f);
+                FitOneLine(value, 24f);
+                Inset(value.rectTransform, 285f, 0f, 28f, 0f);
                 return value;
             }
         }

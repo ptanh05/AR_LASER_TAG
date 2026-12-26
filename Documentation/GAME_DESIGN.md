@@ -52,6 +52,28 @@ Dùng chung luật và bảng số với Đấu Tự Do, khác ở các điểm 
 
 Màu đội luôn đi kèm tên đội, để người khó phân biệt màu vẫn chơi được.
 
+## Sinh Tồn Đồng Đội
+
+Một đến bốn người cùng chống lại từng đợt robot. Không đếm giờ; chủ phòng chọn 5, 8 hoặc 12 đợt.
+
+| Luật | Giá trị |
+|---|---|
+| Số robot | Đợt 1 có 3 con, mỗi đợt sau thêm 1,5 con (làm tròn lên). Mỗi người thêm vào làm số robot tăng một nửa. Tối đa 6 con cùng lúc |
+| Nhịp bắn của robot | Mỗi đợt nhanh hơn 5%, nhanh nhất gấp đôi lúc đầu |
+| Cầu năng lượng | Bay 1,1 m/giây, chạm vào mất 20 máu, tối đa 4 quả cùng lúc, bắn một phát là vỡ |
+| Nghỉ giữa hai đợt | 5 giây. Người đã gục trở lại khi đồng đội vượt qua đợt |
+| Thua | Cả đội cùng gục |
+
+| Robot | Máu | Bắn mỗi | Xuất hiện |
+|---|---|---|---|
+| Trinh Sát | 40 | 5 giây | Từ đợt 1 |
+| Hộ Vệ | 90 | 4 giây | Từ đợt 2 |
+| Chỉ Huy | 400 | 2,5 giây | Mỗi 4 đợt một con, và luôn có ở đợt cuối |
+
+Huy chương vàng khi vượt qua mọi đợt, bạc khi vượt qua ít nhất một nửa, đồng khi vượt qua ít nhất một đợt. Hồ sơ lưu đợt cao nhất và số huy chương vàng, chỉ để xem trên máy.
+
+Robot chỉ bay trong phần sân trống, chậm và cao ngang tầm mắt. Bắn vỡ cầu năng lượng là đủ để không mất máu, nên không ai phải chạy né. Đồng đội không bắn trúng nhau.
+
 ## Điểm (khi chơi một mình)
 
 - Mỗi điểm sát thương được 1 điểm, cộng thêm điểm hạ theo loại mục tiêu.
@@ -89,4 +111,4 @@ Sáu súng mở sẵn ngay từ đầu. Ván tính giờ mang hai súng, tập t
 
 ## Chưa có trong bản này
 
-Sinh Tồn Đồng Đội (M11), cấp độ và phần thưởng (M10). Độ khó mới được thử bằng test tự động, chưa có người chơi thật.
+Cấp độ và phần thưởng có giá trị (M10). Độ khó mới được thử bằng test tự động, chưa có người chơi thật.

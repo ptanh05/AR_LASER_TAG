@@ -43,10 +43,13 @@ namespace ARLaserTag.Tests.EditMode
         public readonly List<ExplosionSeen> Explosions = new List<ExplosionSeen>();
         public double Now = 100;
 
-        public RoomRig(int duration = 180, int killLimit = 0, RoomMode mode = RoomMode.FreeForAll)
+        public RoomRig(int duration = 180, int killLimit = 0, RoomMode mode = RoomMode.FreeForAll,
+            int waves = 0, string survival = "{}", int seed = 1)
         {
-            Server = new RoomServer(Settings, Weapons, "1", new RoomRules(duration, killLimit, mode),
-                new ArenaSize(4f, 5f), this);
+            Settings.Survival = ScriptableObject.CreateInstance<SurvivalSettings>();
+            JsonUtility.FromJsonOverwrite(survival, Settings.Survival);
+            Server = new RoomServer(Settings, Weapons, "1", new RoomRules(duration, killLimit, mode, waves),
+                new ArenaSize(4f, 5f), this, new System.Random(seed));
             Server.ShotRejected += (_, verdict) => Rejected.Add(verdict);
         }
 

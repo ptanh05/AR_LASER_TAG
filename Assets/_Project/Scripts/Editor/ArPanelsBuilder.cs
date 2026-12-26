@@ -315,9 +315,13 @@ namespace ARLaserTag.Editor
 
             Image bar = BuildPanel("VersusBar", root, BarColor);
             Place(bar.rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(760f, 120f));
-            (TextMeshProUGUI time, _) = Number("VersusTimeText", "versus.time", 0, Color.white);
+            (TextMeshProUGUI time, TMP_Text timeCaption) = Number("VersusTimeText", "versus.time", 0, Color.white);
             (TextMeshProUGUI kills, TMP_Text killsCaption) = Number("VersusKillsText", "versus.kills", 1, AccentColor);
             (TextMeshProUGUI rank, TMP_Text rankCaption) = Number("VersusRankText", "versus.rank", 2, FireColor);
+
+            Image arrow = BuildImage("VersusThreatArrow", root, Icon("right"), FireColor);
+            Place(arrow.rectTransform, Center, Vector2.zero, new Vector2(110f, 110f));
+            arrow.gameObject.SetActive(false);
 
             // Máu nằm ngay trên thanh súng, gần chỗ mắt nhìn số đạn.
             Image health = BuildPanel("HealthBar", root, BarColor);
@@ -364,7 +368,7 @@ namespace ARLaserTag.Editor
 
             var hud = root.gameObject.AddComponent<VersusHud>();
             Wire(hud,
-                ("_timeText", time), ("_killsText", kills), ("_killsCaption", killsCaption), ("_rankText", rank),
+                ("_timeText", time), ("_timeCaption", timeCaption), ("_arrow", arrow.rectTransform), ("_killsText", kills), ("_killsCaption", killsCaption), ("_rankText", rank),
                 ("_rankCaption", rankCaption), ("_pingText", ping),
                 ("_healthFill", fill.rectTransform), ("_healthGraphic", fill), ("_healthText", healthText),
                 ("_protectedLabel", shield.gameObject), ("_countdownText", countdown), ("_banner", banner.gameObject),
