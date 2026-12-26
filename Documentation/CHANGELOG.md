@@ -22,7 +22,8 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 | Test PlayMode bằng XR Simulation | 97/97 đạt, 9 bài mới cho chế độ này |
 | APK bản máy cũ | Build xong, 80,3 MB, 0 lỗi |
 | Máy ảo Android (không chạy được AR) | Menu, hồ sơ và cảnh báo an toàn hiện đúng; không có AR thì báo rõ, không văng |
-| Điện thoại thật | **CHƯA THỬ** |
+| Galaxy J5 Pro — cài đè, menu, hồ sơ, vào màn AR rồi về trang chủ | Đạt, dữ liệu cũ còn nguyên |
+| Galaxy J5 Pro — chơi trong AR | **CHƯA THỬ** |
 
 ---
 
