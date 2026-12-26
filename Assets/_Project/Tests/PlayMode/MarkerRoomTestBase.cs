@@ -221,10 +221,16 @@ namespace ARLaserTag.Tests.PlayMode
 
         // ── Chấp nhận cảnh báo an toàn và chờ Running ──────────────────────────
 
-        protected static IEnumerator AcceptWarningAndWaitForRunning(ARSessionManager sessionManager, string mode = "free")
+        protected static IEnumerator AcceptWarningAndWaitForRunning(
+            ARSessionManager sessionManager, string mode = "free", bool autoPlace = false)
         {
             yield return MenuDriver.GoToSafetyWarning(mode);
-            yield return MenuDriver.AcceptWarning();
+            yield return null;
+            MenuDriver.Tap("AcceptButton");
+            // Chơi một mình thì game tự đặt sân. Các bài marker mở thẳng bảng căn chỉnh,
+            // như khi bấm Chỉnh sân trong lúc tạm dừng.
+            if (!autoPlace) FindInScene<AppBootstrap>().SendMessage("OpenCalibration");
+            Assert.IsNull(MenuDriver.Screen);
 
             yield return WaitUntilOrFail(
                 () => sessionManager.Phase == ArSessionPhase.Running,

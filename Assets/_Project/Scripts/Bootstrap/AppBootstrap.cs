@@ -58,7 +58,7 @@ namespace ARLaserTag.Bootstrap
         [SerializeField, Min(1)] int _finishPulse = 250;
         [SerializeField, Range(1, 255)] int _pulseAmplitude = 160;
 
-        enum AppScreen { Menu, Calibration, ArenaSetup, Shooting }
+        enum AppScreen { Menu, Placing, Calibration, ArenaSetup, Shooting }
 
         /// <summary>Thư mục lưu dùng khi chạy test, để không đụng tới hồ sơ thật của người chơi.</summary>
         internal static string SaveFolderForTests;
@@ -71,6 +71,7 @@ namespace ARLaserTag.Bootstrap
         MenuContext _context;
         MatchController _match;
         ArenaSetupFlow _arenaSetup;
+        AutoArenaPlacer _placer;
         MatchMode _mode;
         AppScreen _screen;
         bool _arStarted;
@@ -105,7 +106,7 @@ namespace ARLaserTag.Bootstrap
             _menu.SafetyAccepted += OnSafetyAccepted;
             _menu.ResumeRequested += ResumeMatch;
             _menu.RestartRequested += RestartMatch;
-            _menu.ArenaRequested += () => Show(AppScreen.ArenaSetup);
+            _menu.ArenaRequested += OpenArenaSetup;
             _menu.HomeRequested += LeaveToHome;
             _menu.QuitRequested += Application.Quit;
 
@@ -133,6 +134,7 @@ namespace ARLaserTag.Bootstrap
         void Update()
         {
             if (_screen == AppScreen.Shooting) _match.Tick(Time.deltaTime);
+            TickPlacing();
             _versus.Tick(_screen == AppScreen.Shooting, _menu.Current != null);
             SyncTargets();
             _driftLog?.Tick(_arCamera.transform.position);
@@ -200,6 +202,7 @@ namespace ARLaserTag.Bootstrap
                 _sessionManager,
                 _calibration.Settings);
 
+            _placer = new AutoArenaPlacer(_calibration.Calibration, _calibration.Settings.PlaceRetrySeconds);
             _arenaView.Setup(_calibration.Arena, _arenaSetup);
             _boundaryMonitor.Setup(_calibration.Arena, _arenaSetup, _arCamera.transform, _arenaView.Settings);
             _arenaSetupPanel.Setup(_arenaSetup, _boundaryMonitor, _calibration.Calibration, _sessionManager);
@@ -211,7 +214,7 @@ namespace ARLaserTag.Bootstrap
             _versus.Setup(_calibration.Arena, _arCamera, _haptics, _sounds);
 
             _calibrationPanel.ContinueRequested += OnCalibrationDone;
-            _arenaSetupPanel.MarkerRequested += () => Show(AppScreen.Calibration);
+            _arenaSetupPanel.MarkerRequested += OpenCalibration;
             _arenaSetupPanel.PlayRequested += PlayInArena;
             _shootingHud.PauseRequested += OnPauseButton;
             _calibration.Calibration.PhaseChanged += OnCalibrationPhaseChanged;
@@ -234,14 +237,39 @@ namespace ARLaserTag.Bootstrap
         // Chuyển màn hình
         // -----------------------------------------------------------------
 
-        // Phiên AR vẫn chạy khi ở menu, nên ván sau dùng lại được sân đã đặt.
+        // Người chơi đã tự chọn sân thì ván sau dùng lại sân đó. Còn lại thì mỗi ván game tự đặt sân
+        // quanh chỗ đang đứng, vì người chơi có thể đã đi chỗ khác.
         void EnterArena()
         {
-            bool ready = _calibration.Calibration.Phase == CalibrationPhase.Calibrated
-                && _arenaView.Flow.Step == ArenaSetupStep.Confirmed;
-            if (ready) BeginMatch();
-            else Show(HasOrigin ? AppScreen.ArenaSetup : AppScreen.Calibration);
+            bool chosen = _calibration.Calibration.Phase == CalibrationPhase.Calibrated
+                && _arenaSetup.Step == ArenaSetupStep.Confirmed
+                && !_arenaSetup.Automatic;
+            if (chosen) BeginMatch();
+            else PlaceArena();
         }
+
+        void PlaceArena()
+        {
+            _placer.Begin();
+            Show(AppScreen.Placing);
+        }
+
+        void TickPlacing()
+        {
+            // Đang hỏi có thoát hay không thì chưa vào ván.
+            if (_screen != AppScreen.Placing || _menu.Current != null) return;
+            if (!_placer.Tick(Time.unscaledDeltaTime)) return;
+            _arenaSetup.ConfirmAutomatic();
+            PlayInArena();
+        }
+
+        void OpenArenaSetup()
+        {
+            _arenaSetup.DropAutomatic();
+            Show(HasOrigin ? AppScreen.ArenaSetup : AppScreen.Calibration);
+        }
+
+        void OpenCalibration() => Show(AppScreen.Calibration);
 
         bool HasOrigin =>
             _calibration.Calibration.Phase == CalibrationPhase.Calibrated
@@ -257,10 +285,10 @@ namespace ARLaserTag.Bootstrap
 
             if (!_arStarted) return;
             // Mặt phẳng chỉ dùng để đặt gốc sân, nên tắt quét khi chơi cho máy đỡ nặng.
-            _planeDetector.SetDetecting(screen == AppScreen.Calibration);
+            _planeDetector.SetDetecting(screen == AppScreen.Calibration || screen == AppScreen.Placing);
             _calibrationPanel.SetOpen(screen == AppScreen.Calibration);
             _arenaSetupPanel.SetOpen(screen == AppScreen.ArenaSetup);
-            _sessionStatusPanel.SetOpen(screen == AppScreen.Calibration || screen == AppScreen.ArenaSetup);
+            _sessionStatusPanel.SetOpen(screen != AppScreen.Menu && screen != AppScreen.Shooting);
             _shootingHud.SetOpen(screen == AppScreen.Shooting);
         }
 
@@ -296,14 +324,15 @@ namespace ARLaserTag.Bootstrap
             _menu.ShowHome();
         }
 
-        // Gốc sân không còn thì người chơi phải đặt lại, nên mở lại phần căn chỉnh.
+        // Gốc sân không còn: chơi một mình thì tự đặt lại rồi chơi tiếp, còn trong phòng thì phải quét lại marker A.
         // Đang ở menu hoặc tạm dừng thì chờ tới khi người chơi quay lại sân.
         void OnCalibrationPhaseChanged(CalibrationPhase phase)
         {
             // Khi đóng scene, dịch vụ căn chỉnh có thể báo kết thúc sau khi giao diện đã bị hủy.
             if (_calibrationPanel == null || _arenaSetupPanel == null || _shootingHud == null || _weapons == null) return;
-            if (HasOrigin || _screen == AppScreen.Menu || _match.IsPaused) return;
-            Show(AppScreen.Calibration);
+            if (HasOrigin || _screen == AppScreen.Menu || _screen == AppScreen.Placing || _match.IsPaused) return;
+            if (_screen == AppScreen.Shooting && !_room.InRoom) PlaceArena();
+            else Show(AppScreen.Calibration);
         }
 
         // -----------------------------------------------------------------
@@ -354,7 +383,9 @@ namespace ARLaserTag.Bootstrap
             _arenaView.SetTargetsWithdrawn(_targetsWithdrawn);
             _arenaSetupPanel.SetInRoom(_targetsWithdrawn);
             _calibrationPanel.SetInRoom(_targetsWithdrawn);
-            if (_targetsWithdrawn) _calibration.ForgetFloorOrigin();
+            if (!_targetsWithdrawn) return;
+            _arenaSetup.DropAutomatic();
+            _calibration.ForgetFloorOrigin();
         }
 
         // -----------------------------------------------------------------
@@ -379,7 +410,7 @@ namespace ARLaserTag.Bootstrap
         {
             if (!HasOrigin)
             {
-                Show(AppScreen.Calibration);
+                PlaceArena();
                 return;
             }
             _match.Resume();

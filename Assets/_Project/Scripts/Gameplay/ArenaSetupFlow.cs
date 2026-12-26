@@ -53,6 +53,12 @@ namespace ARLaserTag.Gameplay
         /// <summary>Kích thước do chủ phòng quyết định, máy này không được sửa.</summary>
         public bool Locked { get; private set; }
 
+        /// <summary>
+        /// Sân do game tự đặt chứ người chơi không chọn. Biên của nó không ứng với khoảng trống nào trong phòng,
+        /// nên không vẽ biên và không cảnh báo.
+        /// </summary>
+        public bool Automatic { get; private set; }
+
         /// <summary>Gọi khi bước hoặc kích thước thay đổi.</summary>
         public event Action Changed;
 
@@ -82,6 +88,24 @@ namespace ARLaserTag.Gameplay
             Changed?.Invoke();
         }
 
+        /// <summary>Game vừa tự đặt gốc sân: dùng luôn kích thước hiện có, không hỏi người chơi.</summary>
+        public void ConfirmAutomatic()
+        {
+            _hasOrigin = true;
+            _confirmed = true;
+            Automatic = true;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Người chơi muốn tự chọn sân: quay về bước chỉnh nếu sân đang là sân tự đặt.</summary>
+        public void DropAutomatic()
+        {
+            if (!Automatic) return;
+            Automatic = false;
+            _confirmed = false;
+            Changed?.Invoke();
+        }
+
         /// <summary>Dùng kích thước của chủ phòng, coi như đã xác nhận.</summary>
         public void Lock(ArenaSize size)
         {
@@ -89,6 +113,7 @@ namespace ARLaserTag.Gameplay
             int length = Mathf.Clamp(Steps(size.Length - _settings.MinLengthMeters), 0, _maxLengthSteps);
             if (Locked && width == _widthSteps && length == _lengthSteps) return;
             Locked = true;
+            Automatic = false;
             _confirmed = true;
             _widthSteps = width;
             _lengthSteps = length;
@@ -108,6 +133,7 @@ namespace ARLaserTag.Gameplay
         {
             if (Locked || Step != ArenaSetupStep.Confirmed) return;
             _confirmed = false;
+            Automatic = false;
             Changed?.Invoke();
         }
 

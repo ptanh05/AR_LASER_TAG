@@ -2,13 +2,21 @@
 
 Giải thích các quyết định khó thấy khi chỉ đọc code. Cách chia module nằm ở `ARCHITECTURE.md`.
 
-## Đặt gốc sân trên sàn
+## Tự đặt sân khi chơi một mình
 
-Chơi một mình thì không cần marker. `ArPlaneDetector.TryGetFloor` tìm mặt phẳng ngang thấp nhất gần chỗ camera đang nhìn, thấp hơn camera ít nhất 0,8 m để không nhầm mặt bàn. Gốc sân nằm sau lưng người chơi 0,75 m, nên vừa đặt xong không bị báo sát biên. Máy yếu chỉ nhận ra từng mảng sàn nhỏ, nên một mảng cách chỗ nhìn không quá 1 m là đủ.
+`AutoArenaPlacer` gọi `PlaceAroundPlayer` ngay khi máy theo dõi tốt. Hàm này không chờ thấy sàn: nếu đã có mặt phẳng dưới chân thì dùng nó, chưa có thì coi sàn thấp hơn máy 1,4 m. Đoán lệch vài chục xăng-ti-mét chỉ làm mục tiêu cao hoặc thấp hơn chừng đó, còn bắt chờ thì phiền hơn nhiều.
+
+Mỗi ván đặt lại một lần, vì người chơi có thể đã đi chỗ khác. Sân đã tự chọn bằng Chỉnh sân hoặc marker thì được giữ (`ArenaSetupFlow.Automatic` là false).
+
+Sân tự đặt không vẽ biên và không cảnh báo: người chơi chưa hề xem khoảng trống đó có vừa phòng không, nên cảnh báo sẽ sai chỗ.
+
+## Đặt gốc sân trên sàn bằng tay
+
+`ArPlaneDetector.TryGetFloor` tìm mặt phẳng ngang thấp nhất gần chỗ camera đang nhìn, thấp hơn camera ít nhất 0,8 m để không nhầm mặt bàn. Gốc sân nằm sau lưng người chơi 0,75 m, nên vừa đặt xong không bị báo sát biên. Máy yếu chỉ nhận ra từng mảng sàn nhỏ, nên một mảng cách chỗ nhìn không quá 1 m là đủ.
 
 Gốc này chỉ có nghĩa trên một máy. Vào phòng nhiều người thì nó bị bỏ và mọi máy phải quét marker A.
 
-Quét mặt phẳng chỉ bật ở màn hình căn chỉnh. Nhận diện ảnh chỉ bật khi đang tìm hoặc lấy mẫu marker. AR Foundation giữ vị trí marker cũ khi tắt nhận diện, nên `ARMarkerTracker` chỉ tin ảnh đã được cập nhật kể từ lần bật gần nhất.
+Quét mặt phẳng chỉ bật ở màn hình căn chỉnh và lúc chờ tự đặt sân. Nhận diện ảnh chỉ bật khi đang tìm hoặc lấy mẫu marker. AR Foundation giữ vị trí marker cũ khi tắt nhận diện, nên `ARMarkerTracker` chỉ tin ảnh đã được cập nhật kể từ lần bật gần nhất.
 
 ## Đặt gốc sân bằng marker
 

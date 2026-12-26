@@ -454,7 +454,7 @@ Làm sau khi xong mục 12. Giữ nguyên marker A đã dán. Không cần marke
 
 ### 13.1 Đặt sân
 
-Chơi một mình thì không cần marker: hướng camera xuống sàn, bấm **Đặt sân ở đây**, rồi làm từ bước 2. Đo độ trôi và chơi nhiều người thì vẫn phải quét marker A.
+Chơi một mình thì game tự đặt sân, không phải làm mục này. Muốn đo thì vào **Tập tự do**, bấm nút tạm dừng rồi **Chỉnh sân** và **Đặt lại sân** để mở bảng căn chỉnh.
 
 1. Quét marker A như bước 1 và 2 của mục 12.3, rồi bấm **Đặt sân**.
 2. Nhìn đường viền màu cyan trên sàn thật, chỉnh chiều rộng và chiều dài cho vừa phòng, không để viền chạm tường hay đồ vật.

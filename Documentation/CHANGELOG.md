@@ -8,12 +8,15 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Chưa phát hành] — Sửa sau lần chơi thử đầu tiên trên điện thoại thật
 
 ### Thêm mới
-- Chơi một mình không cần marker: hướng camera xuống sàn rồi bấm Đặt sân ở đây. Chơi nhiều người vẫn quét marker A.
+- Chơi một mình không phải đặt sân: bấm chơi là game tự đặt sân quanh chỗ đang đứng rồi đếm ngược. Chơi nhiều người vẫn quét marker A.
+- Ai muốn tự chọn sân thì tạm dừng, bấm Chỉnh sân, rồi quét marker A hoặc bấm Đặt sân ở đây.
 - Bảng căn chỉnh có hình marker A, để biết cần quét hình nào.
 - `marker-a-man-hinh.html`: hiện marker A đúng cỡ thật trên màn hình laptop khi chưa có máy in.
 - `BuildOldPhoneApk`: bản riêng cho máy Android 9, chip 32-bit.
 
 ### Thay đổi
+- Sân do game tự đặt không vẽ đường viền và không cảnh báo ra khỏi sân, vì game không biết tường ở đâu. Sân tự chọn vẫn có cả hai.
+- Mất hẳn vị trí khi đang chơi một mình thì game tự đặt lại sân rồi chơi tiếp ván cũ, không mở bảng căn chỉnh nữa.
 - Nút Bắt đầu căn chỉnh đổi tên thành Quét marker A; nút Căn chỉnh lại thành Quét lại marker A.
 - Người trùng tên trong phòng được đánh số: Người chơi, Người chơi 2.
 - Chỉ quét mặt phẳng ở màn hình căn chỉnh và chỉ nhận diện ảnh khi đang tìm marker, để đỡ tốn máy.
@@ -27,11 +30,12 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Test EditMode | 875/875 đạt |
-| Test PlayMode bằng XR Simulation | 82/82 đạt |
+| Test EditMode | 883/883 đạt |
+| Test PlayMode bằng XR Simulation | 84/84 đạt |
 | Hai bản game riêng trên một máy tính | Đạt: cùng bảng điểm, tên hiện là Người chơi và Người chơi 2 |
 | Galaxy J5 Pro (Android 9), bản trước khi sửa | Chạy được: nhận marker A, chơi trọn trận 60 giây, vào phòng qua Wi-Fi; menu 60 FPS, lúc tìm marker 28 FPS |
-| Galaxy J5 Pro, bản này | Cài và mở được, hai nút mới hiện đúng, màn hình đặt sân và lúc tìm marker 28–29 FPS. **Chưa kiểm tra** việc đặt sân trên sàn thật và FPS khi đang bắn |
+| Galaxy J5 Pro, bản này | Đạt: bấm CHƠI NGAY, đồng ý cảnh báo là vào trận, không có bước đặt sân. Sân đặt xong trong khoảng 2 giây từ lúc AR chạy, chân mục tiêu nằm trên sàn. Khi đang bắn khoảng 30 FPS, khung chậm nhất 50 ms, pin 30,6 °C. **Chưa kiểm tra** trường hợp mất vị trí giữa trận trên máy này |
+| Galaxy J5 Pro, bản liền trước, bắn liên tục 6 phút | Trung bình 29,9 FPS, thấp nhất 26,5; pin từ 28,4 lên 30 °C |
 
 ---
 

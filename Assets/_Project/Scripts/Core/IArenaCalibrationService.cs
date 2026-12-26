@@ -73,6 +73,13 @@ namespace ARLaserTag.Core
         bool PlaceOnFloor();
 
         /// <summary>
+        /// Như <see cref="PlaceOnFloor"/> nhưng không đòi thấy sàn: chưa thấy thì đoán theo độ cao cầm máy.
+        /// Dùng để tự đặt sân cho người chơi một mình. Trả về false khi máy chưa theo dõi tốt,
+        /// đang lấy mẫu hoặc đang mất theo dõi.
+        /// </summary>
+        bool PlaceAroundPlayer();
+
+        /// <summary>
         /// Bắt đầu đo marker B. Trả về false và không làm gì nếu chưa căn chỉnh xong
         /// hoặc đang có một lần đo khác.
         /// </summary>

@@ -42,6 +42,8 @@ namespace ARLaserTag.AR
         [Header("Đặt sân trên sàn, không cần marker")]
         [SerializeField, Min(0f)] private float _minFloorDropMeters = 0.8f;
         [SerializeField, Min(0f)] private float _floorStandoffMeters = 0.75f;
+        [SerializeField, Min(0f)] private float _assumedFloorDropMeters = 1.4f;
+        [SerializeField, Min(0f)] private float _placeRetrySeconds = 1f;
 
         [Header("Đo độ trôi của gốc sân")]
         [SerializeField, Min(0f)] private float _maxDriftMeters = 0.1f;
@@ -82,6 +84,12 @@ namespace ARLaserTag.AR
 
         /// <summary>Mép gần của sân nằm sau lưng người chơi chừng này, để vừa đặt xong không bị báo sát biên.</summary>
         public float FloorStandoffMeters => _floorStandoffMeters;
+
+        /// <summary>Độ cao cầm máy khi đứng, dùng để đoán mặt sàn lúc máy chưa nhìn thấy sàn.</summary>
+        public float AssumedFloorDropMeters => _assumedFloorDropMeters;
+
+        /// <summary>Tự đặt sân bị hỏng thì chờ chừng này rồi thử lại.</summary>
+        public float PlaceRetrySeconds => _placeRetrySeconds;
 
         /// <summary>Gốc sân trôi quá mức này thì cần căn chỉnh lại.</summary>
         public float MaxDriftMeters => _maxDriftMeters;

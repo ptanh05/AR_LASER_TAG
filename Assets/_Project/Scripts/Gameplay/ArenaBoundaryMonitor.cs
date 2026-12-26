@@ -6,7 +6,7 @@ namespace ARLaserTag.Gameplay
 {
     /// <summary>
     /// Theo dõi vị trí người chơi so với biên sân mỗi khung hình. Chỉ hoạt động khi sân đã được
-    /// xác nhận và tọa độ đáng tin.
+    /// xác nhận và tọa độ đáng tin; sân do game tự đặt thì không có biên để cảnh báo.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ArenaBoundaryMonitor : MonoBehaviour
@@ -34,7 +34,7 @@ namespace ARLaserTag.Gameplay
             if (_boundary == null) return;
 
             BoundaryZone before = _boundary.Zone;
-            if (_flow.Step == ArenaSetupStep.Confirmed && _arena.IsReliable)
+            if (_flow.Step == ArenaSetupStep.Confirmed && !_flow.Automatic && _arena.IsReliable)
                 _boundary.Evaluate(_flow.Size, _arena.Frame.WorldToArena(_player.position));
             else
                 _boundary.Reset();

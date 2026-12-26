@@ -158,7 +158,24 @@ namespace ARLaserTag.AR
         /// <inheritdoc/>
         public bool PlaceOnFloor()
         {
-            if (_disposed || !TryGetFloorOrigin(out Pose origin)) return false;
+            return !_disposed && TryGetFloorOrigin(out Pose origin) && PlaceAt(origin);
+        }
+
+        /// <inheritdoc/>
+        public bool PlaceAroundPlayer()
+        {
+            if (_disposed || _tracking.Status.Quality != TrackingQuality.Good) return false;
+
+            Pose camera = _cameraWorldPose();
+            float floorY = camera.position.y - _settings.AssumedFloorDropMeters;
+            if (_floor != null && _floor.TryGetFloor(
+                new Ray(camera.position, Vector3.down), _settings.MinFloorDropMeters, out Vector3 floor))
+                floorY = floor.y;
+            return PlaceAt(OriginInFrontOf(camera, floorY));
+        }
+
+        private bool PlaceAt(Pose origin)
+        {
             BeginChange();
             try
             {
@@ -208,13 +225,20 @@ namespace ARLaserTag.AR
             if (!_floor.TryGetFloor(new Ray(camera.position, forward), _settings.MinFloorDropMeters, out Vector3 floor))
                 return false;
 
+            origin = OriginInFrontOf(camera, floor.y);
+            return true;
+        }
+
+        // Người chơi đứng ngay trong mép gần, sân trải ra theo hướng đang nhìn.
+        private Pose OriginInFrontOf(Pose camera, float floorY)
+        {
             // Máy càng chúc xuống thì forward càng mất hướng ngang; lúc đó cạnh trên của máy mới chỉ hướng.
+            Vector3 forward = camera.rotation * Vector3.forward;
             Vector3 heading = forward - camera.rotation * Vector3.up * forward.y;
             heading.y = 0f;
             Quaternion rotation = Quaternion.LookRotation(heading, Vector3.up);
-            Vector3 feet = new Vector3(camera.position.x, floor.y, camera.position.z);
-            origin = new Pose(feet - rotation * Vector3.forward * _settings.FloorStandoffMeters, rotation);
-            return true;
+            Vector3 feet = new Vector3(camera.position.x, floorY, camera.position.z);
+            return new Pose(feet - rotation * Vector3.forward * _settings.FloorStandoffMeters, rotation);
         }
 
         /// <inheritdoc/>

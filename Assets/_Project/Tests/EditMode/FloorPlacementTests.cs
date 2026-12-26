@@ -1,4 +1,5 @@
 using ARLaserTag.AR;
+using ARLaserTag.Bootstrap;
 using ARLaserTag.Core;
 using NUnit.Framework;
 using UnityEngine;
@@ -89,6 +90,65 @@ namespace ARLaserTag.Tests.EditMode
             Assert.IsFalse(_calibration.PlaceOnFloor(), "mất theo dõi");
             Assert.AreEqual(CalibrationPhase.NotStarted, _calibration.Phase);
             Assert.AreEqual(0, _anchors.CreateCallCount);
+        }
+
+        [TestCase(0f)]
+        [TestCase(-60f)]
+        [TestCase(80f)]
+        public void PlaceAroundPlayer_WorksWithoutSeeingTheFloor(float pitch)
+        {
+            _floor.Height = null;
+            _camera.rotation = Quaternion.Euler(0f, 90f, 0f) * Quaternion.Euler(pitch, 0f, 0f);
+            Assert.IsTrue(_calibration.PlaceAroundPlayer());
+
+            Assert.AreEqual(CalibrationPhase.Calibrated, _calibration.Phase);
+            Assert.IsFalse(_calibration.OriginFromMarker);
+            Pose origin = _anchors.LastCreatedPose;
+            var expected = new Vector3(2f - _settings.FloorStandoffMeters, -_settings.AssumedFloorDropMeters, 3f);
+            Assert.Less(Vector3.Distance(expected, origin.position), 1e-3f);
+            Assert.Less(Quaternion.Angle(Quaternion.Euler(0f, 90f, 0f), origin.rotation), 0.1f);
+        }
+
+        [Test]
+        public void PlaceAroundPlayer_UsesTheRealFloor_AndNeedsTracking()
+        {
+            _floor.Height = -1.1f;
+            _camera.rotation = Quaternion.identity; // nhìn ngang, sàn ở ngay dưới chân
+            Assert.IsTrue(_calibration.PlaceAroundPlayer());
+            Assert.AreEqual(-1.1f, _anchors.LastCreatedPose.position.y, 1e-3f);
+
+            _tracking.Set(TrackingStatus.Lost(TrackingIssue.InsufficientFeatures));
+            Assert.IsFalse(_calibration.PlaceAroundPlayer());
+            Assert.AreEqual(1, _anchors.CreateCallCount);
+        }
+
+        [Test]
+        public void AutoPlacer_WaitsForAnchor_AndDoesNotHammerAfterFailure()
+        {
+            var late = new FakeLateAnchorFactory();
+            Build(late);
+            var placer = new AutoArenaPlacer(_calibration, 1f);
+            placer.Begin();
+            Assert.IsFalse(placer.Tick(k_Tick), "đang chờ anchor");
+            Assert.IsFalse(placer.Tick(k_Tick));
+            late.Fail();
+            Assert.IsFalse(placer.Tick(k_Tick));
+            Assert.AreEqual(CalibrationPhase.Failed, _calibration.Phase, "chưa tới lúc thử lại");
+
+            for (int i = 0; i < 12; i++) Assert.IsFalse(placer.Tick(k_Tick));
+            Assert.AreEqual(CalibrationPhase.Sampling, _calibration.Phase, "đã thử lại");
+            late.Complete();
+            Assert.IsTrue(placer.Tick(k_Tick));
+        }
+
+        [Test]
+        public void AutoPlacer_ReplacesAnOldOrigin()
+        {
+            CalibrateWithMarker();
+            var placer = new AutoArenaPlacer(_calibration, 1f);
+            placer.Begin();
+            Assert.IsTrue(placer.Tick(k_Tick));
+            Assert.IsFalse(_calibration.OriginFromMarker, "không được dùng lại sân cũ");
         }
 
         [Test]

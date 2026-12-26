@@ -34,6 +34,36 @@ namespace ARLaserTag.Tests.EditMode
             _boundary = new ArenaBoundary(_settings);
         }
 
+        // ── Sân tự đặt ───────────────────────────────────────────────────────
+
+        [Test]
+        public void AutomaticArena_KeepsSize_UntilThePlayerChoosesOne()
+        {
+            _flow.SetHasOrigin(true);
+            _flow.ResizeWidth(1);
+            float width = _flow.Size.Width;
+            _flow.ConfirmAutomatic();
+            Assert.AreEqual(ArenaSetupStep.Confirmed, _flow.Step);
+            Assert.IsTrue(_flow.Automatic);
+            Assert.AreEqual(width, _flow.Size.Width, k_Eps);
+
+            _flow.DropAutomatic();
+            Assert.AreEqual(ArenaSetupStep.Adjusting, _flow.Step);
+            _flow.Confirm();
+            Assert.IsFalse(_flow.Automatic);
+            _flow.DropAutomatic();
+            Assert.AreEqual(ArenaSetupStep.Confirmed, _flow.Step, "sân tự chọn thì không bị bỏ");
+        }
+
+        [Test]
+        public void AutomaticArena_EndsWhenTheHostLocksTheSize()
+        {
+            _flow.ConfirmAutomatic();
+            _flow.Lock(_size);
+            Assert.IsFalse(_flow.Automatic, "trong phòng phải có cảnh báo biên");
+            Assert.AreEqual(ArenaSetupStep.Confirmed, _flow.Step);
+        }
+
         // ── Bố cục ───────────────────────────────────────────────────────────
 
         private IEnumerable<ArenaSize> AllowedSizes()

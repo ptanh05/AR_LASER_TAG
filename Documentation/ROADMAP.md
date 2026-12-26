@@ -2,7 +2,7 @@
 
 Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo. Ngày 25/12/2026 Developer đã duyệt trước toàn bộ các milestone, nên không phải chờ duyệt từng bước.
 
-**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1, phần A của M2 đến M9 và M13, và M11 đã xong phần code và kiểm thử trên máy tính. Ngày 26/12/2026 bản thử chạy được trên một Galaxy J5 Pro: nhận marker, chơi trọn một trận, vào phòng qua Wi-Fi. Còn thiếu: đo FPS khi đang bắn, đo độ trôi, và trận thật giữa hai điện thoại.
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1, phần A của M2 đến M9 và M13, và M11 đã xong phần code và kiểm thử trên máy tính. Ngày 26/12/2026 bản thử chạy được trên một Galaxy J5 Pro: nhận marker, chơi trọn một trận, vào phòng qua Wi-Fi. Khi đang bắn máy này giữ khoảng 30 FPS. Còn thiếu: đo độ trôi, đo nóng máy lâu, và trận thật giữa hai điện thoại.
 
 ---
 

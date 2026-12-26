@@ -124,9 +124,16 @@ namespace ARLaserTag.Gameplay
             PlaceEdge(_leftEdge, new Vector3(-halfWidth, 0f, size.Length * 0.5f), alongX: false, size.Length);
             PlaceEdge(_rightEdge, new Vector3(halfWidth, 0f, size.Length * 0.5f), alongX: false, size.Length);
 
+            bool showEdges = !Flow.Automatic;
+            _nearEdge.gameObject.SetActive(showEdges);
+            _farEdge.gameObject.SetActive(showEdges);
+            _leftEdge.gameObject.SetActive(showEdges);
+            _rightEdge.gameObject.SetActive(showEdges);
+
             for (int i = 0; i < _cornerPosts.Length; i++)
             {
                 Transform post = _cornerPosts[i];
+                post.gameObject.SetActive(showEdges);
                 post.localPosition = new Vector3(
                     i % 2 == 0 ? -halfWidth : halfWidth,
                     post.localScale.y * 0.5f,

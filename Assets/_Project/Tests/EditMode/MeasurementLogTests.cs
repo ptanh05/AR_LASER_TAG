@@ -56,6 +56,7 @@ namespace ARLaserTag.Tests.EditMode
             public bool FloorInView => false;
             public bool OriginFromMarker => true;
             public bool PlaceOnFloor() => false;
+            public bool PlaceAroundPlayer() => false;
 
             // MeasurementLog không dùng ba sự kiện này.
             public event Action<DriftResult> DriftMeasured { add { } remove { } }

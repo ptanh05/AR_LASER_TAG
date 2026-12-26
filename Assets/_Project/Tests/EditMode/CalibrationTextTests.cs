@@ -365,6 +365,7 @@ namespace ARLaserTag.Tests.EditMode
             public bool FloorInView => false;
             public bool OriginFromMarker => true;
             public bool PlaceOnFloor() => false;
+            public bool PlaceAroundPlayer() => false;
             public event Action<CalibrationPhase> PhaseChanged { add { } remove { } }
             public event Action Changed { add { } remove { } }
             public event Action<MarkerCheckResult> MarkerChecked { add { } remove { } }

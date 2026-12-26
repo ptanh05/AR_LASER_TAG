@@ -140,8 +140,13 @@ namespace ARLaserTag.Tests.PlayMode
 
             // Đứng cạnh marker, nhìn chếch xuống sàn về hướng 90 độ.
             Vector3 standing = k_MarkerAPos + new Vector3(0f, 1.4f, 0f);
-            yield return SetCameraWorldPose(standing, Quaternion.Euler(60f, 90f, 0f));
-            yield return WaitUntilOrFail(() => place.interactable, k_TimeoutPlane, "Phải thấy sàn");
+            Quaternion looking = Quaternion.Euler(60f, 90f, 0f);
+            // Bộ giả lập chỉ quét tiếp khi camera nhúc nhích, nên phải rung nhẹ như tay người cầm.
+            float start = Time.unscaledTime;
+            for (int i = 0; !place.interactable && Time.unscaledTime - start < k_TimeoutPlane; i++)
+                yield return SetCameraWorldPose(standing + Vector3.up * (0.03f * (i % 2)), looking);
+            Assert.IsTrue(place.interactable, "[ARLT] Phải thấy sàn");
+            yield return SetCameraWorldPose(standing, looking);
             AssertPanelShows(_calibrationPanel, "Đã thấy sàn");
 
             place.onClick.Invoke();
