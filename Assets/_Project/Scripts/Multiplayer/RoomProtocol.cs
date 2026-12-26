@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ARLaserTag.Gameplay;
+using ARLaserTag.Player;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -151,7 +152,8 @@ namespace ARLaserTag.Multiplayer
                 reader.ReadValueSafe(out double respawnAt);
                 reader.ReadValueSafe(out double protectedUntil);
                 p.Slot = slot;
-                p.Name = name;
+                // Máy chủ phòng có thể là bản game bị sửa, nên lọc lại thẻ định dạng chữ trong tên.
+                p.Name = PlayerDataService.CleanName(name);
                 p.Avatar = avatar;
                 p.Primary = primary;
                 p.Secondary = secondary;

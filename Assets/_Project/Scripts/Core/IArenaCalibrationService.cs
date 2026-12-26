@@ -2,7 +2,7 @@ using System;
 
 namespace ARLaserTag.Core
 {
-    /// <summary>Đặt gốc sân bằng marker A, đo sai số thật bằng marker B và đo độ trôi của gốc sân.</summary>
+    /// <summary>Đặt gốc sân bằng marker A hoặc ngay trên mặt sàn, đo sai số thật bằng marker B và đo độ trôi của gốc sân.</summary>
     public interface IArenaCalibrationService
     {
         CalibrationPhase Phase { get; }
@@ -34,8 +34,18 @@ namespace ARLaserTag.Core
 
         /// <summary>
         /// Vừa phục hồi sau khi mất theo dõi và chưa kiểm tra lại, nên gốc sân có thể đã lệch.
+        /// Luôn false khi sân đặt trên sàn, vì khi đó không có marker nào để kiểm tra.
         /// </summary>
         bool VerificationSuggested { get; }
+
+        /// <summary>Camera đang nhìn vào mặt sàn đã phát hiện, tức <see cref="PlaceOnFloor"/> dùng được.</summary>
+        bool FloorInView { get; }
+
+        /// <summary>
+        /// Gốc sân hiện tại lấy từ marker A. False khi sân đặt trên sàn: gốc đó chỉ có nghĩa trên máy này,
+        /// không dùng chung được với máy khác.
+        /// </summary>
+        bool OriginFromMarker { get; }
 
         /// <summary>Gọi sau khi <see cref="Phase"/> và <see cref="FailureReason"/> đã được cập nhật.</summary>
         event Action<CalibrationPhase> PhaseChanged;
@@ -54,6 +64,13 @@ namespace ARLaserTag.Core
         /// khi đang tìm marker, đang lấy mẫu hoặc đang mất theo dõi.
         /// </summary>
         bool StartCalibration();
+
+        /// <summary>
+        /// Đặt gốc sân ngay trên mặt sàn dưới chân người chơi, hướng theo camera; không cần marker.
+        /// Gốc sân cũ bị bỏ. Trả về false và không làm gì khi chưa nhìn thấy sàn, đang lấy mẫu
+        /// hoặc đang mất theo dõi.
+        /// </summary>
+        bool PlaceOnFloor();
 
         /// <summary>
         /// Bắt đầu đo marker B. Trả về false và không làm gì nếu chưa căn chỉnh xong

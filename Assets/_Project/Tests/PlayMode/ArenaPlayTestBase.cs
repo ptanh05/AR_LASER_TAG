@@ -73,7 +73,7 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.IsNull(FindVisibleContent(_setupPanel), "[ARLT] Phần đặt sân phải ẩn khi chưa căn chỉnh.");
 
             yield return MoveAboveMarker(k_MarkerAPos);
-            Click(_calibrationPanel, "Bắt đầu căn chỉnh");
+            Click(_calibrationPanel, "Quét marker A");
             yield return WaitUntilOrFail(
                 () => _calibration.Calibration.Phase == CalibrationPhase.Calibrated,
                 k_TimeoutCalibration, "Phải căn chỉnh xong");

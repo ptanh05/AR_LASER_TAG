@@ -8,6 +8,9 @@ namespace ARLaserTag.AR
         /// <summary>Bật nhận diện marker. Gọi nhiều lần không sao.</summary>
         void StartDetection();
 
+        /// <summary>Tắt nhận diện marker để máy đỡ nặng. Gọi nhiều lần không sao.</summary>
+        void StopDetection();
+
         /// <summary>
         /// Trả về true nếu marker đang được theo dõi đầy đủ ngay lúc này. Vị trí cũ
         /// (marker đã khuất) không được tính.

@@ -26,6 +26,7 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private Button _confirmButton;
         [SerializeField] private Button _editButton;
         [SerializeField] private Button _markerButton;
+        [SerializeField] private TMP_Text _markerText;
         [SerializeField] private Button _playButton;
         [SerializeField] private TMP_Text _playText;
 
@@ -44,7 +45,7 @@ namespace ARLaserTag.Bootstrap
         private bool _open;
         private bool _inRoom;
 
-        /// <summary>Người chơi muốn mở phần căn chỉnh và kiểm tra marker.</summary>
+        /// <summary>Người chơi muốn mở phần căn chỉnh để đặt lại sân hoặc kiểm tra marker.</summary>
         public event Action MarkerRequested;
 
         /// <summary>Người chơi muốn bắt đầu bắn; chỉ xảy ra khi sân đã được xác nhận.</summary>
@@ -115,7 +116,8 @@ namespace ARLaserTag.Bootstrap
             bool adjusting = tracked && step == ArenaSetupStep.Adjusting;
 
             _instructionText.text = ArenaSetupText.Instruction(
-                step, _calibration.Phase, _calibration.FailureReason, _calibration.VerificationSuggested);
+                step, _calibration.Phase, _calibration.FailureReason, _calibration.VerificationSuggested,
+                _calibration.OriginFromMarker);
 
             ArenaSize size = _flow.Size;
             _widthText.text = ArenaSetupText.Width(size.Width);
@@ -131,6 +133,7 @@ namespace ARLaserTag.Bootstrap
             _editButton.gameObject.SetActive(confirmed && !_flow.Locked);
             _playText.text = _inRoom ? "Xong" : "Bắt đầu tập bắn";
             _playButton.gameObject.SetActive(confirmed);
+            _markerText.text = ArenaSetupText.OriginButton(_calibration.OriginFromMarker);
             _markerButton.gameObject.SetActive(tracked);
         }
 

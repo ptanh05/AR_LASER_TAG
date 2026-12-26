@@ -75,11 +75,19 @@ namespace ARLaserTag.Editor
             checkBtn.GetComponentInChildren<TextMeshProUGUI>().fontSize = 32f;
             var driftBtn = BuildRowButton(tapeRow, "Đo độ trôi", SecondaryColor, "DriftButton");
 
-            // Hàng lệnh: Bắt đầu / Căn chỉnh lại | Đặt sân
+            // Hàng lệnh: Đặt sân ở đây | Quét marker A | Đặt sân
             var buttonRow = BuildRow("ButtonRow", content.transform);
-            var startBtn = BuildRowButton(buttonRow, "Bắt đầu căn chỉnh", AccentColor, "StartButton");
+            var floorBtn = BuildRowButton(buttonRow, "Đặt sân ở đây", AccentColor, "FloorButton");
+            var startBtn = BuildRowButton(buttonRow, "Quét marker A", SecondaryColor, "StartButton");
             var startBtnLabel = startBtn.GetComponentInChildren<TextMeshProUGUI>();
             var continueBtn = BuildRowButton(buttonRow, "Đặt sân", AccentColor, "ContinueButton");
+
+            // Hình marker A đứng ngay trên thanh, để người chơi biết phải tìm hình nào.
+            Image picture = BuildImage("MarkerPicture", content.transform, UiSprite("UI_MarkerA"), Color.white);
+            picture.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            Place(picture.rectTransform, TopLeft, new Vector2(24f, 16f), new Vector2(216f, 300f));
+            picture.rectTransform.pivot = Vector2.zero;
+            picture.rectTransform.anchoredPosition = new Vector2(24f, 16f);
 
             content.SetActive(false);
 
@@ -88,7 +96,9 @@ namespace ARLaserTag.Editor
                 ("_content", content), ("_instructionText", instructionTmp), ("_resultText", resultTmp),
                 ("_startButton", startBtn), ("_startButtonLabel", startBtnLabel), ("_checkButton", checkBtn),
                 ("_tapeRow", tapeRow.gameObject), ("_tapeMinusButton", tapeMinusBtn), ("_tapeText", tapeTmp),
-                ("_tapePlusButton", tapePlusBtn), ("_driftButton", driftBtn), ("_continueButton", continueBtn));
+                ("_tapePlusButton", tapePlusBtn), ("_driftButton", driftBtn), ("_continueButton", continueBtn),
+                ("_continueText", continueBtn.GetComponentInChildren<TextMeshProUGUI>()),
+                ("_floorButton", floorBtn), ("_markerPicture", picture.gameObject));
             return panel;
         }
 
@@ -144,6 +154,7 @@ namespace ARLaserTag.Editor
             SetObjectProp(so, "_confirmButton",     confirmBtn);
             SetObjectProp(so, "_editButton",        editBtn);
             SetObjectProp(so, "_markerButton",      markerBtn);
+            SetObjectProp(so, "_markerText",        markerBtn.GetComponentInChildren<TextMeshProUGUI>());
             SetObjectProp(so, "_playButton",        playBtn);
             SetObjectProp(so, "_playText",          playBtn.GetComponentInChildren<TextMeshProUGUI>());
             SetObjectProp(so, "_boundaryBanner",    bannerImg);

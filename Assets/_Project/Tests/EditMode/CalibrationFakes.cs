@@ -104,6 +104,7 @@ namespace ARLaserTag.Tests.EditMode
         public bool DetectionStarted { get; private set; }
 
         public void StartDetection() => DetectionStarted = true;
+        public void StopDetection() => DetectionStarted = false;
 
         /// <summary>Đặt marker tại vị trí cho sẵn và đánh dấu là đang thấy.</summary>
         public void SetMarker(string name, Pose pose) => _state[name] = (true, pose);
@@ -121,6 +122,26 @@ namespace ARLaserTag.Tests.EditMode
 
             worldPose = default;
             return false;
+        }
+    }
+
+    // ---------------------------------------------------------------------------
+    // FakeFloor
+    // ---------------------------------------------------------------------------
+
+    /// <summary>Sàn giả rộng vô hạn ở một độ cao; <c>Height = null</c> là chưa phát hiện sàn.</summary>
+    internal sealed class FakeFloor : IFloorProbe
+    {
+        public float? Height { get; set; } = 0f;
+
+        public bool TryGetFloor(Ray view, float minDropMeters, out Vector3 worldPoint)
+        {
+            worldPoint = default;
+            if (!Height.HasValue || view.direction.y >= 0f) return false;
+            float drop = view.origin.y - Height.Value;
+            if (drop < minDropMeters) return false;
+            worldPoint = view.origin + view.direction * (drop / -view.direction.y);
+            return true;
         }
     }
 

@@ -34,7 +34,7 @@ AppBootstrap.Awake      tạo hồ sơ, menu; chưa động tới camera
   MenuFlow              khởi động → trang chủ → chọn chế độ, súng → cảnh báo an toàn
   AppBootstrap          người chơi đồng ý → nối các phần AR
     ARSessionManager    kiểm tra máy → xin quyền camera → chạy phiên AR
-    CalibrationFlow     quét marker → lọc mẫu → neo gốc sân
+    CalibrationFlow     đặt trên sàn, hoặc quét marker → lọc mẫu → neo gốc sân
     ArenaSetupFlow      chọn cỡ sân → xác nhận
     MatchController     đếm ngược → chơi → kết quả → lưu
 ```
@@ -43,7 +43,7 @@ Phiên AR vẫn chạy khi quay về menu, nên ván sau dùng lại sân đã �
 
 ## Hệ tọa độ sân
 
-Mỗi điện thoại có gốc tọa độ AR riêng, đặt ngẫu nhiên ở nơi ứng dụng khởi động. Vì vậy gameplay không dùng tọa độ AR mà dùng tọa độ sân: gốc là marker trên sàn, đơn vị mét. `ArenaCoordinateSystem` đổi qua lại giữa hai hệ. Khi ARCore chỉnh lại vị trí, chỉ có gốc sân dịch chuyển, mục tiêu vẫn đứng yên so với sàn.
+Mỗi điện thoại có gốc tọa độ AR riêng, đặt ngẫu nhiên ở nơi ứng dụng khởi động. Vì vậy gameplay không dùng tọa độ AR mà dùng tọa độ sân: gốc là marker A, hoặc điểm người chơi chọn trên sàn khi chơi một mình; đơn vị mét. `ArenaCoordinateSystem` đổi qua lại giữa hai hệ. Khi ARCore chỉnh lại vị trí, chỉ có gốc sân dịch chuyển, mục tiêu vẫn đứng yên so với sàn.
 
 Đây cũng là nền cho chơi nhiều người: các máy quét cùng một marker thì có chung hệ tọa độ sân.
 

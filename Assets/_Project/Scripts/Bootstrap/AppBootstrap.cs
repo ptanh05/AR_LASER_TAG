@@ -85,6 +85,10 @@ namespace ARLaserTag.Bootstrap
         void Start()
         {
             Application.targetFrameRate = _menuFrameRate;
+
+            // Lấy stack trace cho từng dòng nhật ký thông tin làm khựng máy yếu; cảnh báo và lỗi vẫn giữ.
+            if (!Debug.isDebugBuild) Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+
             var player = new PlayerDataService(new SaveStore(SaveFolderForTests ?? Application.persistentDataPath));
             _context = new MenuContext(new TextCatalog(_textFile.text), player, _weaponSettings, _matchSettings);
             foreach (LocalizedLabel label in _canvas.GetComponentsInChildren<LocalizedLabel>(true))
@@ -252,6 +256,8 @@ namespace ARLaserTag.Bootstrap
             else _music.Play(screen == AppScreen.Shooting ? MusicTrack.Battle : MusicTrack.None);
 
             if (!_arStarted) return;
+            // Mặt phẳng chỉ dùng để đặt gốc sân, nên tắt quét khi chơi cho máy đỡ nặng.
+            _planeDetector.SetDetecting(screen == AppScreen.Calibration);
             _calibrationPanel.SetOpen(screen == AppScreen.Calibration);
             _arenaSetupPanel.SetOpen(screen == AppScreen.ArenaSetup);
             _sessionStatusPanel.SetOpen(screen == AppScreen.Calibration || screen == AppScreen.ArenaSetup);
@@ -290,7 +296,7 @@ namespace ARLaserTag.Bootstrap
             _menu.ShowHome();
         }
 
-        // Gốc sân không còn thì người chơi phải quét lại marker, nên mở lại phần căn chỉnh.
+        // Gốc sân không còn thì người chơi phải đặt lại, nên mở lại phần căn chỉnh.
         // Đang ở menu hoặc tạm dừng thì chờ tới khi người chơi quay lại sân.
         void OnCalibrationPhaseChanged(CalibrationPhase phase)
         {
@@ -340,13 +346,15 @@ namespace ARLaserTag.Bootstrap
             else PauseMatch();
         }
 
-        // Trong phòng thì cất mục tiêu tập bắn, kích thước sân theo chủ phòng.
+        // Trong phòng thì cất mục tiêu tập bắn, kích thước sân theo chủ phòng và gốc sân phải lấy từ marker A.
         void SyncTargets()
         {
             if (!_arStarted || _targetsWithdrawn == _room.InRoom) return;
             _targetsWithdrawn = _room.InRoom;
             _arenaView.SetTargetsWithdrawn(_targetsWithdrawn);
             _arenaSetupPanel.SetInRoom(_targetsWithdrawn);
+            _calibrationPanel.SetInRoom(_targetsWithdrawn);
+            if (_targetsWithdrawn) _calibration.ForgetFloorOrigin();
         }
 
         // -----------------------------------------------------------------

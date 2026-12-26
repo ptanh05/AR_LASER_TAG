@@ -2,6 +2,14 @@
 
 Giải thích các quyết định khó thấy khi chỉ đọc code. Cách chia module nằm ở `ARCHITECTURE.md`.
 
+## Đặt gốc sân trên sàn
+
+Chơi một mình thì không cần marker. `ArPlaneDetector.TryGetFloor` tìm mặt phẳng ngang thấp nhất gần chỗ camera đang nhìn, thấp hơn camera ít nhất 0,8 m để không nhầm mặt bàn. Gốc sân nằm sau lưng người chơi 0,75 m, nên vừa đặt xong không bị báo sát biên. Máy yếu chỉ nhận ra từng mảng sàn nhỏ, nên một mảng cách chỗ nhìn không quá 1 m là đủ.
+
+Gốc này chỉ có nghĩa trên một máy. Vào phòng nhiều người thì nó bị bỏ và mọi máy phải quét marker A.
+
+Quét mặt phẳng chỉ bật ở màn hình căn chỉnh. Nhận diện ảnh chỉ bật khi đang tìm hoặc lấy mẫu marker. AR Foundation giữ vị trí marker cũ khi tắt nhận diện, nên `ARMarkerTracker` chỉ tin ảnh đã được cập nhật kể từ lần bật gần nhất.
+
 ## Đặt gốc sân bằng marker
 
 1. ARCore báo vị trí marker A liên tục, nhưng từng lần đọc bị rung. `ArenaCalibration` gom 30 mẫu, mỗi 0,1 giây một mẫu.

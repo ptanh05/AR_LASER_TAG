@@ -35,7 +35,10 @@ namespace ARLaserTag.Tests.EditMode
             Assert.IsNotNull(font);
             foreach (ArenaSetupStep step in Enum.GetValues(typeof(ArenaSetupStep)))
                 foreach (CalibrationPhase phase in Enum.GetValues(typeof(CalibrationPhase)))
+                {
                     AssertDrawable(font, ArenaSetupText.Instruction(step, phase, CalibrationFailureReason.None, true));
+                    AssertDrawable(font, ArenaSetupText.Instruction(step, phase, CalibrationFailureReason.None, false, false));
+                }
             AssertDrawable(font, ArenaSetupText.Boundary(BoundaryZone.NearEdge));
             AssertDrawable(font, ArenaSetupText.Boundary(BoundaryZone.Outside));
             Assert.IsNull(ArenaSetupText.Boundary(BoundaryZone.Inside));
@@ -54,6 +57,15 @@ namespace ARLaserTag.Tests.EditMode
             string text = ArenaSetupText.Instruction(
                 ArenaSetupStep.Confirmed, CalibrationPhase.Suspended, CalibrationFailureReason.None, false);
             Assert.AreEqual(CalibrationText.ForPhase(CalibrationPhase.Suspended, CalibrationFailureReason.None), text);
+        }
+
+        [Test]
+        public void FloorOrigin_NeverMentionsTheMarker()
+        {
+            foreach (ArenaSetupStep step in System.Enum.GetValues(typeof(ArenaSetupStep)))
+                StringAssert.DoesNotContain("marker", ArenaSetupText.Instruction(
+                    step, CalibrationPhase.Calibrated, CalibrationFailureReason.None, false, false));
+            StringAssert.DoesNotContain("marker", ArenaSetupText.OriginButton(false));
         }
 
         [Test]

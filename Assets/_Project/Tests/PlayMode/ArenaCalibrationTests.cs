@@ -72,12 +72,12 @@ namespace ARLaserTag.Tests.PlayMode
                 k_TimeoutPlane,
                 "Phải phát hiện ít nhất một mặt phẳng ngang trên sàn");
 
-            // Bấm nút "Bắt đầu căn chỉnh"
-            var startBtn = FindButtonByLabel(calibPanel, "Bắt đầu căn chỉnh");
+            // Bấm nút "Quét marker A"
+            var startBtn = FindButtonByLabel(calibPanel, "Quét marker A");
             Assert.IsNotNull(startBtn,
-                "[ARLT] Không tìm thấy nút 'Bắt đầu căn chỉnh' (phase NotStarted yêu cầu nút này).");
+                "[ARLT] Không tìm thấy nút 'Quét marker A' (phase NotStarted yêu cầu nút này).");
             Assert.IsTrue(startBtn.gameObject.activeInHierarchy,
-                "[ARLT] Nút 'Bắt đầu căn chỉnh' phải hiển thị ở phase NotStarted.");
+                "[ARLT] Nút 'Quét marker A' phải hiển thị ở phase NotStarted.");
 
             startBtn.onClick.Invoke();
             yield return null;
@@ -132,8 +132,8 @@ namespace ARLaserTag.Tests.PlayMode
             // ── Bước 1: Căn chỉnh bằng marker A ──
             yield return MoveAboveMarker(k_MarkerAPos);
 
-            var startBtn = FindButtonByLabel(calibPanel, "Bắt đầu căn chỉnh");
-            Assert.IsNotNull(startBtn, "[ARLT] Không tìm thấy nút 'Bắt đầu căn chỉnh'.");
+            var startBtn = FindButtonByLabel(calibPanel, "Quét marker A");
+            Assert.IsNotNull(startBtn, "[ARLT] Không tìm thấy nút 'Quét marker A'.");
             startBtn.onClick.Invoke();
             yield return null;
 
@@ -225,8 +225,8 @@ namespace ARLaserTag.Tests.PlayMode
             // ── Căn chỉnh bằng marker A ──
             yield return MoveAboveMarker(k_MarkerAPos);
 
-            var startBtn = FindButtonByLabel(calibPanel, "Bắt đầu căn chỉnh");
-            Assert.IsNotNull(startBtn, "[ARLT] Không tìm thấy nút 'Bắt đầu căn chỉnh'.");
+            var startBtn = FindButtonByLabel(calibPanel, "Quét marker A");
+            Assert.IsNotNull(startBtn, "[ARLT] Không tìm thấy nút 'Quét marker A'.");
             startBtn.onClick.Invoke();
             yield return null;
 
@@ -262,7 +262,7 @@ namespace ARLaserTag.Tests.PlayMode
 
         // ---------------------------------------------------------------------------
         // Bài 4: Fake ITrackingMonitor – mất → Suspended, phục hồi → Calibrated,
-        //         mất quá hạn → NeedsRescan. Nút hiển thị "Căn chỉnh lại".
+        //         mất quá hạn → NeedsRescan. Nút hiển thị "Quét lại marker A".
         // ---------------------------------------------------------------------------
 
         [UnityTest]
@@ -295,8 +295,8 @@ namespace ARLaserTag.Tests.PlayMode
             // ── Căn chỉnh bằng marker A ──
             yield return MoveAboveMarker(k_MarkerAPos);
 
-            var startBtn = FindButtonByLabel(calibPanel, "Bắt đầu căn chỉnh");
-            Assert.IsNotNull(startBtn, "[ARLT] Không tìm thấy nút 'Bắt đầu căn chỉnh'.");
+            var startBtn = FindButtonByLabel(calibPanel, "Quét marker A");
+            Assert.IsNotNull(startBtn, "[ARLT] Không tìm thấy nút 'Quét marker A'.");
             startBtn.onClick.Invoke();
             yield return null;
 
@@ -343,12 +343,12 @@ namespace ARLaserTag.Tests.PlayMode
                 waitTime + k_TimeoutPhase,
                 $"Phase phải chuyển sang NeedsRescan sau {k_ShortRecovery}s mất theo dõi");
 
-            // Nút phải hiển thị "Căn chỉnh lại"
-            var rescanBtn = FindButtonByLabel(calibPanel, "Căn chỉnh lại");
+            // Nút phải hiển thị "Quét lại marker A"
+            var rescanBtn = FindButtonByLabel(calibPanel, "Quét lại marker A");
             Assert.IsNotNull(rescanBtn,
-                "[ARLT] Nút 'Căn chỉnh lại' phải xuất hiện khi phase là NeedsRescan.");
+                "[ARLT] Nút 'Quét lại marker A' phải xuất hiện khi phase là NeedsRescan.");
             Assert.IsTrue(rescanBtn.gameObject.activeInHierarchy,
-                "[ARLT] Nút 'Căn chỉnh lại' phải hiển thị (activeInHierarchy).");
+                "[ARLT] Nút 'Quét lại marker A' phải hiển thị (activeInHierarchy).");
         }
 
         // ---------------------------------------------------------------------------
@@ -376,10 +376,10 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.AreEqual(CalibrationPhase.NotStarted, calibBehaviour.Calibration.Phase,
                 "[ARLT] Phase phải là NotStarted ban đầu.");
 
-            var startBtn = FindButtonByLabel(calibPanel, "Bắt đầu căn chỉnh");
-            Assert.IsNotNull(startBtn, "[ARLT] Nút 'Bắt đầu căn chỉnh' phải tồn tại ở NotStarted.");
+            var startBtn = FindButtonByLabel(calibPanel, "Quét marker A");
+            Assert.IsNotNull(startBtn, "[ARLT] Nút 'Quét marker A' phải tồn tại ở NotStarted.");
             Assert.IsTrue(startBtn.gameObject.activeInHierarchy,
-                "[ARLT] Nút 'Bắt đầu căn chỉnh' phải hiển thị ở NotStarted.");
+                "[ARLT] Nút 'Quét marker A' phải hiển thị ở NotStarted.");
 
             var checkBtn = FindButtonByLabel(calibPanel, "Kiểm tra bằng marker B");
             bool checkHidden = checkBtn == null || !checkBtn.gameObject.activeInHierarchy;
@@ -395,17 +395,21 @@ namespace ARLaserTag.Tests.PlayMode
                 k_TimeoutPhase,
                 "Phase phải chuyển sang SearchingMarker sau khi bấm nút");
 
-            var startBtnDuringSearch = FindButtonByLabel(calibPanel, "Bắt đầu căn chỉnh");
+            var startBtnDuringSearch = FindButtonByLabel(calibPanel, "Quét marker A");
             bool startHiddenDuringSearch = startBtnDuringSearch == null
                 || !startBtnDuringSearch.gameObject.activeInHierarchy;
             Assert.IsTrue(startHiddenDuringSearch,
                 "[ARLT] Nút Start phải ẩn khi đang SearchingMarker.");
 
+            // Chơi một mình thì vẫn đổi ý được: đặt sân trên sàn thay vì tìm marker. Trong phòng thì không.
+            Assert.IsTrue(FindButtonByLabel(calibPanel, "Đặt sân ở đây").gameObject.activeInHierarchy);
+            calibPanel.SetInRoom(true);
+
             // Hàng nút trống phải thu lại, nếu không nó che hình camera đúng lúc cần nhìn marker.
             yield return null;
             var buttonRow = (RectTransform)startBtn.transform.parent;
             Assert.AreEqual(0f, buttonRow.rect.height, 0.5f,
-                "[ARLT] Hàng nút không được chiếm chỗ khi cả hai nút đã ẩn.");
+                "[ARLT] Hàng nút không được chiếm chỗ khi mọi nút đã ẩn.");
         }
 
         // ---------------------------------------------------------------------------

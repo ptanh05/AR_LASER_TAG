@@ -362,6 +362,9 @@ namespace ARLaserTag.Tests.EditMode
             public MarkerCheckResult? LastCheck { get; set; }
             public DriftResult? LastDrift { get; set; }
             public bool VerificationSuggested => false;
+            public bool FloorInView => false;
+            public bool OriginFromMarker => true;
+            public bool PlaceOnFloor() => false;
             public event Action<CalibrationPhase> PhaseChanged { add { } remove { } }
             public event Action Changed { add { } remove { } }
             public event Action<MarkerCheckResult> MarkerChecked { add { } remove { } }
@@ -440,6 +443,36 @@ namespace ARLaserTag.Tests.EditMode
                     AssertValidString(text, "Instruction(" + phase + "," + issue + ")");
                 }
             }
+        }
+
+        [Test]
+        public void ForFloor_AllCombinations_NullOrValidChars()
+        {
+            foreach (CalibrationPhase phase in Enum.GetValues(typeof(CalibrationPhase)))
+            foreach (bool inView in new[] { false, true })
+            foreach (bool fromMarker in new[] { false, true })
+            {
+                string text = CalibrationText.ForFloor(phase, CalibrationFailureReason.MarkerNotFound, inView, fromMarker);
+                if (text != null) AssertValidString(text, $"ForFloor({phase}, {inView}, {fromMarker})");
+            }
+        }
+
+        [Test]
+        public void ForFloor_NamesTheButtonOnlyWhenItWorks()
+        {
+            StringAssert.Contains("Đặt sân ở đây", CalibrationText.ForFloor(
+                CalibrationPhase.NotStarted, CalibrationFailureReason.None, true, true));
+            StringAssert.DoesNotContain("Đặt sân ở đây", CalibrationText.ForFloor(
+                CalibrationPhase.NotStarted, CalibrationFailureReason.None, false, true));
+        }
+
+        [Test]
+        public void Instruction_SearchingUnseenMarker_SaysItOnce()
+        {
+            string text = CalibrationText.Instruction(
+                CalibrationPhase.SearchingMarker, CalibrationFailureReason.None, MarkerViewIssue.NotVisible,
+                MarkerCheckPhase.Idle, 0, 30, true, false);
+            StringAssert.DoesNotContain("\n", text);
         }
 
         [Test]

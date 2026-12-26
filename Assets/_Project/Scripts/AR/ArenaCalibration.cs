@@ -5,7 +5,7 @@ using UnityEngine;
 namespace ARLaserTag.AR
 {
     /// <summary>
-    /// Điều phối toàn bộ luồng căn chỉnh sân: tìm marker A, lọc mẫu, tạo anchor,
+    /// Điều phối toàn bộ luồng căn chỉnh sân: tìm marker A, lọc mẫu hoặc lấy mặt sàn, tạo anchor,
     /// đo sai số thật bằng marker B và đo độ trôi của gốc sân. Thuần C#, không có MonoBehaviour, có thể kiểm thử độc lập.
     /// </summary>
     public sealed class ArenaCalibration : IArenaCalibrationService, IDisposable
@@ -16,6 +16,7 @@ namespace ARLaserTag.AR
         private readonly ITrackingMonitor _tracking;
         private readonly ArenaCoordinateSystem _arena;
         private readonly Func<Pose> _cameraWorldPose;
+        private readonly IFloorProbe _floor;
 
         // Máy trạng thái phụ cho các pha căn chỉnh chính
         private readonly CalibrationFlow _flow;
@@ -53,6 +54,9 @@ namespace ARLaserTag.AR
         private DriftResult? _lastDrift;
         private CalibrationFailureReason _checkFailureReason;
         private bool _verificationSuggested;
+        private bool _floorInView;
+        private bool _originFromMarker = true;
+        private bool _detectingMarkers;
         private bool _disposed;
 
         // Gom sự kiện Changed: chỉ phát một lần sau mỗi lệnh hoặc Tick
@@ -67,7 +71,8 @@ namespace ARLaserTag.AR
             IArenaAnchorFactory anchors,
             ITrackingMonitor tracking,
             ArenaCoordinateSystem arena,
-            Func<Pose> cameraWorldPose)
+            Func<Pose> cameraWorldPose,
+            IFloorProbe floor = null)
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
             if (markers == null) throw new ArgumentNullException(nameof(markers));
@@ -82,6 +87,7 @@ namespace ARLaserTag.AR
             _tracking = tracking;
             _arena = arena;
             _cameraWorldPose = cameraWorldPose;
+            _floor = floor;
 
             _flow = new CalibrationFlow(settings.SearchTimeoutSeconds, settings.RecoveryTimeoutSeconds);
             _filter = new PoseSampleFilter(
@@ -122,6 +128,8 @@ namespace ARLaserTag.AR
         public MarkerCheckResult? LastCheck => _lastCheck;
         public DriftResult? LastDrift => _lastDrift;
         public bool VerificationSuggested => _verificationSuggested;
+        public bool FloorInView => _floorInView;
+        public bool OriginFromMarker => _originFromMarker;
 
         public event Action<CalibrationPhase> PhaseChanged;
         public event Action Changed;
@@ -139,32 +147,74 @@ namespace ARLaserTag.AR
             {
                 if (!_flow.TryStart()) return false;
 
-                _anchorGeneration++;
-                _waitingForAnchor = false;
-
-                // Hủy kiểm tra đang chạy
-                if (_checkPhase != MarkerCheckPhase.Idle)
-                    SetCheckIdle(CalibrationFailureReason.None);
-
-                // Xóa trạng thái hiển thị cũ
-                _quality = null;
-                _lastCheck = null;
-                _lastDrift = null;
-                _checkFailureReason = CalibrationFailureReason.None;
-                _verificationSuggested = false;
-                _filter.Clear();
-                _sampleTimer = 0f;
-                _markerLostTimer = 0f;
-
-                _arena.Clear();
-                _markers.StartDetection();
-
-                UpdateViewIssue(MarkerViewIssue.None);
-                MarkChanged();
+                ForgetOrigin();
+                _originFromMarker = true;
                 RaisePhaseChanged(CalibrationPhase.SearchingMarker);
                 return true;
             }
             finally { EndChange(); }
+        }
+
+        /// <inheritdoc/>
+        public bool PlaceOnFloor()
+        {
+            if (_disposed || !TryGetFloorOrigin(out Pose origin)) return false;
+            BeginChange();
+            try
+            {
+                // Người chơi có thể đổi ý khi đang tìm marker A mà không thấy.
+                if (_flow.Phase != CalibrationPhase.SearchingMarker && !_flow.TryStart()) return false;
+
+                ForgetOrigin();
+                _originFromMarker = false;
+                _flow.ReportMarkerSeen(); // SearchingMarker → Sampling, chỉ để chờ anchor
+                RaisePhaseChanged(CalibrationPhase.Sampling);
+                CreateOrigin(origin, null);
+                return true;
+            }
+            finally { EndChange(); }
+        }
+
+        // Bỏ gốc sân cũ cùng mọi số đo và phép đo gắn với nó.
+        private void ForgetOrigin()
+        {
+            _anchorGeneration++;
+            _waitingForAnchor = false;
+
+            if (_checkPhase != MarkerCheckPhase.Idle)
+                SetCheckIdle(CalibrationFailureReason.None);
+
+            _quality = null;
+            _lastCheck = null;
+            _lastDrift = null;
+            _checkFailureReason = CalibrationFailureReason.None;
+            _verificationSuggested = false;
+            _filter.Clear();
+            _sampleTimer = 0f;
+            _markerLostTimer = 0f;
+
+            _arena.Clear();
+            UpdateViewIssue(MarkerViewIssue.None);
+            MarkChanged();
+        }
+
+        private bool TryGetFloorOrigin(out Pose origin)
+        {
+            origin = default;
+            if (_floor == null || _tracking.Status.Quality != TrackingQuality.Good) return false;
+
+            Pose camera = _cameraWorldPose();
+            Vector3 forward = camera.rotation * Vector3.forward;
+            if (!_floor.TryGetFloor(new Ray(camera.position, forward), _settings.MinFloorDropMeters, out Vector3 floor))
+                return false;
+
+            // Máy càng chúc xuống thì forward càng mất hướng ngang; lúc đó cạnh trên của máy mới chỉ hướng.
+            Vector3 heading = forward - camera.rotation * Vector3.up * forward.y;
+            heading.y = 0f;
+            Quaternion rotation = Quaternion.LookRotation(heading, Vector3.up);
+            Vector3 feet = new Vector3(camera.position.x, floor.y, camera.position.z);
+            origin = new Pose(feet - rotation * Vector3.forward * _settings.FloorStandoffMeters, rotation);
+            return true;
         }
 
         /// <inheritdoc/>
@@ -189,6 +239,7 @@ namespace ARLaserTag.AR
             {
                 if (_flow.Phase != CalibrationPhase.Calibrated || _checkPhase != MarkerCheckPhase.Idle)
                     return false;
+                if (!_originFromMarker) return false;
 
                 _checkKind = kind;
                 _checkFailureReason = CalibrationFailureReason.None;
@@ -241,6 +292,7 @@ namespace ARLaserTag.AR
                 _checkMarkerLostTimer = 0f;
                 _anchorLostTimer = 0f;
                 _viewIssue = MarkerViewIssue.None;
+                _originFromMarker = true;
 
                 _arena.Clear();
                 _flow.Reset(); // Phát flow.PhaseChanged nếu không ở NotStarted (không ai lắng nghe)
@@ -272,6 +324,7 @@ namespace ARLaserTag.AR
             _anchorLostTimer = 0f;
             _flow.Reset(); // Không có subscriber nên không phát sự kiện ngoài
             _arena.Clear();
+            SyncDetection();
         }
 
         // ── Tick ──────────────────────────────────────────────────────────
@@ -290,8 +343,20 @@ namespace ARLaserTag.AR
                     case CalibrationPhase.Calibrated:       TickCalibrated(deltaTime);       break;
                     case CalibrationPhase.Suspended:        TickSuspended(deltaTime);        break;
                 }
+                UpdateFloorInView();
             }
             finally { EndChange(); }
+        }
+
+        private void UpdateFloorInView()
+        {
+            bool canPlace = _flow.Phase != CalibrationPhase.Sampling
+                && _flow.Phase != CalibrationPhase.Suspended
+                && _checkPhase == MarkerCheckPhase.Idle;
+            bool inView = canPlace && TryGetFloorOrigin(out _);
+            if (inView == _floorInView) return;
+            _floorInView = inView;
+            MarkChanged();
         }
 
         // ── Tick theo pha ─────────────────────────────────────────────────
@@ -428,7 +493,7 @@ namespace ARLaserTag.AR
             {
                 // Phục hồi thắng hơn hết giờ trong cùng một tick
                 _arena.SetReliable(true);
-                _verificationSuggested = true;
+                _verificationSuggested = _originFromMarker;
                 _anchorLostTimer = 0f;
                 MarkChanged();
                 _flow.ReportTrackingRecovered(); // Suspended → Calibrated
@@ -463,9 +528,13 @@ namespace ARLaserTag.AR
                 return;
             }
 
-            // Tạo anchor; callback có thể đến ngay trong lời gọi này (đồng bộ)
-            var anchorPose = new Pose(result.Position, Quaternion.AngleAxis(result.YawDegrees, Vector3.up));
-            CalibrationQuality capturedQuality = result.Quality;
+            CreateOrigin(
+                new Pose(result.Position, Quaternion.AngleAxis(result.YawDegrees, Vector3.up)), result.Quality);
+        }
+
+        // Tạo anchor làm gốc sân; callback có thể đến ngay trong lời gọi này (đồng bộ).
+        private void CreateOrigin(Pose anchorPose, CalibrationQuality? quality)
+        {
             int capturedGen = _anchorGeneration;
             _waitingForAnchor = true;
             UpdateViewIssue(MarkerViewIssue.None); // Không còn lấy mẫu trong lúc chờ
@@ -492,7 +561,7 @@ namespace ARLaserTag.AR
                     else
                     {
                         _arena.SetOrigin(anchor);
-                        _quality = capturedQuality;
+                        _quality = quality;
                         _anchorLostTimer = 0f;
                         _secondsSinceCalibration = 0f;
                         _flow.ReportCalibrated(); // Sampling → Calibrated
@@ -679,11 +748,25 @@ namespace ARLaserTag.AR
         private void EndChange()
         {
             _changeDepth--;
+            if (_changeDepth == 0) SyncDetection();
             if (_changeDepth == 0 && _changePending && !_disposed)
             {
                 _changePending = false;
                 Changed?.Invoke();
             }
+        }
+
+        // Nhận diện ảnh tốn CPU suốt ván chơi, nên chỉ bật đúng lúc đang tìm hoặc lấy mẫu marker.
+        private void SyncDetection()
+        {
+            bool needed = !_disposed
+                && (_flow.Phase == CalibrationPhase.SearchingMarker
+                    || (_flow.Phase == CalibrationPhase.Sampling && !_waitingForAnchor)
+                    || _checkPhase != MarkerCheckPhase.Idle);
+            if (needed == _detectingMarkers) return;
+            _detectingMarkers = needed;
+            if (needed) _markers.StartDetection();
+            else _markers.StopDetection();
         }
 
         private void MarkChanged() => _changePending = true;

@@ -168,6 +168,7 @@ AR Laser Tag → Dựng lại tất cả           # RebuildAll.Run(); đúng th
 AR Laser Tag → Build APK thử             # AndroidBuilder.BuildDevelopmentApk()
 AR Laser Tag → Build APK phát hành       # AndroidBuilder.BuildReleaseApk(); khóa ký: mục 18 của BUILD_GUIDE.md
 AR Laser Tag → Build AAB cho Google Play # AndroidBuilder.BuildReleaseBundle()
+(chỉ dòng lệnh) APK cho máy cũ             # AndroidBuilder.BuildOldPhoneApk(); Android 9, có mã 32-bit
 ```
 
 ### Tạo và kiểm tra marker

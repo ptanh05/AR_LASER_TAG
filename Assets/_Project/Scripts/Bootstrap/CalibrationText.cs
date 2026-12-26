@@ -40,9 +40,9 @@ namespace ARLaserTag.Bootstrap
             switch (phase)
             {
                 case CalibrationPhase.NotStarted:
-                    return "Nhấn nút bên dưới để bắt đầu đặt gốc sân.";
+                    return "Đặt marker A nằm phẳng trên sàn, rồi bấm Quét marker A.";
                 case CalibrationPhase.SearchingMarker:
-                    return "Hướng camera vào marker A.";
+                    return "Đặt marker A nằm phẳng trên sàn, rồi hướng camera vào hình đó.";
                 case CalibrationPhase.Sampling:
                     return "Giữ yên máy và hướng vào marker A.";
                 case CalibrationPhase.Calibrated:
@@ -55,6 +55,33 @@ namespace ARLaserTag.Bootstrap
                     return ForFailureReason(reason);
                 default:
                     return "Trạng thái không xác định.";
+            }
+        }
+
+        /// <summary>
+        /// Hướng dẫn khi chơi một mình, lúc sân đặt được ngay trên sàn mà không cần marker.
+        /// Trả về null ở những bước mà hướng dẫn chung đã đủ.
+        /// </summary>
+        public static string ForFloor(
+            CalibrationPhase phase, CalibrationFailureReason reason, bool floorInView, bool originFromMarker)
+        {
+            string hint = floorInView
+                ? "Đã thấy sàn. Quay mặt về phía giữa phòng rồi bấm Đặt sân ở đây."
+                : "Đứng thẳng, hướng camera xuống sàn và đưa máy qua lại thật chậm.";
+            switch (phase)
+            {
+                case CalibrationPhase.NotStarted:
+                    return hint;
+                case CalibrationPhase.NeedsRescan:
+                    return "Mất theo dõi quá lâu nên phải đặt lại sân.\n" + hint;
+                case CalibrationPhase.Failed:
+                    return ForFailureReason(reason) + "\n" + hint;
+                case CalibrationPhase.Sampling:
+                    return originFromMarker ? null : "Đang đặt sân, hãy giữ yên máy.";
+                case CalibrationPhase.Calibrated:
+                    return originFromMarker ? null : "Muốn đổi chỗ, hãy ra chỗ mới và nhìn xuống sàn.\n" + hint;
+                default:
+                    return null;
             }
         }
 
@@ -161,7 +188,8 @@ namespace ARLaserTag.Bootstrap
         /// Nhãn nút bắt đầu/thử lại. Trả về null khi nút phải ẩn
         /// (đang tìm marker, đang lấy mẫu, đang tạm mất theo dõi hoặc đang đo marker B).
         /// </summary>
-        public static string StartButtonLabel(CalibrationPhase phase, MarkerCheckPhase checkPhase)
+        public static string StartButtonLabel(
+            CalibrationPhase phase, MarkerCheckPhase checkPhase, bool originFromMarker = true)
         {
             // Chạm nhầm lúc đang đo marker B sẽ mất cả lần đo lẫn gốc sân.
             if (checkPhase != MarkerCheckPhase.Idle) return null;
@@ -169,12 +197,11 @@ namespace ARLaserTag.Bootstrap
             switch (phase)
             {
                 case CalibrationPhase.NotStarted:
-                    return "Bắt đầu căn chỉnh";
+                    return "Quét marker A";
                 case CalibrationPhase.Failed:
-                    return "Thử lại";
                 case CalibrationPhase.Calibrated:
                 case CalibrationPhase.NeedsRescan:
-                    return "Căn chỉnh lại";
+                    return originFromMarker ? "Quét lại marker A" : "Quét marker A";
                 default:
                     // SearchingMarker, Sampling, Suspended
                     return null;
@@ -308,7 +335,8 @@ namespace ARLaserTag.Bootstrap
             if (phase == CalibrationPhase.Calibrated && checkPhase != MarkerCheckPhase.Idle)
             {
                 sb.Append(ForCheckPhase(checkPhase, sampleCount, targetSampleCount, checkKind));
-                if (checkPhase == MarkerCheckPhase.SearchingMarker && viewIssue != MarkerViewIssue.None)
+                if (checkPhase == MarkerCheckPhase.SearchingMarker
+                    && viewIssue != MarkerViewIssue.None && viewIssue != MarkerViewIssue.NotVisible)
                 {
                     sb.Append('\n');
                     sb.Append(ForViewIssue(viewIssue));
@@ -341,7 +369,9 @@ namespace ARLaserTag.Bootstrap
             else
             {
                 sb.Append(ForPhase(phase, reason));
-                if (phase == CalibrationPhase.SearchingMarker && viewIssue != MarkerViewIssue.None)
+                // NotVisible chỉ lặp lại đúng câu vừa ghi ở trên.
+                if (phase == CalibrationPhase.SearchingMarker
+                    && viewIssue != MarkerViewIssue.None && viewIssue != MarkerViewIssue.NotVisible)
                 {
                     sb.Append('\n');
                     sb.Append(ForViewIssue(viewIssue));

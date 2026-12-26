@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Debug = UnityEngine.Debug;
 
 namespace ARLaserTag.Editor
@@ -15,6 +16,7 @@ namespace ARLaserTag.Editor
     /// <summary>
     /// Build APK thử, APK phát hành và AAB cho Google Play.
     /// Menu "AR Laser Tag" hoặc -executeMethod trong batch mode.
+    /// Bản cho máy cũ (Android 9, chip 32-bit) chỉ có qua -executeMethod, vì phải đổi API đồ họa.
     ///
     /// Bản phát hành ký bằng khóa trong các biến môi trường ARLT_KEYSTORE, ARLT_KEYSTORE_PASS,
     /// ARLT_KEY_ALIAS và ARLT_KEY_PASS. Không đặt biến nào thì ký bằng khóa debug, chỉ để cài thử.
@@ -32,6 +34,7 @@ namespace ARLaserTag.Editor
     {
         const string k_DevelopmentApk = "Builds/Android/ARLaserTag-dev.apk";
         const string k_ReleaseApk     = "Builds/Android/ARLaserTag-release.apk";
+        const string k_OldPhoneApk    = "Builds/Android/ARLaserTag-may-cu.apk";
         const string k_ReleaseBundle  = "Builds/Android/ARLaserTag-release.aab";
 
         // Khoá EditorPrefs của Unity 6000.3 cho SDK/NDK/JDK. Preferences dùng chung cho mọi bản Unity 6
@@ -60,6 +63,33 @@ namespace ARLaserTag.Editor
 
         [MenuItem("AR Laser Tag/Build AAB cho Google Play")]
         public static void BuildReleaseBundle() => BuildRelease(k_ReleaseBundle, true);
+
+        /// <summary>
+        /// APK chỉ để thử trên máy Android 9 hoặc chip 32-bit. ARCore đòi Android 10 khi dùng Vulkan,
+        /// nên bản này chỉ dùng OpenGL ES 3. Cấu hình chính được trả lại sau khi build.
+        /// </summary>
+        public static void BuildOldPhoneApk()
+        {
+            AndroidSdkVersions minSdk = PlayerSettings.Android.minSdkVersion;
+            AndroidArchitecture architectures = PlayerSettings.Android.targetArchitectures;
+            bool autoGraphics = PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.Android);
+            GraphicsDeviceType[] graphics = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
+            try
+            {
+                PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel28;
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+                PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
+                BuildRelease(k_OldPhoneApk, false);
+            }
+            finally
+            {
+                PlayerSettings.Android.minSdkVersion = minSdk;
+                PlayerSettings.Android.targetArchitectures = architectures;
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, graphics);
+                PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, autoGraphics);
+            }
+        }
 
         static void BuildRelease(string defaultOutput, bool bundle)
         {

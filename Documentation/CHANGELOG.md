@@ -5,6 +5,36 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — Sửa sau lần chơi thử đầu tiên trên điện thoại thật
+
+### Thêm mới
+- Chơi một mình không cần marker: hướng camera xuống sàn rồi bấm Đặt sân ở đây. Chơi nhiều người vẫn quét marker A.
+- Bảng căn chỉnh có hình marker A, để biết cần quét hình nào.
+- `marker-a-man-hinh.html`: hiện marker A đúng cỡ thật trên màn hình laptop khi chưa có máy in.
+- `BuildOldPhoneApk`: bản riêng cho máy Android 9, chip 32-bit.
+
+### Thay đổi
+- Nút Bắt đầu căn chỉnh đổi tên thành Quét marker A; nút Căn chỉnh lại thành Quét lại marker A.
+- Người trùng tên trong phòng được đánh số: Người chơi, Người chơi 2.
+- Chỉ quét mặt phẳng ở màn hình căn chỉnh và chỉ nhận diện ảnh khi đang tìm marker, để đỡ tốn máy.
+- `ARSmokeTest.unity` và `ShotEffects.prefab` được tạo lại.
+
+### Sửa lỗi
+- Dòng báo không thấy marker hiện hai lần.
+- Tên người chơi do máy chủ phòng gửi tới được lọc lại. Trước đó một bản game bị sửa có thể chèn thẻ định dạng để làm vỡ chữ trên máy khác.
+
+### Kết quả kiểm thử ngày 26/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Test EditMode | 875/875 đạt |
+| Test PlayMode bằng XR Simulation | 82/82 đạt |
+| Hai bản game riêng trên một máy tính | Đạt: cùng bảng điểm, tên hiện là Người chơi và Người chơi 2 |
+| Galaxy J5 Pro (Android 9), bản trước khi sửa | Chạy được: nhận marker A, chơi trọn trận 60 giây, vào phòng qua Wi-Fi; menu 60 FPS, lúc tìm marker 28 FPS |
+| Galaxy J5 Pro, bản này | Cài và mở được, hai nút mới hiện đúng, màn hình đặt sân và lúc tìm marker 28–29 FPS. **Chưa kiểm tra** việc đặt sân trên sàn thật và FPS khi đang bắn |
+
+---
+
 ## [Chưa phát hành] — M11 Đấu Theo Đội và Sinh Tồn Đồng Đội (chờ hai điện thoại thật)
 
 ### Thêm mới

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Marker A trên màn hình</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; font: 16px sans-serif; color: #333; }
+  #marker { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); }
+  #ruler { position: absolute; left: 8px; top: 50%; width: 3px; background: #333; transform: translateY(-50%); }
+  #note { position: absolute; left: 18px; top: 50%; width: 9vw; transform: translateY(-50%); font-size: 13px; }
+</style>
+<img id="marker" src="../../Assets/_Project/Art/Markers/ArenaMarker_A.png" alt="Marker A">
+<div id="ruler"></div>
+<div id="note">Vạch này phải dài đúng <b>10 cm</b>.<br><br>Lệch thì bấm phím + hoặc −.<br><br>F11: toàn màn hình.</div>
+<script>
+  // Chiều ngang màn hình tính bằng mm. Mặc định là màn hình 16 inch tỉ lệ 16:10.
+  let screenMm = Number(new URLSearchParams(location.search).get('mm')) || 344.6;
+  function layout() {
+    const pxPerMm = innerWidth / screenMm;
+    marker.style.width = 180 * pxPerMm + 'px';
+    marker.style.height = 250 * pxPerMm + 'px';
+    ruler.style.height = 100 * pxPerMm + 'px';
+  }
+  addEventListener('keydown', e => {
+    if (e.key === '+' || e.key === '=') screenMm -= 1;
+    else if (e.key === '-') screenMm += 1;
+    else return;
+    layout();
+  });
+  addEventListener("resize", layout);
+  layout();
+</script>
+</html>

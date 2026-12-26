@@ -53,6 +53,9 @@ namespace ARLaserTag.Tests.EditMode
             public MarkerCheckResult? LastCheck => null;
             public DriftResult? LastDrift => null;
             public bool VerificationSuggested => false;
+            public bool FloorInView => false;
+            public bool OriginFromMarker => true;
+            public bool PlaceOnFloor() => false;
 
             // MeasurementLog không dùng ba sự kiện này.
             public event Action<DriftResult> DriftMeasured { add { } remove { } }

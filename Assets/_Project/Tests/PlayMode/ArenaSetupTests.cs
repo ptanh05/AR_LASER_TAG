@@ -1,9 +1,12 @@
 using System.Collections;
+using ARLaserTag.AR;
 using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
+using UnityEngine.XR.ARFoundation;
 
 namespace ARLaserTag.Tests.PlayMode
 {
@@ -124,11 +127,61 @@ namespace ARLaserTag.Tests.PlayMode
 
         [UnityTest]
         [Timeout(90000)]
+        public IEnumerator SoloPlayer_PlacesArenaOnFloor_WithoutMarker()
+        {
+            var session = FindInScene<ARSessionManager>();
+            FindArena();
+            yield return AcceptWarningAndWaitForRunning(session);
+            var images = FindInScene<ARTrackedImageManager>();
+
+            Button place = FindButtonByLabel(_calibrationPanel, "Đặt sân ở đây");
+            Assert.IsTrue(IsShown(place));
+            Assert.IsFalse(place.interactable, "[ARLT] Chưa thấy sàn thì chưa đặt được.");
+
+            // Đứng cạnh marker, nhìn chếch xuống sàn về hướng 90 độ.
+            Vector3 standing = k_MarkerAPos + new Vector3(0f, 1.4f, 0f);
+            yield return SetCameraWorldPose(standing, Quaternion.Euler(60f, 90f, 0f));
+            yield return WaitUntilOrFail(() => place.interactable, k_TimeoutPlane, "Phải thấy sàn");
+            AssertPanelShows(_calibrationPanel, "Đã thấy sàn");
+
+            place.onClick.Invoke();
+            yield return WaitUntilOrFail(
+                () => _calibration.Calibration.Phase == CalibrationPhase.Calibrated,
+                k_TimeoutPhase, "Phải đặt được sân trên sàn");
+            Assert.IsNotNull(FindVisibleContent(_setupPanel), "[ARLT] Đặt xong phải sang thẳng bước chỉnh sân.");
+            Assert.IsNull(FindVisibleContent(_calibrationPanel));
+            Assert.IsFalse(images.enabled, "[ARLT] Không dùng marker thì không được bật nhận diện ảnh.");
+
+            // Người chơi đứng ngay trong mép gần, sân trải ra trước mặt.
+            Vector3 inArena = _calibration.Arena.Frame.WorldToArena(standing);
+            Assert.Less(Vector3.Distance(new Vector3(0f, 1.4f, 0.75f), inArena), 0.03f, inArena.ToString());
+
+            Click(_setupPanel, "Xác nhận sân");
+            yield return null;
+            Assert.IsTrue(IsShown(_view.Targets[0]));
+            Assert.AreEqual(BoundaryZone.Inside, _boundary.Zone, "[ARLT] Vừa đặt xong không được báo sát biên.");
+
+            Click(_setupPanel, "Đặt lại sân");
+            yield return null;
+            Assert.IsFalse(IsShown(FindButtonByLabel(_calibrationPanel, "Kiểm tra bằng marker B")));
+            Click(_calibrationPanel, "Giữ sân cũ");
+            Assert.AreEqual(ArenaSetupStep.Confirmed, _view.Flow.Step);
+
+            // Vào phòng nhiều người thì gốc này vô nghĩa với máy khác, phải quét marker A.
+            _calibration.ForgetFloorOrigin();
+            Assert.AreEqual(CalibrationPhase.NotStarted, _calibration.Calibration.Phase);
+        }
+
+        [UnityTest]
+        [Timeout(90000)]
         public IEnumerator DriftCheck_InSimulation_MeasuresNearZero()
         {
             yield return CalibrateAndOpenSetup();
+            var images = FindInScene<ARTrackedImageManager>();
+            Assert.IsFalse(images.enabled, "[ARLT] Căn chỉnh xong phải tắt nhận diện ảnh cho máy đỡ nặng.");
             Click(_setupPanel, "Kiểm tra marker");
             Click(_calibrationPanel, "Đo độ trôi");
+            Assert.IsTrue(images.enabled);
             yield return WaitUntilOrFail(
                 () => _calibration.Calibration.LastDrift.HasValue,
                 k_TimeoutCheck, "Phải đo xong độ trôi");

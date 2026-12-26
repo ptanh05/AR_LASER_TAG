@@ -23,6 +23,8 @@ Chọn thời gian và hai khẩu súng → đọc cảnh báo an toàn → đ�
 | Luyện tập 3 phút | 180 giây | 60 giây | Có |
 | Tập tự do | Không giới hạn | Không có boss | Không |
 
+Chơi một mình thì hướng camera xuống sàn và bấm Đặt sân ở đây, không cần in gì.
+
 Sân mặc định 4 × 5 m, nhỏ nhất 2 × 2 m, lớn nhất 5 × 6 m. Cảnh báo hiện khi người chơi còn cách biên 0,5 m.
 
 ## Đấu Tự Do

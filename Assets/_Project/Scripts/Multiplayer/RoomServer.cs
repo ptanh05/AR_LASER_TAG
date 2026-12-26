@@ -96,7 +96,7 @@ namespace ARLaserTag.Multiplayer
                     Slot = FreeSlot(),
                     Team = State.TeamSize(1) < State.TeamSize(0) ? 1 : 0,
                     // Không tin dữ liệu máy khác gửi: tên phải qua cùng bộ lọc như khi nhập tay.
-                    Name = PlayerDataService.CleanName(request.Name),
+                    Name = UniqueName(PlayerDataService.CleanName(request.Name)),
                     Avatar = request.Avatar,
                     Connected = true,
                     Health = _settings.Health,
@@ -111,6 +111,19 @@ namespace ARLaserTag.Multiplayer
             State.PlayerList.Sort((a, b) => a.Slot.CompareTo(b.Slot));
             _dirty = true;
             return JoinResult.Accepted;
+        }
+
+        // Ai chưa đặt tên cũng là "Người chơi", nên thêm số để phân biệt được trong phòng và trên bảng điểm.
+        private string UniqueName(string name)
+        {
+            string unique = name;
+            for (int number = 2; _seats.Exists(s => string.Equals(s.Player.Name, unique, StringComparison.OrdinalIgnoreCase)); number++)
+            {
+                string suffix = " " + number;
+                int room = PlayerDataService.MaxNameLength - suffix.Length;
+                unique = (name.Length > room ? name.Substring(0, room).TrimEnd() : name) + suffix;
+            }
+            return unique;
         }
 
         /// <summary>Đường truyền đã sẵn sàng: báo cho người mới biết chỗ của mình.</summary>

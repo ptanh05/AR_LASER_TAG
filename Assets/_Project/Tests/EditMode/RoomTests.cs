@@ -167,6 +167,28 @@ namespace ARLaserTag.Tests.EditMode
         }
 
         [Test]
+        public void Join_NumbersPlayersWithTheSameName()
+        {
+            var rig = new RoomRig();
+            rig.Join(0, "Người chơi");
+            rig.Join(1, "Người chơi");
+            rig.Join(2, "NGƯỜI CHƠI");
+            Assert.AreEqual("Người chơi 2", rig.Clients[1].Me.Name);
+            Assert.AreEqual("NGƯỜI CHƠI 3", rig.Clients[2].Me.Name);
+
+            // Tên dài nhất vẫn phải nằm trong giới hạn sau khi thêm số.
+            var full = new RoomRig();
+            full.Join(0, "abcdefghijklmnop");
+            full.Join(1, "abcdefghijklmnop");
+            Assert.AreEqual("abcdefghijklmn 2", full.Clients[1].Me.Name);
+
+            // Người cũ rời đi thì tên đó dùng lại được.
+            full.Drop(1);
+            full.Join(3, "abcdefghijklmnop");
+            Assert.AreEqual("abcdefghijklmn 2", full.Clients[3].Me.Name);
+        }
+
+        [Test]
         public void Join_RefusesWrongVersionFullRoomAndRunningMatch()
         {
             var rig = new RoomRig();
@@ -751,6 +773,22 @@ namespace ARLaserTag.Tests.EditMode
             Assert.AreEqual(2f, pose.position.x);
             history.TrySample(99, out pose);
             Assert.AreEqual(5f, pose.position.x);
+        }
+
+        [Test]
+        public void State_StripsTextTagsFromNamesSentByHost()
+        {
+            var state = new RoomState { Rules = new RoomRules(180, 10), Arena = new ArenaSize(4f, 5f) };
+            state.PlayerList.Add(new RoomPlayer { Slot = 0, Name = "<size=900>An" });
+            state.PlayerList.Add(new RoomPlayer { Slot = 1, Name = "Người chơi 2" });
+            var writer = new FastBufferWriter(512, Allocator.Temp, 4096);
+            RoomProtocol.Write(ref writer, state);
+            var reader = new FastBufferReader(writer.ToArray(), Allocator.Temp);
+            writer.Dispose();
+            RoomState read = RoomProtocol.ReadState(ref reader);
+            reader.Dispose();
+            Assert.AreEqual("size900An", read.PlayerList[0].Name);
+            Assert.AreEqual("Người chơi 2", read.PlayerList[1].Name);
         }
 
         [Test]

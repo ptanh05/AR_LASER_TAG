@@ -15,6 +15,7 @@ namespace ARLaserTag.AR
         [SerializeField] private ARMarkerTracker _markerTracker;
         [SerializeField] private ARAnchorProvider _anchorProvider;
         [SerializeField] private ARTrackingMonitor _trackingMonitor;
+        [SerializeField] private ArPlaneDetector _floor;
         [SerializeField] private Transform _arCamera;
 
         private ArenaCalibration _calibration;
@@ -26,6 +27,15 @@ namespace ARLaserTag.AR
         public IArenaCalibrationService Calibration => _calibration;
         public IArenaCoordinateSystem Arena => _arena;
         public CalibrationSettings Settings => _settings;
+
+        /// <summary>
+        /// Bỏ gốc sân nếu nó được đặt trên sàn. Gọi khi vào phòng nhiều người: mỗi máy có hệ tọa độ riêng,
+        /// chỉ marker A mới cho các máy cùng một gốc.
+        /// </summary>
+        public void ForgetFloorOrigin()
+        {
+            if (!_calibration.OriginFromMarker) _calibration.Reset();
+        }
 
         // ── Tiêm phụ thuộc cho kiểm thử ───────────────────────────────────
 
@@ -89,7 +99,8 @@ namespace ARLaserTag.AR
                 _anchorProvider,
                 tracking,
                 _arena,
-                () => new Pose(_arCamera.position, _arCamera.rotation));
+                () => new Pose(_arCamera.position, _arCamera.rotation),
+                _floor);
 
             _calibration.PhaseChanged += OnPhaseChanged;
             _calibration.MarkerChecked += OnMarkerChecked;

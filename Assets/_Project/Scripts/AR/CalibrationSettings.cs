@@ -39,6 +39,10 @@ namespace ARLaserTag.AR
         [SerializeField, Min(0f)] private float _maxTapeDistanceMeters = 8f;
         [SerializeField, Min(0.01f)] private float _tapeDistanceStepMeters = 0.05f;
 
+        [Header("Đặt sân trên sàn, không cần marker")]
+        [SerializeField, Min(0f)] private float _minFloorDropMeters = 0.8f;
+        [SerializeField, Min(0f)] private float _floorStandoffMeters = 0.75f;
+
         [Header("Đo độ trôi của gốc sân")]
         [SerializeField, Min(0f)] private float _maxDriftMeters = 0.1f;
 
@@ -72,6 +76,12 @@ namespace ARLaserTag.AR
         public float MinTapeDistanceMeters => _minTapeDistanceMeters;
         public float MaxTapeDistanceMeters => _maxTapeDistanceMeters;
         public float TapeDistanceStepMeters => _tapeDistanceStepMeters;
+
+        /// <summary>Mặt phẳng phải thấp hơn camera chừng này mới coi là sàn, để không nhận nhầm mặt bàn.</summary>
+        public float MinFloorDropMeters => _minFloorDropMeters;
+
+        /// <summary>Mép gần của sân nằm sau lưng người chơi chừng này, để vừa đặt xong không bị báo sát biên.</summary>
+        public float FloorStandoffMeters => _floorStandoffMeters;
 
         /// <summary>Gốc sân trôi quá mức này thì cần căn chỉnh lại.</summary>
         public float MaxDriftMeters => _maxDriftMeters;

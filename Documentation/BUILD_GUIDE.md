@@ -190,7 +190,11 @@ Nếu build thất bại, hàm ném exception và Unity hiện lỗi trong Conso
 
 Dùng `-buildOutput <đường dẫn file .apk>` để lưu APK ở chỗ khác.
 
-### 6.3 Yêu cầu build
+### 6.3 Bản cho điện thoại cũ
+
+Bản phát hành chỉ chạy trên Android 10 trở lên, chip 64-bit. Để thử trên máy cũ hơn mà vẫn hỗ trợ ARCore (Android 9, chip 32-bit), build bằng `-executeMethod ARLaserTag.Editor.AndroidBuilder.BuildOldPhoneApk`. Kết quả là `Builds\Android\ARLaserTag-may-cu.apk`, dùng OpenGL ES 3 và có cả mã 32-bit lẫn 64-bit nên nặng hơn (khoảng 80 MB). Cài đặt project được trả lại như cũ sau khi build. Không đưa bản này lên Google Play.
+
+### 6.4 Yêu cầu build
 
 - Phải chạy `ConfigureAll()` ít nhất một lần trước khi build.
 - Lần đầu cần internet để Gradle tải thư viện Android.
@@ -391,6 +395,8 @@ Kiểm tra M1 ở mục 9 trước. Nếu camera hoặc theo dõi chuyển độ
 3. Đo vạch ở góc dưới bên trái mỗi trang: phải dài đúng **100 mm**. Lệch hơn 1 mm thì in lại, vì máy tính khoảng cách dựa trên kích thước này.
 4. Không cắt sát hình và không ép plastic bóng.
 
+Chưa có máy in thì mở `Documentation\Print\marker-a-man-hinh.html` bằng trình duyệt trên laptop, chỉnh theo hướng dẫn trên trang cho hình đúng cỡ thật. Cách này đủ để chơi thử, không dùng để đo sai số.
+
 ### 12.2 Dán marker
 
 Hai trang có bố cục giống nhau, nên chỉ cần đặt chúng cùng kiểu dọc theo một cây thước là đúng cả khoảng cách lẫn hướng:
@@ -406,11 +412,11 @@ Hai trang có bố cục giống nhau, nên chỉ cần đặt chúng cùng ki�
 ### 12.3 Đo một lượt
 
 1. Mở ứng dụng, chấp nhận cảnh báo, cấp quyền camera, chờ dòng "Theo dõi chuyển động tốt". Hướng camera xuống sàn và đi chậm vài bước để máy nhận ra sàn.
-2. Bấm **Bắt đầu căn chỉnh**. Đứng cạnh marker A, cầm máy phía trên marker khoảng 0,4 m, chúc camera xuống. Giữ yên đến khi đủ 30/30.
+2. Bấm **Quét marker A**. Đứng cạnh marker A, cầm máy phía trên marker khoảng 0,4 m, chúc camera xuống. Giữ yên đến khi đủ 30/30.
 3. Đi bộ bình thường tới marker B, camera vẫn nhìn về phía trước hoặc xuống sàn.
 4. Kiểm tra dòng khoảng cách là **5,00 m**, bấm **Kiểm tra bằng marker B**, rồi quét B giống như quét A.
 5. Đọc dòng "Sai số thật". Giới hạn đặt trước là 10 cm.
-6. Quay lại A, bấm **Căn chỉnh lại** rồi lặp lại cho đủ 5 lượt.
+6. Quay lại A, bấm **Quét lại marker A** rồi lặp lại cho đủ 5 lượt.
 
 "Độ dao động mẫu" chỉ cho biết các mẫu khi quét A có đều nhau không. Chỉ "Sai số thật" mới cho biết sân lệch bao nhiêu.
 
@@ -421,7 +427,7 @@ Hai trang có bố cục giống nhau, nên chỉ cần đặt chúng cùng ki�
 | 1 | Sai số ở 5 m, hướng thứ nhất | Như mục 12.3 | 5 |
 | 2 | Sai số ở 5 m, hướng vuông góc | Xoay thước 90° trong phòng rồi dán lại **cả A và B** theo mục 12.2. Không chỉ xoay một tờ: vạch gióng nằm ở cạnh phải, nên hai tờ phải cùng chiều thì khoảng cách mới đúng | 5 |
 | 3 | Sau khi mất theo dõi | Căn chỉnh và đo B một lần. Che kín camera khoảng 5 giây, bỏ ra, nhìn quanh phòng đến khi hết báo mất theo dõi, rồi đo lại B | 5 |
-| 4 | Khoảng cách nhận marker | Bấm **Căn chỉnh lại** khi máy cách A 1,5 m, tiến lại từ từ, ghi khoảng cách lúc máy bắt đầu đếm mẫu | 3 |
+| 4 | Khoảng cách nhận marker | Bấm **Quét lại marker A** khi máy cách A 1,5 m, tiến lại từ từ, ghi khoảng cách lúc máy bắt đầu đếm mẫu | 3 |
 | 5 | Góc nhận marker | Như bài 4 ở khoảng cách 0,4 m, nghiêng máy khoảng 0°, 30°, 45° so với phương thẳng đứng | Mỗi góc 1 |
 
 Ghi kết quả bài 1 đến 3:
@@ -448,6 +454,8 @@ Làm sau khi xong mục 12. Giữ nguyên marker A đã dán. Không cần marke
 
 ### 13.1 Đặt sân
 
+Chơi một mình thì không cần marker: hướng camera xuống sàn, bấm **Đặt sân ở đây**, rồi làm từ bước 2. Đo độ trôi và chơi nhiều người thì vẫn phải quét marker A.
+
 1. Quét marker A như bước 1 và 2 của mục 12.3, rồi bấm **Đặt sân**.
 2. Nhìn đường viền màu cyan trên sàn thật, chỉnh chiều rộng và chiều dài cho vừa phòng, không để viền chạm tường hay đồ vật.
 3. Bấm **Xác nhận sân**. Phải thấy đủ 5 mục tiêu, mỗi mục tiêu có một vòng tròn trên sàn.
@@ -457,7 +465,7 @@ Làm sau khi xong mục 12. Giữ nguyên marker A đã dán. Không cần marke
 | # | Bài đo | Cách làm | Số lượt |
 |---|---|---|---|
 | 1 | Mục tiêu đứng yên khi đi quanh | Dán băng dính tại tâm vòng tròn của 3 mục tiêu. Đi một vòng quanh sân, quay lại từng vòng và đo bằng thước từ băng dính tới tâm vòng | 3 |
-| 2 | Độ trôi theo thời gian | Căn chỉnh lại, đi lại bình thường, bấm **Đo độ trôi** và quét marker A ở phút 1, 5 và 10. Không bấm **Căn chỉnh lại** giữa chừng, vì sẽ đặt lại gốc sân | 3 |
+| 2 | Độ trôi theo thời gian | Căn chỉnh lại, đi lại bình thường, bấm **Đo độ trôi** và quét marker A ở phút 1, 5 và 10. Không bấm **Quét lại marker A** giữa chừng, vì sẽ đặt lại gốc sân | 3 |
 | 3 | Cảnh báo biên | Đi chậm ra từng cạnh. Cảnh báo phải hiện khi còn cách biên khoảng 0,5 m, và mạnh hơn khi ra ngoài | 1 lượt mỗi cạnh |
 
 Mục tiêu của bài 2 là lệch không quá 10 cm sau 10 phút.

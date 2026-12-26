@@ -296,6 +296,15 @@ namespace ARLaserTag.Editor
             // ---- 13. CalibrationSettings asset ----
             var calibSettings = GetOrCreateCalibrationSettings();
 
+            // ---- 13b. AR Plane Detector (ArPlaneDetector) ----
+            var arPlaneDetectorGo = new GameObject("AR Plane Detector");
+            var arPlaneDetector   = arPlaneDetectorGo.AddComponent<ArPlaneDetector>();
+            {
+                var so = new SerializedObject(arPlaneDetector);
+                SetObjectProp(so, "_planeManager", arPlaneManager);
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
             // ---- 14. Arena Calibration (ARMarkerTracker, ARAnchorProvider, ArenaCalibrationBehaviour) ----
             var arenaCalibGo = new GameObject("Arena Calibration");
             var arMarkerTracker   = arenaCalibGo.AddComponent<ARMarkerTracker>();
@@ -318,16 +327,8 @@ namespace ARLaserTag.Editor
                 SetObjectProp(so, "_markerTracker",    arMarkerTracker);
                 SetObjectProp(so, "_anchorProvider",   arAnchorProvider);
                 SetObjectProp(so, "_trackingMonitor",  trackingMonitor);
+                SetObjectProp(so, "_floor",            arPlaneDetector);
                 SetObjectProp(so, "_arCamera",         arCameraGo.transform);
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
-
-            // ---- 15. AR Plane Detector (ArPlaneDetector) ----
-            var arPlaneDetectorGo = new GameObject("AR Plane Detector");
-            var arPlaneDetector   = arPlaneDetectorGo.AddComponent<ArPlaneDetector>();
-            {
-                var so = new SerializedObject(arPlaneDetector);
-                SetObjectProp(so, "_planeManager", arPlaneManager);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 

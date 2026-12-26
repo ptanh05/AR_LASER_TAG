@@ -2,7 +2,7 @@
 
 Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milestone kết thúc bằng báo cáo. Ngày 25/12/2026 Developer đã duyệt trước toàn bộ các milestone, nên không phải chờ duyệt từng bước.
 
-**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1, phần A của M2 đến M9 và M13, và M11 đã xong phần code và kiểm thử trên máy tính. Tất cả đang chờ điện thoại thật.
+**Trạng thái hiện tại:** M0 đã được phê duyệt ngày 25/12/2026. M1, phần A của M2 đến M9 và M13, và M11 đã xong phần code và kiểm thử trên máy tính. Ngày 26/12/2026 bản thử chạy được trên một Galaxy J5 Pro: nhận marker, chơi trọn một trận, vào phòng qua Wi-Fi. Còn thiếu: đo FPS khi đang bắn, đo độ trôi, và trận thật giữa hai điện thoại.
 
 ---
 
@@ -93,7 +93,7 @@ Nguồn gốc: sao chép từ mục 10 của `M0_PROJECT_AUDIT.md`. Mỗi milest
 - Mất theo dõi AR được phát hiện và phục hồi đúng cách.
 - Marker A4 được nhận diện ổn định ở khoảng cách và góc hợp lý.
 
-**Cần đo ở phần B:** nhận diện marker hiện chạy suốt phiên, kể cả khi không quét. Đo nhiệt và FPS khi bật và khi tắt. Nếu tắt ngoài lúc quét, phải kiểm tra máy không trả về vị trí marker cũ khi bật lại.
+**Đã làm ngày 26/12/2026:** nhận diện marker chỉ bật khi đang tìm hoặc lấy mẫu, và bỏ qua vị trí cũ khi bật lại. Vẫn cần đo nhiệt và FPS trên điện thoại.
 
 **Việc chuyển từ M1 (đã xử lý ở phần A):** khi `ARSessionManager` hoặc `ARTrackingMonitor` bị tắt giữa chừng, trạng thái về lại ban đầu và có sự kiện báo ra ngoài.
 
@@ -224,9 +224,9 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## M10 — Backend
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** Đã có kế hoạch `M10_PLAN.md`, chờ duyệt. Chưa có code.
 
-**Phụ thuộc:** Liên kết Unity Dashboard; tài khoản UGS.
+**Phụ thuộc:** Tài khoản Neon. Developer chọn Neon thay cho Unity Gaming Services ngày 26/12/2026.
 
 **Mục tiêu:** Đăng nhập, lưu trữ điểm và xếp hạng; client bị sửa không ghi được điểm giả.
 
