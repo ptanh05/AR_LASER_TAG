@@ -9,7 +9,9 @@ import { migrate } from "../src/migrate.ts";
 // Mỗi lần chạy dùng một schema tạm riêng, nên không đụng dữ liệu thật.
 const schema = `test_${randomBytes(6).toString("hex")}`;
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL_UNPOOLED, max: 5, options: `-c search_path=${schema}` });
-const app = createApp(pool, { maxNewPlayersPerHour: 5 });
+// API chạy bằng app_user như khi lên mạng, để thiếu quyền là test báo ngay. Pooler không nhận options nên phải nối thẳng.
+const appPool = new pg.Pool({ connectionString: process.env.APP_DATABASE_URL?.replace("-pooler.", "."), max: 5, options: `-c search_path=${schema}` });
+const app = createApp(appPool, { maxNewPlayersPerHour: 5 });
 const mode = limits.modes[0]!;
 
 before(async () => {
@@ -26,6 +28,7 @@ before(async () => {
 });
 beforeEach(() => pool.query("TRUNCATE players CASCADE"));
 after(async () => {
+  await appPool.end();
   await pool.query(`DROP SCHEMA ${schema} CASCADE`);
   await pool.end();
 });
@@ -50,6 +53,22 @@ const match = (score: number, change: object = {}) =>
   ({ matchId: randomUUID(), mode: mode.id, score, shots: 200, hits: 100, kills: 12, bossDefeated: false, ...change });
 const submit = (token: string, body: object) => call("POST", "/scores", { token, body });
 const letTimePass = () => pool.query("UPDATE players SET last_submit = last_submit - interval '1 hour'");
+
+test("tài khoản của API không sửa được cấu trúc hay cột nhạy cảm", async () => {
+  const { rows } = await appPool.query("SELECT current_user AS name");
+  assert.equal(rows[0].name, "app_user");
+  for (const sql of [
+    "DROP TABLE players",
+    "TRUNCATE players CASCADE",
+    `CREATE TABLE ${schema}.extra (id INT)`,
+    "CREATE TABLE public.extra (id INT)",
+    "UPDATE players SET token_hash = token_hash",
+    "DELETE FROM best_scores",
+    "SELECT * FROM schema_migrations",
+    "CREATE ROLE intruder",
+  ])
+    await assert.rejects(appPool.query(sql), { code: "42501" }, sql);
+});
 
 test("tạo người chơi: database chỉ giữ bản băm của khóa", async () => {
   const player = await join();

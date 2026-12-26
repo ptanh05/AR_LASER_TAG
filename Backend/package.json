@@ -14,7 +14,9 @@
   "name": "arlasertag-leaderboard",
   "type": "module",
   "scripts": {
+    "app-role": "node --env-file=.env.local scripts/app-role.ts",
     "build": "tsc",
+    "deploy": "neon deploy --env .env.local",
     "dev": "neon dev",
     "migrate": "node --env-file=.env.local scripts/migrate.ts",
     "test": "node --env-file=.env.local --test test/*.test.ts"
