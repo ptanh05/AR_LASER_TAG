@@ -35,6 +35,21 @@ namespace ARLaserTag.Player
         public string Name => _data.name;
         public int Avatar => _data.avatar;
 
+        /// <summary>
+        /// Lần đầu mở game thì cần chào và hỏi tên. File lưu không đọc được thì đó là người chơi cũ,
+        /// và cũng không lưu được tên mới.
+        /// </summary>
+        public bool NeedsWelcome => !_data.welcomeDone && LoadStatus != LoadStatus.Unreadable;
+
+        /// <summary>Lưu tên và ảnh đã chọn ở màn hình chào, để lần sau không hỏi lại.</summary>
+        public void FinishWelcome(string name, int avatar)
+        {
+            _data.welcomeDone = true;
+            _data.name = CleanName(name);
+            _data.avatar = Mathf.Max(avatar, 0);
+            SaveAndNotify();
+        }
+
         /// <summary>Người chơi đã xem qua màn hướng dẫn ít nhất một lần.</summary>
         public bool TutorialDone => _data.tutorialDone;
 
@@ -233,6 +248,9 @@ namespace ARLaserTag.Player
                 .Where(q => q != null && q.amount >= 0f).GroupBy(q => q.id).Select(same => same.First()).ToList();
             // Người chơi cũ có matches>0 nhưng chưa có tutorialDone thì coi như đã xem.
             if (!data.tutorialDone && data.stats.matches > 0) data.tutorialDone = true;
+            // Bản trước chưa có màn hình chào; ai đã chơi hoặc đã đặt tên thì không hỏi lại.
+            if (data.tutorialDone || data.name != DefaultName ||
+                data.stats.versusMatches > 0 || data.stats.survivalMatches > 0) data.welcomeDone = true;
         }
 
         private static void RepairOptions(PlayerOptions options)

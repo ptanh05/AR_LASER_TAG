@@ -277,9 +277,9 @@ Chế độ trong Luyện tập, không cần phòng hay marker. Dùng lại rob
 
 ---
 
-## Hướng dẫn lần đầu, cấp độ và nhiệm vụ hằng ngày (thêm sau M11)
+## Màn hình chào, hướng dẫn lần đầu, cấp độ và nhiệm vụ hằng ngày (thêm sau M11)
 
-**Trạng thái:** `PLAYMODE TESTED`, chưa thử trên điện thoại thật: ST-12, ST-13, ST-14 trong `TEST_PLAN.md`
+**Trạng thái:** `PLAYMODE TESTED`, chưa thử trên điện thoại thật: ST-12 đến ST-15 trong `TEST_PLAN.md`
 
 Luật và con số ở `GAME_DESIGN.md`. Không thêm package, không tải asset.
 

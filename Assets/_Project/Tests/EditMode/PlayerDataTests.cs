@@ -303,6 +303,52 @@ namespace ARLaserTag.Tests.EditMode
                 "SoloSurvivalBestWave được cập nhật đúng.");
         }
 
+        // ---- Màn hình chào ----
+
+        [Test]
+        public void Welcome_IsNeededOnce_AndKeepsNameAndAvatar()
+        {
+            PlayerDataService player = Open();
+            Assert.IsTrue(player.NeedsWelcome, "Vừa cài xong thì phải chào.");
+            player.FinishWelcome("  Tia  <b>Chớp", 3);
+
+            PlayerDataService reopened = Open();
+            Assert.IsFalse(reopened.NeedsWelcome, "Chỉ chào một lần.");
+            Assert.AreEqual("Tia bChớp", reopened.Name);
+            Assert.AreEqual(3, reopened.Avatar);
+            Assert.IsFalse(reopened.TutorialDone, "Chào xong vẫn phải học.");
+        }
+
+        [Test]
+        public void Welcome_WithNoName_UsesTheDefault_AndIsNotAskedAgain()
+        {
+            Open().FinishWelcome("", -1);
+            Assert.IsFalse(Open().NeedsWelcome);
+            Assert.AreEqual(PlayerDataService.DefaultName, Open().Name);
+            Assert.AreEqual(0, Open().Avatar);
+        }
+
+        // File lưu của bản chưa có màn hình chào.
+        [TestCase("\"name\":\"Cũ\"", false)]
+        [TestCase("\"tutorialDone\":true", false)]
+        [TestCase("\"stats\":{\"matches\":5}", false)]
+        [TestCase("\"stats\":{\"versusMatches\":1}", false)]
+        [TestCase("\"stats\":{\"survivalMatches\":1}", false)]
+        [TestCase("\"avatar\":2", true)]
+        public void Welcome_IsSkipped_ForOldPlayers(string field, bool needed)
+        {
+            WriteSave("{\"version\":1," + field + "}");
+            Assert.AreEqual(needed, Open().NeedsWelcome);
+        }
+
+        [Test]
+        public void Welcome_ComesBack_AfterReset()
+        {
+            Open().FinishWelcome("Tia", 1);
+            Open().ResetAll();
+            Assert.IsTrue(Open().NeedsWelcome);
+        }
+
         // ---- TutorialDone ----
 
         [Test]

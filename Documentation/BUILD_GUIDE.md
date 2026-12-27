@@ -236,6 +236,8 @@ Nếu chạm vào biểu tượng ứng dụng như bình thường, bản Devel
 
 Ngay sau khi máy ảo khởi động xong, Android có thể tự tắt ứng dụng vì thiếu RAM (máy ảo Pixel 9 chỉ có 2 GB). Log ghi `LOW_MEMORY`. Chờ khoảng một phút rồi mở lại bằng lệnh trên.
 
+Muốn thử bàn phím ảo thì đặt `hw.keyboard=no` trong `config.ini` của máy ảo. Mặc định máy ảo coi bàn phím máy tính là bàn phím rời, nên bàn phím ảo không hiện như trên điện thoại.
+
 | Kiểm tra trên máy ảo Pixel 9, Android 17 (API 37), 25/12/2026 | Kết quả |
 |---|---|
 | Cài APK | Đạt |

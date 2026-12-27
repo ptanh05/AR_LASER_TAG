@@ -12,10 +12,7 @@ namespace ARLaserTag.UI
         [SerializeField] private Image _avatar;
         [SerializeField] private TMP_InputField _nameInput;
         [SerializeField] private LevelBar _level;
-
-        [Tooltip("Mỗi nút ứng với một ảnh trong bộ, theo thứ tự.")]
-        [SerializeField] private Button[] _avatarButtons;
-        [SerializeField] private GameObject[] _avatarMarks;
+        [SerializeField] private AvatarPicker _picker;
 
         [Header("Thống kê")]
         [SerializeField] private TMP_Text _matchesText;
@@ -30,15 +27,11 @@ namespace ARLaserTag.UI
         {
             _nameInput.characterLimit = PlayerDataService.MaxNameLength;
             _nameInput.onEndEdit.AddListener(SetName);
-            for (int i = 0; i < _avatarButtons.Length; i++)
+            _picker.Setup(index =>
             {
-                int index = i;
-                _avatarButtons[i].onClick.AddListener(() =>
-                {
-                    Context.Player.SetAvatar(index);
-                    Refresh();
-                });
-            }
+                Context.Player.SetAvatar(index);
+                Refresh();
+            });
         }
 
         protected override void Refresh()
@@ -46,9 +39,8 @@ namespace ARLaserTag.UI
             PlayerDataService player = Context.Player;
             _nameInput.SetTextWithoutNotify(player.Name);
             _level.Show(Texts, Context.Progress);
-            Sprite current = _avatars.Get(player.Avatar);
-            _avatar.sprite = current;
-            for (int i = 0; i < _avatarMarks.Length; i++) _avatarMarks[i].SetActive(_avatars.Get(i) == current);
+            _avatar.sprite = _avatars.Get(player.Avatar);
+            _picker.Show(player.Avatar);
 
             PlayerStats stats = player.Stats;
             _matchesText.text = stats.matches.ToString("N0", TextCatalog.Numbers);

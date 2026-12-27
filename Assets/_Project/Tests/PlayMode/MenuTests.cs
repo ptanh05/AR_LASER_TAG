@@ -41,8 +41,7 @@ namespace ARLaserTag.Tests.PlayMode
         private static string[] ShownTexts() =>
             MenuDriver.Menu.Current.GetComponentsInChildren<TMP_Text>(false).Select(t => t.text).ToArray();
 
-        // Android báo nút Back thành phím Escape.
-        private static void PressBack() => FindInScene<AppBootstrap>().SendMessage("HandleBack");
+        private static void PressBack() => MenuDriver.PressBack();
 
         private static IEnumerator CheckScreen(List<string> problems)
         {
@@ -282,6 +281,17 @@ namespace ARLaserTag.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Profile_BackWhileTyping_OnlyClosesTheKeyboard_AndSavesTheName()
+        {
+            yield return MenuDriver.SkipSplash();
+            yield return MenuDriver.TapTo("ProfileButton", "Profile");
+            yield return MenuDriver.TypeThenPressBack("NameInput", "Sấm Sét");
+            Assert.AreEqual("Sấm Sét", Saved().Name);
+            PressBack();
+            Assert.AreEqual("Home", MenuDriver.Screen);
+        }
+
+        [UnityTest]
         public IEnumerator Settings_ChangeSoundAtOnce_AndAreSavedOnLeaving()
         {
             yield return MenuDriver.SkipSplash();
@@ -346,9 +356,10 @@ namespace ARLaserTag.Tests.PlayMode
             var problems = new List<string>();
             yield return CheckScreen(problems);
             Assert.IsEmpty(problems, string.Join("\n", problems));
-            yield return MenuDriver.TapTo("ConfirmButton", "Home");
+            // Hồ sơ mất rồi nên hỏi lại tên.
+            yield return MenuDriver.TapTo("ConfirmButton", "Welcome");
             yield return null;
-            Assert.AreEqual("Home", MenuDriver.Screen);
+            Assert.AreEqual("Welcome", MenuDriver.Screen);
         }
 
 #if UNITY_EDITOR
@@ -368,6 +379,8 @@ namespace ARLaserTag.Tests.PlayMode
                     if (property.propertyPath.StartsWith("m_")) continue;
                     // Màn hình gốc không có nút quay lại.
                     if (property.objectReferenceValue != null || property.name == "_backButton") continue;
+                    // Màn hình có ô nhập chữ thì bắt buộc phải tránh được bàn phím ảo.
+                    if (property.name == "_keyboard" && behaviour.GetComponentInChildren<TMP_InputField>(true) == null) continue;
                     missing.Add($"{behaviour.name}.{behaviour.GetType().Name}.{property.propertyPath}");
                 }
             }

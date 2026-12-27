@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 
 namespace ARLaserTag.Utilities
 {
@@ -9,7 +10,13 @@ namespace ARLaserTag.Utilities
         {
             string temporary = path + ".tmp";
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllText(temporary, text);
+            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write))
+            {
+                byte[] bytes = Encoding.UTF8.GetBytes(text);
+                stream.Write(bytes, 0, bytes.Length);
+                // Thiếu bước này thì máy tắt nguồn ngay sau khi lưu sẽ để lại file rỗng, dù đã đổi tên xong.
+                stream.Flush(true);
+            }
             if (File.Exists(path)) File.Replace(temporary, path, null);
             else File.Move(temporary, path);
         }

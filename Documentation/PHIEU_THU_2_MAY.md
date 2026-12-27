@@ -17,7 +17,7 @@ Làm lần lượt từ trên xuống, mất khoảng 45 phút. Mỗi bước gh
 
 | # | Làm gì | Đúng là | Kết quả |
 |---|---|---|---|
-| A0 | Bấm **CHƠI NGAY**, làm theo từng câu hướng dẫn. Máy đã từng chơi thì hướng dẫn không tự hiện: vào Cài đặt (bánh răng) → **Xem lại hướng dẫn** | Xong trong khoảng 1 phút, đọc kịp, mũi tên chỉ đúng nút **BẮN** và nút nạp; xong thì vào ván thật, còn khi xem lại thì về màn hình chính | ___ giây |
+| A0 | Máy vừa cài: mở game, chạm ô tên và gõ tên có dấu, chọn ảnh, bấm **Bắt đầu**, làm theo từng câu hướng dẫn. Máy đã từng chơi thì không có hai màn này: vào Cài đặt (bánh răng) → **Xem lại hướng dẫn** | Bàn phím không che hay làm lệch ô tên; hướng dẫn xong trong khoảng 1 phút, đọc kịp, mũi tên chỉ đúng nút **BẮN** và nút nạp; xong thì về màn hình chính, có đúng tên và ảnh vừa chọn | ___ giây |
 | A1 | Bấm **Luyện tập** → **Sinh Tồn một mình**, chơi 2 ván | Thua ở khoảng đợt 5–8, mỗi ván 2–3 phút. Đợt 4 khó hơn nhưng không chết ngay | Ván 1: đợt ___ · Ván 2: đợt ___ |
 | A2 | Đang có robot, xoay người một vòng rồi nhìn lại | Robot vẫn ở chỗ cũ trong phòng | |
 | A3 | Bắn vỡ một cầu năng lượng khi đang mất máu | Máu tăng lên một chút | |

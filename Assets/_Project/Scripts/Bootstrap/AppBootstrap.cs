@@ -89,8 +89,8 @@ namespace ARLaserTag.Bootstrap
         MatchController _match;
         SoloSurvival _survival;
         TutorialMatch _tutorial;
-        // Đang xem lại hướng dẫn từ Cài đặt: xong thì về trang chủ chứ không vào ván.
-        bool _reviewingTutorial;
+        // Chỉ học, từ màn hình chào hoặc từ Cài đặt: xong thì về trang chủ chứ không vào ván.
+        bool _tutorialOnly;
 
         // Ván đang chơi hoặc sắp chơi trên máy này: một trong hai cái trên, theo chế độ đã chọn.
         ILocalMatch _local;
@@ -143,7 +143,7 @@ namespace ARLaserTag.Bootstrap
             _menu.ArenaRequested += OpenArenaSetup;
             _menu.HomeRequested += LeaveToHome;
             _menu.QuitRequested += Application.Quit;
-            _menu.ReviewTutorialRequested += OnReviewTutorialRequested;
+            _menu.TutorialRequested += OnTutorialRequested;
 
             _arenaSetup = new ArenaSetupFlow(_arenaView.Settings);
             _room.Setup(_menu, _context, _arenaSetup);
@@ -229,13 +229,13 @@ namespace ARLaserTag.Bootstrap
 
         void OnPlayRequested(MatchMode mode)
         {
-            _reviewingTutorial = false;
+            _tutorialOnly = false;
             StartPlay(mode);
         }
 
-        void OnReviewTutorialRequested()
+        void OnTutorialRequested()
         {
-            _reviewingTutorial = true;
+            _tutorialOnly = true;
             StartPlay(_context.Matches.FindMode(Player.LastMode));
         }
 
@@ -514,7 +514,7 @@ namespace ARLaserTag.Bootstrap
 
         void BeginMatch()
         {
-            if (_reviewingTutorial || !Player.TutorialDone)
+            if (_tutorialOnly || !Player.TutorialDone)
             {
                 _local = _tutorial;
                 _tutorial.Begin(_room.CreateRequest());
@@ -536,7 +536,7 @@ namespace ARLaserTag.Bootstrap
         void OnTutorialEnded()
         {
             Player.SetTutorialDone(true);
-            if (_reviewingTutorial) GoHome();
+            if (_tutorialOnly) GoHome();
             else BeginMatch();
         }
 

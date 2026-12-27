@@ -37,6 +37,13 @@ quest.orbs = Bắn vỡ {0:N0} cầu năng lượng khi chơi một mình
 quest.accuracy = Bắn trúng {0:N0}% trong một ván chơi một mình
 quest.boss = Hạ Boss trong ván tính giờ
 
+welcome.title = CHÀO MỪNG BẠN!
+welcome.subtitle = Đặt tên, chọn ảnh đại diện rồi chơi luôn. Không cần đăng ký.
+welcome.name = Tên của bạn
+welcome.name_empty = Chạm để nhập tên
+welcome.name_hint = Bạn chơi cùng phòng sẽ thấy tên này, nên đừng dùng tên thật. Đổi lại được trong Hồ sơ.
+welcome.start = Bắt đầu
+
 profile.title = HỒ SƠ NGƯỜI CHƠI
 profile.name = Tên hiển thị
 profile.name_hint = Chạm vào tên để đổi, tối đa 16 ký tự

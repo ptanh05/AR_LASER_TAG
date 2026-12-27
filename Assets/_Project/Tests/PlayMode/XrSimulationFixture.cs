@@ -5,6 +5,7 @@ using System;
 using System.IO;
 using System.Reflection;
 using ARLaserTag.Bootstrap;
+using ARLaserTag.Player;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.XR.Management;
@@ -87,6 +88,15 @@ namespace ARLaserTag.Tests.PlayMode
                 TearDown();
                 throw;
             }
+        }
+
+        /// <summary>
+        /// Lưu hồ sơ của người đã qua màn hình chào, để bài kiểm thử vào thẳng trang chủ. Gọi trước khi mở scene.
+        /// </summary>
+        public void WriteSave(bool tutorialDone)
+        {
+            var data = new PlayerData { welcomeDone = true, tutorialDone = tutorialDone };
+            Assert.IsTrue(new SaveStore(SaveFolder).Save(data), "[ARLT] Không ghi được hồ sơ mẫu.");
         }
 
         /// <summary>

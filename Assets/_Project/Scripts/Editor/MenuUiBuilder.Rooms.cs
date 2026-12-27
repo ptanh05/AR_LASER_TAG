@@ -86,7 +86,8 @@ namespace ARLaserTag.Editor
             return Finish<JoinRoomScreen>(root,
                 ("_backButton", back), ("_rows", rows), ("_listText", empty), ("_codeInput", input), ("_codeText", codeText),
                 ("_codeHintColor", MutedTextColor), ("_codeErrorColor", FireColor),
-                ("_joinButton", join), ("_createButton", create), ("_busy", busy.gameObject), ("_cancelButton", cancel));
+                ("_joinButton", join), ("_createButton", create), ("_busy", busy.gameObject), ("_cancelButton", cancel),
+                ("_keyboard", AddKeyboardLift(input, side)));
         }
 
         private static (Image, Button) BuildBusy(Transform root)

@@ -14,6 +14,8 @@ namespace ARLaserTag.UI
         [SerializeField, Min(0.01f)] private float _fadeSeconds = 0.18f;
         [Tooltip("Có thể để trống nếu màn hình không có nút quay lại.")]
         [SerializeField] private Button _backButton;
+        [Tooltip("Có thể để trống nếu màn hình không có ô nhập chữ.")]
+        [SerializeField] private KeyboardLift _keyboard;
 
         private CanvasGroup _group;
 
@@ -44,6 +46,10 @@ namespace ARLaserTag.UI
             IsOpen = false;
             Group.blocksRaycasts = false;
         }
+
+        /// <summary>Đóng bàn phím ảo nếu người chơi đang gõ.</summary>
+        /// <returns>False nếu không có gì để đóng.</returns>
+        public bool TryCloseKeyboard() => _keyboard != null && _keyboard.TryClose();
 
         protected virtual void OnOpened() { }
 

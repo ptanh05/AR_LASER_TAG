@@ -113,9 +113,15 @@ Sau khi sửa, 500 ván mỗi kiểu (chưa phải số đo người thật):
 
 Khó dần đều: người chơi trung bình gục ở đợt 5 với tỉ lệ 7%, đợt 6 là 12%, đợt 7 là 32%, đợt 8 là 53%. Thử với cả sáu súng và với người chơi kém hoặc giỏi hơn 30%, không đợt nào chặn đứng mọi người như trước.
 
+## Lần mở game đầu tiên
+
+Vừa cài xong, mở game là thấy màn hình chào: đặt tên, chọn một trong tám ảnh đại diện, bấm **Bắt đầu**. Không có tài khoản, mật khẩu hay email, và không cần mạng. Để trống tên cũng chơi được, game gọi là "Người chơi". Tên và ảnh đổi lại được trong Hồ sơ.
+
+Bấm Bắt đầu thì qua cảnh báo an toàn, vào màn hướng dẫn, rồi về trang chủ. Màn hình chào không hiện lại, trừ khi người chơi xóa dữ liệu trong Cài đặt rồi mở lại game. Người cập nhật từ bản cũ mà đã chơi hoặc đã đặt tên thì không bị hỏi.
+
 ## Hướng dẫn cho người chơi lần đầu
 
-Lần đầu bấm chơi một mình, dù chọn chế độ nào, người chơi vào màn hướng dẫn trước rồi mới tới ván đã chọn. Không có trang chữ nào để đọc: học bằng cách bắn một con robot thật, mỗi lúc một câu ngắn ở trên cùng màn hình.
+Màn hướng dẫn hiện ngay sau màn hình chào. Ai thoát ra khi chưa học xong thì lần đầu bấm chơi một mình, dù chọn chế độ nào, sẽ vào hướng dẫn trước rồi mới tới ván đã chọn. Không có trang chữ nào để đọc: học bằng cách bắn một con robot thật, mỗi lúc một câu ngắn ở trên cùng màn hình.
 
 | Bước | Qua bước khi |
 |---|---|

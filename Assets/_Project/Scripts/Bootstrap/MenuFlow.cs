@@ -15,6 +15,7 @@ namespace ARLaserTag.Bootstrap
     {
         [SerializeField] private UiScreen _background;
         [SerializeField] private SplashScreen _splash;
+        [SerializeField] private WelcomeScreen _welcome;
         [SerializeField] private HomeScreen _home;
         [SerializeField] private ProfileScreen _profile;
         [SerializeField] private ModeSelectScreen _modeSelect;
@@ -54,8 +55,8 @@ namespace ARLaserTag.Bootstrap
 
         public event Action QuitRequested;
 
-        /// <summary>Người chơi muốn xem lại màn hướng dẫn từ cài đặt.</summary>
-        public event Action ReviewTutorialRequested;
+        /// <summary>Vào màn hướng dẫn rồi về trang chủ: sau màn hình chào, hoặc khi xem lại từ cài đặt.</summary>
+        public event Action TutorialRequested;
 
         /// <summary>Màn hình đang nhận thao tác; null khi người chơi đang ở phần AR.</summary>
         public UiScreen Current => _navigator.Current;
@@ -67,13 +68,19 @@ namespace ARLaserTag.Bootstrap
             _navigator = new ScreenNavigator(_background);
 
             foreach (MenuScreen screen in new MenuScreen[]
-                     { _home, _profile, _modeSelect, _loadout, _armory, _leaderboard, _pause, _result, _settings, _dialog })
+                     { _welcome, _home, _profile, _modeSelect, _loadout, _armory, _leaderboard, _pause, _result, _settings, _dialog })
                 screen.Setup(context);
             foreach (UiScreen screen in new UiScreen[]
                      { _profile, _modeSelect, _loadout, _armory, _leaderboard, _safety, _settings, _licenses, _privacy })
                 screen.BackRequested += _navigator.Back;
 
-            _splash.Finished += ShowHome;
+            _splash.Finished += () => _navigator.Show(context.Player.NeedsWelcome ? _welcome : _home);
+            _welcome.Finished += () =>
+            {
+                // Có trang chủ ở dưới để quay lại được từ cảnh báo an toàn.
+                ShowHome();
+                TutorialRequested?.Invoke();
+            };
 
             _home.PlayButton.onClick.AddListener(() => Play(context.Matches.FindMode(context.Player.LastMode)));
             _home.VersusButton.onClick.AddListener(() => VersusRequested?.Invoke());
@@ -103,7 +110,7 @@ namespace ARLaserTag.Bootstrap
             _settings.OnlineToggled += AskOnline;
             _leaderboard.OnlineRequested += () => AskOnline(true);
             _settings.ResetButton.onClick.AddListener(() => Ask("dialog.reset", ResetData));
-            _settings.ReviewTutorialButton.onClick.AddListener(() => ReviewTutorialRequested?.Invoke());
+            _settings.ReviewTutorialButton.onClick.AddListener(() => TutorialRequested?.Invoke());
             _dialog.Answered += _navigator.Back;
 
             context.Player.SaveFailed += OnSaveFailed;
@@ -204,10 +211,10 @@ namespace ARLaserTag.Bootstrap
         {
             UiScreen current = Current;
             if (current == null) return false;
-            if (current == _splash) return true;
+            if (current == _splash || current.TryCloseKeyboard()) return true;
 
             _sounds.Back();
-            if (current == _home) Ask("dialog.quit", () => QuitRequested?.Invoke());
+            if (current == _home || current == _welcome) Ask("dialog.quit", () => QuitRequested?.Invoke());
             else if (current == _pause) ResumeRequested?.Invoke();
             else if (current == _result) HomeRequested?.Invoke();
             else if (_backActions.TryGetValue(current, out Action back)) back();

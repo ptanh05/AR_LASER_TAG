@@ -48,6 +48,7 @@ namespace ARLaserTag.Editor
             Wire(flow,
                 ("_background", background),
                 ("_splash", BuildSplash(area)),
+                ("_welcome", BuildWelcome(area, avatars)),
                 ("_home", BuildHome(area, avatars)),
                 ("_profile", BuildProfile(area, avatars)),
                 ("_modeSelect", BuildModeSelect(area, matches)),
@@ -158,6 +159,42 @@ namespace ARLaserTag.Editor
             return Finish<SplashScreen>(root, ("_skipButton", skip));
         }
 
+        private static WelcomeScreen BuildWelcome(Transform area, AvatarSet avatars)
+        {
+            const float top = 220f, bottom = k_Margin + 150f + k_Gap;
+            RectTransform root = BuildScreen("Welcome", area);
+            Place(BuildTitle("welcome.title", root, 84f, Color.white).rectTransform, TopCenter, new Vector2(0f, -36f), new Vector2(1600f, 100f));
+            Place(BuildLabel("welcome.subtitle", root, 36f, AccentColor).rectTransform, TopCenter, new Vector2(0f, -144f), new Vector2(1600f, 56f));
+
+            RectTransform left = BuildPanel("Identity", root, PanelColor).rectTransform;
+            Fill(left, Vector2.zero, new Vector2(0.42f, 1f), k_Margin, bottom, k_Gap / 2f, top);
+            Image avatar = BuildImage("Avatar", left, avatars.Get(0), Color.white);
+            Place(avatar.rectTransform, TopCenter, new Vector2(0f, -24f), new Vector2(190f, 190f));
+            BuildOutline(avatar.transform, AccentColor);
+            TextMeshProUGUI nameLabel = BuildLabel("welcome.name", left, 32f, MutedTextColor);
+            nameLabel.alignment = TextAlignmentOptions.Left;
+            Fill(nameLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 32f, -278f, 32f, 232f);
+            TMP_InputField input = BuildNameInput(left, "welcome.name_empty");
+            Fill((RectTransform)input.transform, new Vector2(0f, 1f), Vector2.one, 32f, -286f - MinTouch, 32f, 286f);
+            TextMeshProUGUI hint = BuildLabel("welcome.name_hint", left, 28f, MutedTextColor);
+            hint.alignment = TextAlignmentOptions.TopLeft;
+            Inset(hint.rectTransform, 32f, 20f, 32f, 286f + MinTouch + 18f);
+
+            RectTransform right = BuildPanel("Avatars", root, PanelColor).rectTransform;
+            Fill(right, new Vector2(0.42f, 0f), Vector2.one, k_Gap / 2f, bottom, k_Margin, top);
+            TextMeshProUGUI avatarLabel = BuildLabel("profile.avatar", right, 32f, MutedTextColor);
+            avatarLabel.alignment = TextAlignmentOptions.Left;
+            Fill(avatarLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 28f, -66f, 28f, 20f);
+            AvatarPicker picker = BuildAvatarPicker(right, avatars);
+            Inset((RectTransform)picker.transform, 28f, 28f, 28f, 78f);
+
+            Button start = BuildMenuButton("welcome.start", root, "right", FireColor, ButtonTextColor, "StartButton");
+            Place((RectTransform)start.transform, BottomRight, new Vector2(-k_Margin, k_Margin), new Vector2(520f, 150f));
+            return Finish<WelcomeScreen>(root,
+                ("_avatars", avatars), ("_avatar", avatar), ("_picker", picker), ("_nameInput", input), ("_startButton", start),
+                ("_keyboard", AddKeyboardLift(input, left)));
+        }
+
         private static HomeScreen BuildHome(Transform area, AvatarSet avatars)
         {
             RectTransform root = BuildScreen("Home", area);
@@ -254,19 +291,8 @@ namespace ARLaserTag.Editor
             TextMeshProUGUI avatarLabel = BuildLabel("profile.avatar", left, 30f, MutedTextColor);
             avatarLabel.alignment = TextAlignmentOptions.Left;
             Fill(avatarLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 28f, -400f, 28f, 356f);
-            RectTransform grid = BuildRect("AvatarGrid", left);
-            Inset(grid, 28f, 28f, 28f, 412f);
-            var buttons = new List<Object>();
-            var marks = new List<Object>();
-            for (int i = 0; i < avatars.Count; i++)
-            {
-                Button cell = BuildCell($"Avatar{i}", grid);
-                PlaceInGrid((RectTransform)cell.transform, i, 4, 2, k_Gap);
-                Image image = BuildImage("Image", cell.transform, avatars.Get(i), Color.white);
-                Inset(image.rectTransform, 12f, 12f, 12f, 12f);
-                buttons.Add(cell);
-                marks.Add(BuildOutline(cell.transform, FireColor).gameObject);
-            }
+            AvatarPicker picker = BuildAvatarPicker(left, avatars);
+            Inset((RectTransform)picker.transform, 28f, 28f, 28f, 412f);
 
             TextMeshProUGUI statsLabel = BuildLabel("profile.stats", right, 36f, AccentColor);
             Fill(statsLabel.rectTransform, new Vector2(0f, 1f), Vector2.one, 28f, -84f, 28f, 20f);
@@ -279,9 +305,9 @@ namespace ARLaserTag.Editor
 
             return Finish<ProfileScreen>(root,
                 ("_backButton", back), ("_avatars", avatars), ("_avatar", avatar), ("_nameInput", input), ("_level", level),
-                ("_avatarButtons", buttons), ("_avatarMarks", marks), ("_matchesText", matches), ("_killsText", kills),
+                ("_picker", picker), ("_matchesText", matches), ("_killsText", kills),
                 ("_accuracyText", accuracy), ("_timeText", time), ("_versusText", versus), ("_survivalText", survival),
-                ("_soloSurvivalText", soloSurvival));
+                ("_soloSurvivalText", soloSurvival), ("_keyboard", AddKeyboardLift(input, left)));
 
             TMP_Text StatRow(string key, int row)
             {
@@ -300,6 +326,25 @@ namespace ARLaserTag.Editor
                 value.rectTransform.anchorMin = new Vector2(0.5f, 0f);
                 return value;
             }
+        }
+
+        private static AvatarPicker BuildAvatarPicker(Transform parent, AvatarSet avatars)
+        {
+            RectTransform grid = BuildRect("AvatarGrid", parent);
+            var buttons = new List<Object>();
+            var marks = new List<Object>();
+            for (int i = 0; i < avatars.Count; i++)
+            {
+                Button cell = BuildCell($"Avatar{i}", grid);
+                PlaceInGrid((RectTransform)cell.transform, i, 4, 2, k_Gap);
+                Image image = BuildImage("Image", cell.transform, avatars.Get(i), Color.white);
+                Inset(image.rectTransform, 12f, 12f, 12f, 12f);
+                buttons.Add(cell);
+                marks.Add(BuildOutline(cell.transform, FireColor).gameObject);
+            }
+            var picker = grid.gameObject.AddComponent<AvatarPicker>();
+            Wire(picker, ("_avatars", avatars), ("_buttons", buttons), ("_marks", marks));
+            return picker;
         }
 
         private static LevelBar BuildLevelBar(Transform parent, params Graphic[] tinted)
@@ -376,7 +421,8 @@ namespace ARLaserTag.Editor
             return fill;
         }
 
-        private static TMP_InputField BuildNameInput(Transform parent)
+        /// <param name="emptyKey">Lời mời hiện khi ô trống; null thì không có.</param>
+        private static TMP_InputField BuildNameInput(Transform parent, string emptyKey = null)
         {
             Image frame = BuildPanel("NameInput", parent, CellColor);
             frame.raycastTarget = true;
@@ -387,12 +433,19 @@ namespace ARLaserTag.Editor
             TextMeshProUGUI text = BuildText("Text", viewport, 48f, Color.white);
             text.alignment        = TextAlignmentOptions.Left;
             text.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshProUGUI empty = null;
+            if (emptyKey != null)
+            {
+                empty = BuildLabel(emptyKey, viewport, 40f, new Color(0.72f, 0.8f, 0.9f, 0.6f));
+                empty.alignment = TextAlignmentOptions.Left;
+            }
 
             // InputField tạo con trỏ ngay khi được bật, nên chỉ bật sau khi đã gán đủ tham chiếu.
             frame.gameObject.SetActive(false);
             var input = frame.gameObject.AddComponent<TMP_InputField>();
             input.textViewport   = viewport;
             input.textComponent  = text;
+            input.placeholder    = empty;
             input.fontAsset      = BodyFont;
             input.pointSize      = 48f;
             input.targetGraphic  = frame;
@@ -402,8 +455,20 @@ namespace ARLaserTag.Editor
             input.caretWidth     = 4;
             input.selectionColor = new Color(0f, 0.6f, 0.9f, 0.5f);
             input.navigation     = new Navigation { mode = Navigation.Mode.None };
+            // Nút Back của Android tới ô nhập dưới dạng Escape; người chơi chỉ muốn đóng bàn phím, không muốn mất chữ.
+            input.restoreOriginalTextOnEscape = false;
+            // Không có dòng này thì trên Android ô nhập không vẽ con trỏ và phần chữ đang được chọn.
+            input.shouldHideMobileInput = true;
             frame.gameObject.SetActive(true);
             return input;
+        }
+
+        /// <param name="panel">Khung chứa ô nhập, được đẩy lên khỏi bàn phím ảo trong lúc gõ.</param>
+        private static KeyboardLift AddKeyboardLift(TMP_InputField input, RectTransform panel)
+        {
+            var lift = input.gameObject.AddComponent<KeyboardLift>();
+            Wire(lift, ("_panel", panel.GetComponent<Image>()));
+            return lift;
         }
 
         /// <summary>Khung tối bên dưới tiêu đề, chiếm một phần chiều ngang.</summary>

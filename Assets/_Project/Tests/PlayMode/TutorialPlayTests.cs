@@ -371,13 +371,13 @@ namespace ARLaserTag.Tests.PlayMode
             yield return MenuDriver.SkipSplash();
             yield return MenuDriver.TapTo("SettingsButton", "Settings");
             yield return MenuDriver.TapTo("ReviewTutorialButton", "SafetyWarningPanel");
-            Assert.IsTrue(GetField<bool>(_bootstrap, "_reviewingTutorial"));
+            Assert.IsTrue(GetField<bool>(_bootstrap, "_tutorialOnly"));
             MenuDriver.Tap("BackButton");
             yield return null;
             while (MenuDriver.Screen != "Home") yield return MenuDriver.TapTo("BackButton", "Home");
             yield return MenuDriver.TapTo("PracticeButton", "ModeSelect");
             yield return MenuDriver.TapTo("Mode_survival_solo", "SafetyWarningPanel");
-            Assert.IsFalse(GetField<bool>(_bootstrap, "_reviewingTutorial"));
+            Assert.IsFalse(GetField<bool>(_bootstrap, "_tutorialOnly"));
         }
 
         // ---- Tay trái ----

@@ -5,7 +5,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using ARLaserTag.AR;
@@ -69,10 +68,12 @@ namespace ARLaserTag.Tests.PlayMode
         // ---------------------------------------------------------------------------
 
         /// <summary>
-        /// True thì ghi tutorialDone=true trước khi mở scene để hướng dẫn không hiện trong test.
-        /// Ghi đè trong TutorialPlayTests để kiểm thử màn hướng dẫn.
+        /// False thì ván đầu tiên hiện hướng dẫn, như người chơi mới. Ghi đè trong TutorialPlayTests.
         /// </summary>
         protected virtual bool SkipTutorial => true;
+
+        /// <summary>False thì mở game bằng màn hình chào, như vừa cài xong. Ghi đè trong WelcomePlayTests.</summary>
+        protected virtual bool SkipWelcome => true;
 
         [UnitySetUp]
         public IEnumerator LoadScene()
@@ -90,23 +91,10 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.IsTrue(_fixture.XrIsReady,
                 "[ARLT] XR Simulation không khởi tạo được – không thể tải scene.");
 
-            if (SkipTutorial)
-                WriteTutorialDone(_fixture.SaveFolder);
+            if (SkipWelcome)
+                _fixture.WriteSave(SkipTutorial);
 
             yield return OpenScene();
-        }
-
-        /// <summary>Ghi file player.json với tutorialDone=true để bỏ qua màn hướng dẫn trong test.</summary>
-        private static void WriteTutorialDone(string saveFolder)
-        {
-            if (string.IsNullOrEmpty(saveFolder)) return;
-            Directory.CreateDirectory(saveFolder);
-            string path = Path.Combine(saveFolder, "player.json");
-            // Chỉ cần trường tutorialDone; Repair() bổ sung các trường còn thiếu.
-            File.WriteAllText(path,
-                "{\"version\":1,\"name\":\"Người chơi\",\"avatar\":0,\"primaryWeapon\":\"laser_rifle\"," +
-                "\"secondaryWeapon\":\"laser_pistol\",\"lastMode\":\"\",\"options\":{}," +
-                "\"stats\":{},\"records\":[],\"tutorialDone\":true}");
         }
 
         /// <summary>Mở scene của game, giống như vừa bật ứng dụng.</summary>

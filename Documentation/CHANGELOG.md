@@ -5,6 +5,30 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — Màn hình chào ở lần mở đầu tiên (chờ kiểm tra trên điện thoại thật)
+
+### Thêm mới
+- Lần đầu mở game: đặt tên, chọn ảnh đại diện rồi vào thẳng hướng dẫn. Không có tài khoản, mật khẩu hay email, không cần mạng. Người đã chơi bản cũ không bị hỏi.
+- `WelcomeScreen`, `AvatarPicker` (dùng chung với Hồ sơ); `PlayerData.welcomeDone`.
+
+### Sửa lỗi
+- Bàn phím ảo che mất ô đang gõ. Giờ khung chứa ô được đẩy lên trên bàn phím trong lúc gõ (`KeyboardLift`), ở màn hình chào, Hồ sơ và ô nhập mã phòng.
+- Bấm Back để đóng bàn phím thì mất chữ vừa gõ và game hỏi thoát hoặc rời màn hình. Giờ Back chỉ đóng bàn phím và giữ nguyên chữ.
+- Điện thoại tắt nguồn ngay sau khi lưu có thể để lại file lưu rỗng, mất tên và tiến độ. `SafeFile` giờ ép dữ liệu xuống bộ nhớ trước khi thay file cũ.
+
+### Kết quả kiểm thử ngày 28/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Test EditMode | 1015/1015 đạt |
+| Test PlayMode bằng XR Simulation | 118/118 đạt |
+| Máy ảo Android 17, bàn phím ảo | Đạt: ô tên và ô mã phòng nằm trên bàn phím; Back chỉ đóng bàn phím và giữ chữ; tên và ảnh được lưu; mở lại game không hỏi lại |
+| Máy ảo, tắt nguồn đột ngột ngay sau khi lưu | Đạt 2/2 lần: file lưu và tên mới còn nguyên |
+| APK bản máy cũ | Dựng xong, 80,4 MB, 0 lỗi, đạt căn chỉnh 16 KB |
+| Điện thoại thật, gõ tiếng Việt kiểu Telex | Chưa thử |
+
+---
+
 ## [Chưa phát hành] — Trang web công khai và kiểm tra bảo mật thư viện
 
 ### Thêm mới

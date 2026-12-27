@@ -67,9 +67,10 @@ Chế độ chạy không cần marker hay Wi-Fi; kiểm thử chỉ cần một
 | ST-9 | Ở menu 65 giây không có ván: camera tắt (kiểm tra bằng `adb shell dumpsys media.camera`), màn hình tự tối theo cài đặt máy; bấm Home rồi mở lại game thì camera vẫn tắt; chọn chế độ → AR thức, ván bắt đầu bình thường | CHƯA THỬ |
 | ST-10 | Máy không hỗ trợ AR và thiếu con quay (Galaxy A04s): vào ván → báo "Điện thoại này không hỗ trợ AR nên không vào trận được", không mở CH Play, không có nút Thử lại | CHƯA THỬ |
 | ST-11 | Đợt 4: 2 robot thường ra trước, Chỉ Huy ra sau cùng; bắn vỡ cầu năng lượng thì máu tăng 10; chơi 2 ván, ghi số đợt và thời gian (mong đợi 5–8 đợt, khoảng 2–3 phút) | CHƯA THỬ |
-| ST-12 | Cài mới (hoặc xóa dữ liệu game), bấm CHƠI NGAY → hướng dẫn hiện trước. Làm theo từng câu tới hết: dưới 1 phút, đọc kịp, mũi tên chỉ đúng nút BẮN và nút nạp; xong thì vào ván thật | CHƯA THỬ |
+| ST-12 | Cài mới (hoặc xóa dữ liệu game), qua màn hình chào → hướng dẫn hiện ngay. Làm theo từng câu tới hết: dưới 1 phút, đọc kịp, mũi tên chỉ đúng nút BẮN và nút nạp; xong thì về trang chủ, bấm CHƠI NGAY vào thẳng ván thật | CHƯA THỬ |
 | ST-13 | Cài đặt → Xem lại hướng dẫn → Bỏ qua → về trang chủ; chơi tiếp thì không hiện hướng dẫn nữa | CHƯA THỬ |
 | ST-14 | Chơi hết một ván → màn hình kết quả hiện "+… kinh nghiệm" và thanh cấp; về trang chủ thấy thanh cấp và ba nhiệm vụ đổi theo. Bỏ ván giữa chừng → không đổi. Tắt game mở lại → còn nguyên | CHƯA THỬ |
+| ST-15 | Cài mới (hoặc xóa dữ liệu game rồi mở lại): màn hình chào hiện sau màn hình mở đầu. Chạm ô tên → ô nằm trên bàn phím, gõ được tiếng Việt có dấu; bấm Back chỉ đóng bàn phím, chữ còn nguyên và giao diện về chỗ cũ. Chọn ảnh, bấm Bắt đầu → trang chủ và Hồ sơ hiện đúng tên, ảnh. Tắt game mở lại → không hỏi nữa. Cài đè lên bản đã chơi → không hiện màn hình chào | CHƯA THỬ |
 
 ## Điều kiện để phát hành thử
 

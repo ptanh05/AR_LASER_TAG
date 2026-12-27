@@ -49,6 +49,7 @@ namespace ARLaserTag.Tests.PlayMode
 
             // Không khởi tạo được XR thì phải FAIL, không được bỏ qua: bỏ qua sẽ trông như đã đạt.
             Assert.IsTrue(_fixture.XrIsReady, "XR Simulation không khởi tạo được");
+            _fixture.WriteSave(tutorialDone: false);
 
 #if UNITY_EDITOR
             var loadParams = new LoadSceneParameters(LoadSceneMode.Single);

@@ -188,6 +188,7 @@ namespace ARLaserTag.Tests.PlayMode
             yield return WaitUntilOrFail(() => IsShown(join.Rows[0]), 4f, "Phải tự thấy phòng đang mở");
             yield return null;
             AssertNoProblems(join);
+            yield return MenuDriver.TypeThenPressBack("CodeInput", "127.0.0.1");
             join.CodeInput.text = "sai mã";
             yield return null;
             MenuDriver.Tap("JoinButton");
