@@ -71,7 +71,7 @@ Màn hình 2424 × 1080 có tỉ lệ 2,24 nên dùng được nguyên ảnh ch�
 | Bắt buộc hay tùy chọn? | Tùy chọn | Chỉ gửi khi vào phòng hoặc khi bật bảng xếp hạng |
 | Mục đích | Chức năng của ứng dụng | |
 | Mã hóa khi truyền? | Không | Bảng xếp hạng dùng HTTPS, nhưng khi chơi Wi-Fi các máy gửi thẳng cho nhau, chưa mã hóa. Câu hỏi này tính cho toàn bộ dữ liệu |
-| Người dùng yêu cầu xóa được không? | Có | Tắt bảng xếp hạng hoặc bấm "Xóa dữ liệu" là xóa trên máy chủ. Cần thêm một trang web nhận yêu cầu xóa, làm ở M14 |
+| Người dùng yêu cầu xóa được không? | Có | Tắt bảng xếp hạng hoặc bấm "Xóa dữ liệu" là xóa trên máy chủ. Người đã gỡ game gửi yêu cầu qua trang `xoa-du-lieu.html` (mục 6) |
 | Đường dẫn chính sách quyền riêng tư | Địa chỉ trang công khai | Nội dung: `PRIVACY_POLICY.md` |
 
 Kiểm tra lại quyền của file trước mỗi lần tải lên, theo mục 18 của `BUILD_GUIDE.md`.
@@ -97,9 +97,43 @@ Kiểm tra lại quyền của file trước mỗi lần tải lên, theo mục 
 ## 5. Trước khi bấm gửi
 
 - [ ] Chốt ID ứng dụng. Đã tải lên một lần thì không đổi và không dùng lại được.
-- [ ] Đăng chính sách quyền riêng tư và điền email liên hệ.
-- [ ] Có trang web nhận yêu cầu xóa dữ liệu bảng xếp hạng.
-- [ ] Có đường dẫn tải marker.
+- [ ] Tạo trang web với tên và email thật rồi đăng lên (mục 6): chính sách quyền riêng tư, trang xóa dữ liệu, trang tải marker.
+- [ ] Điền địa chỉ trang chính sách và trang xóa dữ liệu vào Play Console, thêm địa chỉ trang marker vào mô tả ở mục 1.
 - [ ] Hoàn thành phần B của M1 đến M7 trên điện thoại thật.
 - [ ] Chụp ảnh màn hình.
 - [ ] Tài khoản cá nhân tạo sau 13/11/2023: thử kín với ít nhất 12 người trong 14 ngày liên tục ([nguồn](https://support.google.com/googleplay/android-developer/answer/14151465)).
+
+## 6. Trang web công khai
+
+| Trang | Nội dung lấy từ | Dùng cho |
+|---|---|---|
+| `quyen-rieng-tu.html` | `PRIVACY_POLICY.md` | Ô chính sách quyền riêng tư trong Play Console |
+| `xoa-du-lieu.html` | `Web/xoa-du-lieu.md` | Ô đường dẫn yêu cầu xóa dữ liệu |
+| `marker.html` | `Web/marker.md` | Người chơi tải marker, có thêm bản mở trên máy tính xách tay |
+| `index.html` | `Web/index.md` | Trang chủ, dẫn tới ba trang trên |
+
+Tạo bản để đăng, chạy trong thư mục project:
+
+```
+python Tools/build_web_pages.py --name "Tên trên Google Play" --email "email liên hệ"
+```
+
+Kết quả nằm trong `Builds/Web`. Chép cả thư mục lên dịch vụ web tĩnh. Không điền tên và email thì script tạo bản nháp trong `Builds/Web-nhap`. Tên và email chỉ nằm trong trang tạo ra, không lưu vào Git.
+
+Email này hiện công khai, nên dùng một địa chỉ riêng cho game.
+
+**Khi nhận yêu cầu xóa.** Trang đã hẹn xử lý trong 30 ngày. Mở SQL Editor của Neon, nhánh production:
+
+```sql
+SELECT p.id, p.avatar, p.created_at, b.mode_id, b.score
+FROM players p LEFT JOIN best_scores b ON b.player_id = p.id
+WHERE p.display_name = 'Xạ Thủ 4821';
+```
+
+Tên có thể trùng: so điểm với email để chọn đúng dòng. Sau đó xóa theo `id`, điểm sẽ tự xóa theo:
+
+```sql
+DELETE FROM players WHERE id = 'id vừa tìm được';
+```
+
+Trả lời email để báo đã xóa. Trang và chính sách ghi Neon giữ lịch sử 6 giờ; đổi thời gian này trên Neon thì phải sửa cả hai.

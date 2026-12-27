@@ -321,7 +321,7 @@ Luật và con số ở `GAME_DESIGN.md`. Không thêm package, không tải ass
 
 ## M14 — Google Play
 
-**Trạng thái:** CHƯA BẮT ĐẦU
+**Trạng thái:** CHƯA BẮT ĐẦU. Đã soạn sẵn các trang web công khai (IMPLEMENTED), chưa đăng.
 
 **Phụ thuộc:** M13 hoàn thành; 12 người thử liên tục 14 ngày.
 

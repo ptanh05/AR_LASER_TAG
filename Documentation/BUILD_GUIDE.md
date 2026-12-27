@@ -36,12 +36,17 @@ Trên máy đang phát triển, Unity 6000.3.31f1 chỉ cài phần Android Buil
 |---|---|---|
 | Android SDK | `SDK` | Platform 34, 35, 36; build-tools 36.0.0 |
 | Android NDK | `NDK` | 27.2.12479018 |
-| JDK | `OpenJDK` | 17.0.9 |
+| JDK | `OpenJDK` | 17.0.9, có lỗi bảo mật, xem ghi chú dưới |
 
 - **Build từ dòng lệnh:** truyền ba đường dẫn này bằng tham số (xem mục 6.2). Không cần sửa Preferences.
 - **Build từ menu Unity:** vào **Edit → Preferences → External Tools**, bỏ tích mục "Installed with Unity" của JDK, SDK, NDK rồi điền ba đường dẫn trên.
 
 > Unity lưu các đường dẫn này theo tài khoản Windows, dùng chung cho mọi bản Unity 6. Nếu gỡ bản 6000.4.7f1 thì phải cài SDK, NDK, OpenJDK cho bản 6000.3 qua Unity Hub.
+
+**Lỗi bảo mật Java4Shell (CVE-2026-114938).** JDK 17.0.9 bị lỗi trên CPU có AVX-512 VBMI, và máy đang phát triển có loại CPU này. Game đã build không bị ảnh hưởng; Unity đánh giá rủi ro cho máy build là thấp ([nguồn](https://unity.com/unity-java4shell-vulnerability)). Bản đã vá là 17.0.21.1.
+
+- **Cách sửa hẳn:** trong Unity Hub, mở **Add modules** của bản 6000.3.31f1 và cài **OpenJDK** (tải khoảng 115 MB, chiếm khoảng 240 MB), rồi đổi `-androidJdkRoot` ở mục 6.2 sang thư mục `OpenJDK` của bản 6000.3.31f1.
+- **Trong lúc chưa cài:** chạy `set JAVA_TOOL_OPTIONS=-XX:-UseBASE64Intrinsics` trong cửa sổ lệnh trước khi build ([nguồn](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell)). Cách này **chỉ chặn được một phần**: đo ngày 27/12/2026, tiến trình Gradle chính và Gradle Daemon nhận cài đặt, còn trình quản lý SDK và một tiến trình Gradle khác do Unity mở thì không. Không build project hay thư viện từ nguồn lạ cho tới khi cài bản đã vá.
 
 ### 2.3 Thêm `adb` vào PATH (một lần)
 

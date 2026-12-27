@@ -1,5 +1,5 @@
 CHÍNH SÁCH QUYỀN RIÊNG TƯ CỦA AR LASER TAG
-Cập nhật ngày 26/12/2026
+Cập nhật ngày 27/12/2026
 
 TÓM TẮT
 Trò chơi không cần đăng ký tài khoản và không có quảng cáo. Chơi một mình thì không cần mạng. Khi bạn chơi cùng người khác, thông tin của phòng và trận đấu chỉ được gửi trong mạng Wi-Fi chung. Trò chơi chỉ gửi dữ liệu qua internet khi bạn tự bật bảng xếp hạng trên mạng; tính năng này tắt sẵn.
@@ -9,7 +9,7 @@ Trò chơi dùng camera để hiện sân chơi lên khung cảnh thật quanh b
 Bạn có thể tắt quyền camera trong phần Cài đặt của Android. Khi đó menu vẫn dùng được nhưng không vào sân được.
 
 DỮ LIỆU LƯU TRÊN ĐIỆN THOẠI
-Trò chơi lưu tên hiển thị và ảnh đại diện bạn chọn, cài đặt, súng đã chọn, cấp độ, nhiệm vụ trong ngày, điểm và thống kê các ván đã chơi. Dữ liệu này nằm trong vùng lưu trữ riêng của ứng dụng.
+Trò chơi lưu tên hiển thị và ảnh đại diện bạn chọn, cài đặt, súng đã chọn, cấp độ, nhiệm vụ trong ngày, điểm và thống kê các ván đã chơi. Dữ liệu này nằm trong vùng lưu trữ riêng của ứng dụng và được giữ cho tới khi bạn xóa.
 Nếu bạn bật tính năng sao lưu của Android, hệ điều hành có thể đưa dữ liệu này vào bản sao lưu trong tài khoản Google của bạn. Nhà phát triển không xem được bản sao lưu đó.
 
 CHƠI CÙNG NGƯỜI KHÁC QUA WI-FI
@@ -21,10 +21,10 @@ BẢNG XẾP HẠNG TRÊN MẠNG
 Tính năng này tắt sẵn và chỉ hoạt động sau khi bạn đồng ý. Khi bật, trò chơi gửi tới máy chủ của nhà phát triển số thứ tự ảnh đại diện (chọn từ bộ hình có sẵn) và kết quả các ván tính giờ: chế độ chơi, điểm, số phát bắn, số phát trúng, số mục tiêu hạ được và có hạ boss hay không.
 Máy chủ tự đặt cho bạn một tên ngẫu nhiên, ví dụ "Xạ Thủ 4821", và tạo một khóa ngẫu nhiên lưu trên điện thoại để nhận ra bạn ở lần gửi sau. Máy chủ giữ tên này, số ảnh đại diện, điểm cao nhất ở mỗi chế độ, thời điểm và mã của ván gửi gần nhất, cùng bản mã hóa một chiều của khóa. Tên hiển thị trong hồ sơ, mã thiết bị và email của bạn không được gửi đi.
 Người chơi khác thấy được tên do máy chủ đặt, ảnh đại diện và điểm cao nhất của bạn. Dữ liệu được mã hóa khi truyền và lưu ở Singapore, trên dịch vụ của công ty Neon. Giống mọi kết nối internet, máy chủ của Neon nhận được địa chỉ IP của bạn; nhà phát triển không lưu địa chỉ này cùng điểm của bạn.
-Dữ liệu được giữ cho tới khi bạn xóa. Tắt bảng xếp hạng trên mạng trong Cài đặt là xóa tên và mọi điểm của bạn trên máy chủ. Nếu lúc đó không có mạng, trò chơi sẽ xóa khi có mạng trở lại và bạn đang mở menu.
+Dữ liệu được giữ cho tới khi bạn xóa. Tắt bảng xếp hạng trên mạng trong Cài đặt là xóa tên và mọi điểm của bạn trên máy chủ. Bản lưu lịch sử của Neon còn chứa dữ liệu đã xóa tối đa 6 giờ rồi tự mất. Nếu lúc đó không có mạng, trò chơi sẽ xóa khi có mạng trở lại và bạn đang mở menu.
 
 XÓA DỮ LIỆU
-Vào Cài đặt, chọn "Xóa dữ liệu" để xóa toàn bộ dữ liệu trò chơi đã lưu, kể cả tên và điểm trên bảng xếp hạng trên mạng. Gỡ ứng dụng chỉ xóa dữ liệu trên điện thoại, nên hãy tắt bảng xếp hạng trên mạng trước khi gỡ. Nếu đã gỡ, hãy gửi tên của bạn trên bảng tới email liên hệ để được xóa.
+Vào Cài đặt, chọn "Xóa dữ liệu" để xóa toàn bộ dữ liệu trò chơi đã lưu, kể cả tên và điểm trên bảng xếp hạng trên mạng. Gỡ ứng dụng chỉ xóa dữ liệu trên điện thoại, nên hãy tắt bảng xếp hạng trên mạng trước khi gỡ. Nếu đã gỡ, hãy gửi tên của bạn trên bảng và điểm cao nhất tới email liên hệ để được xóa.
 
 DỊCH VỤ AR CỦA GOOGLE
 Ứng dụng này chạy trên Dịch vụ Google Play cho thực tế tăng cường (Google Play Services for AR, còn gọi là ARCore), do Google cung cấp và tuân theo Chính sách quyền riêng tư của Google. Trò chơi không dùng tính năng định vị hay neo đám mây của ARCore. Hai nút ở cuối trang mở phần giới thiệu dịch vụ này và chính sách của Google.
