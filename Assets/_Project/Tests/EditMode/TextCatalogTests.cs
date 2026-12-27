@@ -9,7 +9,9 @@ using ARLaserTag.Weapons;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace ARLaserTag.Tests.EditMode
 {
@@ -63,6 +65,23 @@ namespace ARLaserTag.Tests.EditMode
             font.HasCharacters(text, out List<char> missing);
             Assert.IsTrue(missing == null || missing.Count == 0,
                 $"{fontName} thiếu: {string.Join(" ", missing ?? new List<char>())}");
+        }
+
+        /// <summary>Hai bài chữ này được chép vào scene lúc dựng, sửa file mà quên dựng lại thì game hiện bản cũ.</summary>
+        [TestCase("licenses.txt")]
+        [TestCase("privacy.txt")]
+        public void Scene_ShowsCurrentDocument(string file)
+        {
+            string expected = ReadText(file).Replace("\r", "").Trim();
+            Scene scene = EditorSceneManager.OpenPreviewScene("Assets/_Project/Scenes/ARSmokeTest.unity");
+            try
+            {
+                Assert.IsTrue(scene.GetRootGameObjects()
+                        .SelectMany(root => root.GetComponentsInChildren<TMP_Text>(true))
+                        .Any(label => label.text.Replace("\r", "").Trim() == expected),
+                    $"Scene chưa có nội dung mới của {file}: chạy lại RebuildAll với -forceRebuildScene.");
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
 
         [Test]

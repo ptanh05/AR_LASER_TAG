@@ -1,6 +1,6 @@
 # Chính sách quyền riêng tư của AR Laser Tag
 
-> **Trước khi đăng:** thay `[TÊN NHÀ PHÁT TRIỂN]` và `[EMAIL LIÊN HỆ]` bằng cách chạy `Tools/build_web_pages.py` (mục 6 của `STORE_LISTING.md`), không sửa thẳng vào file này. Trang phải công khai, xem được từ mọi nước, không cần đăng nhập, không dùng file PDF. Phần tiếng Việt phải khớp với `Assets/_Project/Localization/privacy.txt` trong ứng dụng; sửa một bên thì sửa cả bên kia.
+> **Trước khi đăng:** thay `[TÊN NHÀ PHÁT TRIỂN]` và `[EMAIL LIÊN HỆ]` bằng cách chạy `Tools/build_web_pages.py` (mục 6 của `STORE_LISTING.md`), không sửa thẳng vào file này. Trang phải công khai, xem được từ mọi nước, không cần đăng nhập, không dùng file PDF. Phần tiếng Việt phải khớp với `Assets/_Project/Localization/privacy.txt` trong ứng dụng; sửa một bên thì sửa cả bên kia, rồi dựng lại scene bằng `RebuildAll` với `-forceRebuildScene`.
 
 Cập nhật ngày 27/12/2026
 

@@ -13,6 +13,9 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ### Thay đổi
 - Chính sách quyền riêng tư: ghi rõ Neon giữ lịch sử thay đổi tối đa 6 giờ, người đã gỡ game gửi kèm điểm cao nhất khi yêu cầu xóa; phần tiếng Anh thêm cấp độ và nhiệm vụ.
 
+### Sửa lỗi
+- Sửa `privacy.txt` hoặc `licenses.txt` mà quên dựng lại scene thì game vẫn hiện chữ cũ. Đã dựng lại scene và thêm test `Scene_ShowsCurrentDocument` để báo lỗi khi quên.
+
 ### Kiểm tra bảo mật thư viện ngày 27/12/2026
 
 | Phần | Kết quả |
@@ -20,7 +23,16 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 | Thư viện của máy chủ (`npm audit`) | 0 lỗ hổng |
 | Unity 6000.3.31f1 | Đã có bản vá cho CVE-2025-59489, CVE-2026-111497 (Brotli), CVE-2026-111943 (eMudhra) và CVE-2026-114938 (Java4Shell) |
 | Netcode for GameObjects, Unity Transport | Không tìm thấy cảnh báo bảo mật nào được công bố |
-| JDK 17.0.9 mượn của Unity 6000.4.7f1 để build | Có lỗi Java4Shell. Chỉ liên quan tới máy build, không liên quan tới game. Cách sửa ở mục 2.2 của `BUILD_GUIDE.md` |
+| JDK dùng để build | Bản 17.0.9 mượn của Unity 6000.4.7f1 có lỗi Java4Shell. Đã cài JDK 17.0.21.1 cho Unity 6000.3.31f1 và chuyển sang dùng bản này |
+
+### Kết quả kiểm thử ngày 27/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Test EditMode | 1006/1006 đạt |
+| Test PlayMode bằng XR Simulation | 115/115 đạt |
+| APK bản máy cũ, build bằng JDK 17.0.21.1 | Dựng xong, 80,4 MB, 0 lỗi, có chính sách mới, đạt căn chỉnh 16 KB |
+| Điện thoại thật | Chưa thử |
 
 ---
 

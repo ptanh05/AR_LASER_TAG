@@ -28,25 +28,23 @@ Hướng dẫn này mô tả các bước từ khi mở project đến khi cài 
    - **OpenJDK**
 4. Nhấn **Install** và chờ hoàn thành.
 
-### 2.2 Dùng lại SDK, NDK và JDK của Unity 6000.4.7f1
+### 2.2 Dùng lại SDK và NDK của Unity 6000.4.7f1
 
-Trên máy đang phát triển, Unity 6000.3.31f1 chỉ cài phần Android Build Support, **không** cài SDK, NDK và OpenJDK riêng. Ba bộ công cụ này lấy từ bản Unity 6000.4.7f1 đã có sẵn:
+Trên máy đang phát triển, Unity 6000.3.31f1 có Android Build Support và OpenJDK, **không** cài SDK và NDK riêng. Hai bộ này lấy từ bản Unity 6000.4.7f1 đã có sẵn:
 
 | Công cụ | Đường dẫn (bên trong `C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\`) | Phiên bản |
 |---|---|---|
 | Android SDK | `SDK` | Platform 34, 35, 36; build-tools 36.0.0 |
 | Android NDK | `NDK` | 27.2.12479018 |
-| JDK | `OpenJDK` | 17.0.9, có lỗi bảo mật, xem ghi chú dưới |
 
-- **Build từ dòng lệnh:** truyền ba đường dẫn này bằng tham số (xem mục 6.2). Không cần sửa Preferences.
-- **Build từ menu Unity:** vào **Edit → Preferences → External Tools**, bỏ tích mục "Installed with Unity" của JDK, SDK, NDK rồi điền ba đường dẫn trên.
+- **Build từ dòng lệnh:** truyền đường dẫn SDK, NDK và JDK bằng tham số (xem mục 6.2). Không cần sửa Preferences.
+- **Build từ menu Unity:** vào **Edit → Preferences → External Tools**, bỏ tích mục "Installed with Unity" của SDK và NDK rồi điền hai đường dẫn trên. Giữ nguyên dấu tích của JDK.
 
-> Unity lưu các đường dẫn này theo tài khoản Windows, dùng chung cho mọi bản Unity 6. Nếu gỡ bản 6000.4.7f1 thì phải cài SDK, NDK, OpenJDK cho bản 6000.3 qua Unity Hub.
+> Unity lưu các đường dẫn này theo tài khoản Windows, dùng chung cho mọi bản Unity 6. Nếu gỡ bản 6000.4.7f1 thì phải cài SDK, NDK cho bản 6000.3 qua Unity Hub.
 
-**Lỗi bảo mật Java4Shell (CVE-2026-114938).** JDK 17.0.9 bị lỗi trên CPU có AVX-512 VBMI, và máy đang phát triển có loại CPU này. Game đã build không bị ảnh hưởng; Unity đánh giá rủi ro cho máy build là thấp ([nguồn](https://unity.com/unity-java4shell-vulnerability)). Bản đã vá là 17.0.21.1.
+**Không dùng JDK của 6000.4.7f1.** Đó là bản 17.0.9, có lỗi Java4Shell (CVE-2026-114938) trên CPU có AVX-512 VBMI như máy đang phát triển. JDK 17.0.21.1 của 6000.3.31f1 đã vá ([nguồn](https://unity.com/unity-java4shell-vulnerability)). Lỗi chỉ liên quan tới máy build, không liên quan tới game đã build.
 
-- **Cách sửa hẳn:** trong Unity Hub, mở **Add modules** của bản 6000.3.31f1 và cài **OpenJDK** (tải khoảng 115 MB, chiếm khoảng 240 MB), rồi đổi `-androidJdkRoot` ở mục 6.2 sang thư mục `OpenJDK` của bản 6000.3.31f1.
-- **Trong lúc chưa cài:** chạy `set JAVA_TOOL_OPTIONS=-XX:-UseBASE64Intrinsics` trong cửa sổ lệnh trước khi build ([nguồn](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell)). Cách này **chỉ chặn được một phần**: đo ngày 27/12/2026, tiến trình Gradle chính và Gradle Daemon nhận cài đặt, còn trình quản lý SDK và một tiến trình Gradle khác do Unity mở thì không. Không build project hay thư viện từ nguồn lạ cho tới khi cài bản đã vá.
+Máy khác chưa có JDK này thì mở Unity Hub, chọn **Add modules** của bản 6000.3.31f1 rồi cài **OpenJDK**.
 
 ### 2.3 Thêm `adb` vào PATH (một lần)
 
@@ -186,7 +184,7 @@ Nếu build thất bại, hàm ném exception và Unity hiện lỗi trong Conso
   -executeMethod ARLaserTag.Editor.AndroidBuilder.BuildDevelopmentApk ^
   -androidSdkRoot "C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK" ^
   -androidNdkRoot "C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\NDK" ^
-  -androidJdkRoot "C:\Program Files\Unity\Hub\Editor\6000.4.7f1\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK" ^
+  -androidJdkRoot "C:\Program Files\Unity\Hub\Editor\6000.3.31f1\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK" ^
   -logFile logs\build.log ^
   -quit
 ```
