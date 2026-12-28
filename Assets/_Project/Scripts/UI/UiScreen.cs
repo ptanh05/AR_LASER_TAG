@@ -47,6 +47,12 @@ namespace ARLaserTag.UI
             Group.blocksRaycasts = false;
         }
 
+        /// <summary>
+        /// Màn hình bị hộp thoại đè phải thôi nhận chạm ngay: Unity chỉ chạm được vào hộp thoại sau khi đã vẽ nó,
+        /// nên cú chạm liền sau sẽ trúng lại nút bên dưới.
+        /// </summary>
+        public void SetTouchable(bool touchable) => Group.blocksRaycasts = touchable;
+
         /// <summary>Đóng bàn phím ảo nếu người chơi đang gõ.</summary>
         /// <returns>False nếu không có gì để đóng.</returns>
         public bool TryCloseKeyboard() => _keyboard != null && _keyboard.TryClose();

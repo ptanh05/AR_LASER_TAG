@@ -57,8 +57,15 @@ namespace ARLaserTag.UI
             bool covered = false;
             for (int i = _stack.Count - 1; i >= 0; i--)
             {
-                if (covered) _stack[i].Close();
-                else _stack[i].Open();
+                if (covered)
+                {
+                    _stack[i].Close();
+                }
+                else
+                {
+                    _stack[i].Open();
+                    _stack[i].SetTouchable(_stack[i] == Current);
+                }
                 covered |= !_stack[i].IsOverlay;
             }
             if (covered) _background.Open();

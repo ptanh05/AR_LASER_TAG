@@ -130,6 +130,8 @@ namespace ARLaserTag.Bootstrap
 
         private void Create(RoomRules rules)
         {
+            // Phòng chờ chỉ hiện khi có trạng thái phòng, nên bấm liền hai cái thì cái sau vẫn trúng nút mở phòng.
+            if (_session.Status != SessionStatus.Offline) return;
             IPAddress address = LoopbackForTests ? IPAddress.Loopback : LocalNetwork.FindAddress();
             if (address == null)
             {

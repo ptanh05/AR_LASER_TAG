@@ -117,6 +117,8 @@ namespace ARLaserTag.Tests.PlayMode
             yield return JoinApp(ally);
             Assert.AreEqual(1, App.State.Find(1).Team);
             Assert.AreEqual(0, App.State.Find(2).Team);
+            yield return null;
+            AssertNoProblems(lobby);
             yield return CalibrateFromLobby();
             yield return MakeReady(enemy);
             yield return MakeReady(ally);
@@ -233,6 +235,19 @@ namespace ARLaserTag.Tests.PlayMode
             yield return MenuDriver.TapTo("ConfirmButton", "Home");
             Assert.IsFalse(_versus.Hud.IsShown);
             Assert.IsFalse(_room.InRoom);
+        }
+
+        [UnityTest]
+        [Timeout(60000)]
+        public IEnumerator CreateTappedTwice_OpensOneRoom()
+        {
+            yield return OpenGame();
+            yield return MenuDriver.TapTo("VersusButton", "JoinRoom");
+            yield return MenuDriver.TapTo("CreateButton", "CreateRoom");
+            MenuDriver.Tap("CreateButton");
+            MenuDriver.Tap("CreateButton");
+            yield return WaitUntilOrFail(() => MenuDriver.Screen == "Lobby", 5f, "Tạo phòng xong phải vào phòng chờ");
+            Assert.AreEqual(1, App.State.Players.Count);
         }
 
         [UnityTest]

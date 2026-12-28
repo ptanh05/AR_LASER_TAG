@@ -5,6 +5,39 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — Săn lỗi bằng cách bấm lung tung (chờ kiểm tra trên điện thoại thật)
+
+### Sửa lỗi
+- Chạm nhanh hai lần vào nút Quay lại hoặc Đặt lại làm hộp thoại xác nhận mở hai lần rồi báo lỗi. Giờ chỉ màn hình trên cùng nhận chạm (`ScreenNavigator`, `UiScreen.SetTouchable`).
+- Chạm hai lần vào nút Trang chủ trên thanh trạng thái AR gặp lỗi tương tự (`MenuFlow.Ask`).
+- Chạm hai lần vào "Tạo phòng" hiện thông báo "Đang ở trong một phòng khác" dù phòng vừa tạo vẫn tốt (`RoomFlow.Create`).
+- Phòng chờ chia đội: dòng "Đội Xanh · Chủ phòng · Chưa căn chỉnh" bị cắt chữ. Giờ được xuống dòng.
+- Tên toàn chữ rộng (ví dụ 16 chữ W) tràn khỏi ô tên ở trang chủ. Giờ chữ tự thu nhỏ.
+
+### Thêm mới
+- `MonkeyTests`: điều khiển cả ứng dụng ngẫu nhiên trong phòng ảo để tìm lỗi. Cách chạy nằm trong `TEST_PLAN.md`.
+
+### Lỗi đã biết, chưa sửa
+- Ứng dụng bị ngắt (về màn hình chính, có cuộc gọi) trong khoảng 0,2 giây sau khi chạm ô nhập tên hoặc mã phòng, đúng lúc bàn phím đang mở, thì Unity báo `PlayerLoop internal function has been called recursively`. Từ đó mỗi khung hình có một lỗi `GL error 0x501` và bộ nhớ tăng dần tới khi tắt hẳn game. Lỗi nằm trong Unity 6000.3.31f1 (GameActivity), không nằm trong code của dự án. Mới thấy trên máy ảo dùng OpenGL ES; chưa biết điện thoại thật có bị không.
+
+### Kết quả kiểm thử ngày 28/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| EditMode | 1017/1017 đạt |
+| PlayMode, chạy không ra tiếng | 123/123 đạt |
+| Trận giữa ba tiến trình, cả ba chế độ | Đạt; điểm trên ba máy giống hệt nhau, vị trí lệch trung bình 0,018 m, lớn nhất 0,028 m |
+| `MonkeyTests` từ trang chủ, vòng cuối (hạt 31–39, mỗi hạt 140 giây) | 9/9 đạt, 14.844 bước |
+| `MonkeyTests` trong trận nhiều người (hạt 1–40), có Wi-Fi trễ, mất gói, đứt | 40/40 đạt |
+| Đóng gói Android (`ARLaserTag-may-cu.apk`) | Thành công, 0 lỗi, 80,4 MB; đạt căn chỉnh trang 16 KB |
+| Máy ảo Android: 15.000 thao tác ngẫu nhiên | Không sập, không treo; lộ ra lỗi bàn phím ở trên |
+| Máy ảo Android: khóa màn hình, ra vào liên tục, thiếu bộ nhớ, chữ to, đổi tỉ lệ, xoay máy | Đạt |
+| Máy ảo Android: file lưu bị cắt, rỗng hoặc có số vô lý | Không sập; file không đọc được thì báo cho người chơi và giữ lại bản cũ |
+| Máy ảo Android: mở phòng khi không có mạng, mất mạng khi đang ở phòng chờ | Đạt |
+| Điện thoại thật, camera AR, hai máy | CHƯA THỬ bản này |
+
+---
+
 ## [Chưa phát hành] — Bảng xếp hạng cho mọi người (chờ kiểm tra trên điện thoại thật)
 
 ### Thêm mới

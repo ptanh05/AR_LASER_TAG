@@ -11,6 +11,7 @@ using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace ARLaserTag.Tests.PlayMode
 {
@@ -153,6 +154,8 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.IsNotNull(FindVisibleContent(_setupPanel));
             Finger.Tap(FindInScene<SessionStatusPanel>(), "HomeButton");
             Assert.AreEqual("Dialog", MenuDriver.Screen);
+            // Hộp thoại chưa vẽ xong thì cú chạm thứ hai vẫn trúng nút này; chỉ được hỏi một lần.
+            FindInScene<SessionStatusPanel>().GetComponentsInChildren<Button>(false).Single(b => b.name == "HomeButton").onClick.Invoke();
             yield return MenuDriver.TapTo("ConfirmButton", "Home");
             Assert.AreEqual(1f, Time.timeScale);
             Assert.IsNull(FindVisibleContent(_setupPanel));

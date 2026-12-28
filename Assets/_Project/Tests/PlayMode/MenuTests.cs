@@ -282,6 +282,21 @@ namespace ARLaserTag.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator WidestName_FitsAtHome()
+        {
+            yield return MenuDriver.SkipSplash();
+            yield return MenuDriver.TapTo("ProfileButton", "Profile");
+            var input = Control<TMP_InputField>("NameInput");
+            input.text = new string('W', PlayerDataService.MaxNameLength);
+            input.onEndEdit.Invoke(input.text);
+            var problems = new List<string>();
+            yield return CheckScreen(problems);
+            yield return MenuDriver.TapTo("BackButton", "Home");
+            yield return CheckScreen(problems);
+            Assert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
+        [UnityTest]
         public IEnumerator Profile_BackWhileTyping_OnlyClosesTheKeyboard_AndSavesTheName()
         {
             yield return MenuDriver.SkipSplash();
@@ -375,6 +390,22 @@ namespace ARLaserTag.Tests.PlayMode
             yield return MenuDriver.TapTo("ResetButton", "Dialog");
             yield return MenuDriver.TapTo("ConfirmButton", "Settings");
             Assert.AreEqual(0, Saved().Avatar);
+        }
+
+        [UnityTest]
+        public IEnumerator SecondTapBeforeTheDialogIsDrawn_DoesNotReachTheScreenBelow()
+        {
+            yield return MenuDriver.SkipSplash();
+            yield return MenuDriver.TapTo("SettingsButton", "Settings");
+            yield return null;
+            Transform reset = MenuDriver.Menu.Current.GetComponentsInChildren<Transform>(false).Single(t => t.name == "ResetButton");
+
+            Finger.Tap(reset);
+            Assert.AreEqual("Dialog", MenuDriver.Screen);
+            Assert.IsNotNull(Finger.WhyUntouchable(reset), "[ARLT] Chạm liền hai cái là mở hộp thoại hai lần.");
+
+            yield return MenuDriver.TapTo("CancelButton", "Settings");
+            Assert.IsNull(Finger.WhyUntouchable(reset), "[ARLT] Đóng hộp thoại rồi mà màn hình bên dưới không bấm được.");
         }
 
         [UnityTest]

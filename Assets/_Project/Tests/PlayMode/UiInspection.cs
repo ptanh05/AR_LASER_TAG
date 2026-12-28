@@ -35,6 +35,10 @@ namespace ARLaserTag.Tests.PlayMode
             text.font.HasCharacters(drawn, out List<char> missing);
             if (missing != null && missing.Count > 0) problems.Add($"{where}: phông thiếu {string.Join(" ", missing)}");
 
+            // Ô nhập một dòng tự cuộn theo con trỏ nên chữ dài hơn ô là bình thường.
+            TMP_InputField input = text.GetComponentInParent<TMP_InputField>();
+            if (input != null && input.textComponent == text && input.lineType == TMP_InputField.LineType.SingleLine) return;
+
             text.ForceMeshUpdate();
             Vector2 room = text.rectTransform.rect.size, used = text.textBounds.size;
             // Chữ một dòng luôn được phép cao hơn ô một chút vì phông chừa chỗ cho dấu tiếng Việt.

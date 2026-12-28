@@ -200,13 +200,23 @@ namespace ARLaserTag.Tests.PlayMode
         /// </summary>
         protected static IEnumerator SetCameraWorldPose(Vector3 worldPos, Quaternion worldRot)
         {
-            var xrOrigin = FindInScene<XROrigin>();
-            Assert.IsNotNull(xrOrigin, "[ARLT] Không tìm thấy XROrigin.");
-            xrOrigin.CameraYOffset = 0f;
+            Assert.IsTrue(TrySetCamera(worldPos, worldRot), "[ARLT] Không tìm thấy camera giả lập.");
 
+            // Chờ 2 frame để XR subsystem cập nhật pose camera
+            yield return null;
+            yield return null;
+
+            Assert.Less(Vector3.Distance(worldPos, FindInScene<XROrigin>().Camera.transform.position), 0.001f,
+                "[ARLT] Camera AR phải tới đúng vị trí đã đặt.");
+        }
+
+        /// <returns>False nếu phiên AR chưa chạy nên chưa có camera giả lập.</returns>
+        protected static bool TrySetCamera(Vector3 worldPos, Quaternion worldRot)
+        {
             // Chỉ tắt component, không tắt GameObject vì subsystem vẫn cần nó.
             var poseProvider = FindInScene<SimulationCameraPoseProvider>();
-            Assert.IsNotNull(poseProvider, "[ARLT] Không tìm thấy SimulationCameraPoseProvider.");
+            if (poseProvider == null) return false;
+            FindInScene<XROrigin>().CameraYOffset = 0f;
             poseProvider.enabled = false;
 
             // Bộ quét mặt phẳng dùng transform này; camera AR nhận pose qua hàm native bên dưới.
@@ -214,13 +224,7 @@ namespace ARLaserTag.Tests.PlayMode
             SetSimulationCameraPose(
                 worldPos.x, worldPos.y, worldPos.z,
                 worldRot.x, worldRot.y, worldRot.z, worldRot.w);
-
-            // Chờ 2 frame để XR subsystem cập nhật pose camera
-            yield return null;
-            yield return null;
-
-            Assert.Less(Vector3.Distance(worldPos, xrOrigin.Camera.transform.position), 0.001f,
-                "[ARLT] Camera AR phải tới đúng vị trí đã đặt.");
+            return true;
         }
 
         /// <summary>Camera nhìn thẳng xuống từ trên marker.</summary>

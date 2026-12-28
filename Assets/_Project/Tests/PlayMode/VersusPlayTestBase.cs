@@ -47,6 +47,12 @@ namespace ARLaserTag.Tests.PlayMode
         /// <summary>Mở game tới trang chủ, với trận có nhịp nhanh để bài chạy ngắn.</summary>
         protected IEnumerator OpenGame()
         {
+            FindGame();
+            yield return MenuDriver.SkipSplash();
+        }
+
+        protected void FindGame()
+        {
             RoomFlow.LoopbackForTests = true;
             FindArena();
             _hud = FindInScene<ShootingHud>();
@@ -61,7 +67,6 @@ namespace ARLaserTag.Tests.PlayMode
                 "\"_countdownSeconds\":1.5,\"_respawnSeconds\":0.6," +
                 "\"_spawnProtectionSeconds\":0.1,\"_health\":30,\"_beaconSeconds\":0.3}", _settings);
             _weaponSettings = _room.Session.Weapons;
-            yield return MenuDriver.SkipSplash();
         }
 
         private protected TestPlayer MakePlayer(string name, Vector3 at, float yaw)

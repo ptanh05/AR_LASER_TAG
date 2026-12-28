@@ -272,6 +272,8 @@ namespace ARLaserTag.Editor
             TextMeshProUGUI status = BuildText("StatusText", content, 30f, FireColor);
             status.alignment = TextAlignmentOptions.TopLeft;
             FitOneLine(status, 22f);
+            // Chơi đội thì có ba phần: đội, chủ phòng, đã căn chỉnh chưa.
+            status.textWrappingMode = TextWrappingModes.Normal;
             Fill(status.rectTransform, Vector2.zero, new Vector2(1f, 0.46f), 180f, 10f, 300f);
             Image primary = Weapon("PrimaryIcon", -158f), secondary = Weapon("SecondaryIcon", -24f);
             Image mark = BuildOutline(content, AccentColor);

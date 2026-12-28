@@ -207,6 +207,7 @@ namespace ARLaserTag.Editor
             TextMeshProUGUI playerName = BuildText("NameText", profile.transform, 42f, Color.white);
             playerName.alignment = TextAlignmentOptions.Left;
             playerName.fontStyle = FontStyles.Bold;
+            FitOneLine(playerName, 22f);
             Fill(playerName.rectTransform, new Vector2(0f, 1f), Vector2.one, 180f, -68f, 20f, 12f);
             TextMeshProUGUI summary = BuildText("SummaryText", profile.transform, 28f, MutedTextColor);
             summary.alignment = TextAlignmentOptions.Left;

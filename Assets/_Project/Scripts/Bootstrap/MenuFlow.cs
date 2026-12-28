@@ -165,6 +165,8 @@ namespace ARLaserTag.Bootstrap
         /// <summary>Hỏi trước khi làm một việc không quay lại được.</summary>
         public void Ask(string key, Action onConfirmed)
         {
+            // Nút ngoài menu vẫn nhận chạm cho tới khi hộp thoại được vẽ, nên bấm liền hai cái sẽ hỏi hai lần.
+            if (Current == _dialog) return;
             _dialog.SetQuestion(key, onConfirmed);
             _navigator.Push(_dialog);
         }

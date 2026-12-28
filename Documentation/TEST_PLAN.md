@@ -4,8 +4,8 @@
 
 | Tầng | Kiểm tra gì | Chạy khi nào |
 |---|---|---|
-| EditMode, 893 test | Luật chơi, súng, lọc mẫu marker, lưu dữ liệu, chữ tiếng Việt, ranh giới module | Mỗi lần sửa code |
-| PlayMode, 84 test | Cả ứng dụng trong một căn phòng ảo (XR Simulation), bằng thao tác chạm giả lập | Trước mỗi commit |
+| EditMode, 1017 test | Luật chơi, súng, lọc mẫu marker, lưu dữ liệu, chữ tiếng Việt, ranh giới module | Mỗi lần sửa code |
+| PlayMode, 123 test | Cả ứng dụng trong một căn phòng ảo (XR Simulation), bằng thao tác chạm giả lập | Trước mỗi commit |
 | Máy ảo Android | APK mở được, menu, liên kết, nút Back, biểu tượng, vào phòng và mở phòng với máy tính | Trước mỗi bản phát hành |
 | Điện thoại thật | AR, cảm giác bắn, FPS, nhiệt, âm thanh, rung | Phần B của mỗi milestone |
 
@@ -24,6 +24,33 @@ Lệnh chạy test nằm ở mục 9 của `CLAUDE.md`; máy ảo ở mục 7.1 
 | `ARLT_VERSUS_MODE` | `FreeForAll` (mặc định), `Teams` hoặc `Survival`, giống nhau ở mọi tiến trình |
 
 Mỗi tiến trình đặt marker ở vị trí và hướng khác nhau, nên có hệ tọa độ AR riêng như điện thoại thật.
+
+## Bấm lung tung để tìm lỗi
+
+`MonkeyTests` điều khiển cả ứng dụng một cách ngẫu nhiên: chạm mọi nút (kể cả chạm liền mấy cái), gõ chữ lạ, bấm Back, rời ứng dụng rồi quay lại, mất định vị, máy chủ lỗi hoặc chậm, người khác ra vào phòng. Sau mỗi việc, test kiểm tra không có lỗi trong nhật ký, game không đứng yên và luôn có gì đó để bấm. Cuối cùng người chơi phải về được trang chủ, còn hồ sơ và vào được ván mới.
+
+Có hai kiểu:
+
+- `RandomPlay_NeverBreaksTheGame` bắt đầu từ trang chủ, đi khắp các menu và chế độ chơi một mình.
+- `RandomPlay_InRoomMatch_NeverBreaksTheGame` vào hẳn một trận nhiều người rồi mới bấm, với Wi-Fi giả lập lúc trễ, lúc mất gói, lúc đứt. Sáu hạt giống liền nhau đi hết ba chế độ ở cả hai vai chủ phòng và khách.
+
+Test này mất nhiều phút nên không chạy cùng bộ PlayMode, phải gọi đích danh, ví dụ `-testFilter "MonkeyTests.*RandomPlay_InRoomMatch"`:
+
+| Biến | Giá trị |
+|---|---|
+| `ARLT_MONKEY_SEEDS` | Các hạt giống, ví dụ `1-5`. Hạt chẵn chơi ở 25 FPS, hạt chia hết cho 3 là người mới cài game |
+| `ARLT_MONKEY_SECONDS` | Số giây của mỗi hạt giống, mặc định 60 |
+
+Trên máy ảo Android dùng công cụ `monkey` có sẵn của Android để thử phần XR Simulation không có: bàn phím, thông báo, ra vào ứng dụng thật. Phải chặn mạng của máy ảo trước, nếu không các lần bấm có thể gửi điểm lên bảng xếp hạng thật:
+
+```
+adb -s emulator-5554 shell settings put global private_dns_mode hostname
+adb -s emulator-5554 shell settings put global private_dns_specifier khong-co.invalid
+adb -s emulator-5554 shell monkey -p com.arlasertag.prototype -s 1 --throttle 60 3000
+adb -s emulator-5554 shell dumpsys meminfo com.arlasertag.prototype
+```
+
+Khi hỏng, test in ra những việc vừa làm trước lúc lỗi. Mỗi lỗi thật tìm được phải có một test riêng, vì cùng một hạt giống không chắc lặp lại đúng thứ tự khung hình.
 
 ## Điều các tầng trên máy tính không chứng minh được
 
@@ -49,6 +76,15 @@ Theo thứ tự này, vì mục sau dựa vào mục trước. Bảng ghi kết 
 | 9 | Chơi 15 phút liên tục: FPS và nhiệt | M12 |
 
 Từ chối quyền camera cũng phải thử trên điện thoại, vì máy ảo dừng ở bước cài ARCore trước khi hỏi quyền.
+
+Lỗi bàn phím trong mục "Lỗi đã biết" của `CHANGELOG.md` cũng phải thử trên cả hai điện thoại:
+
+1. Vào Hồ sơ, chạm ô tên rồi bấm nút Home ngay lập tức, mở lại game. Làm 10 lần. Dễ trúng hơn nếu gửi cả hai thao tác qua cáp: `adb shell "input tap <x> <y>; input keyevent HOME"`.
+2. Xem nhật ký có dòng `called recursively` không: `adb logcat -d -s Unity:E`.
+3. Để game ở trang chủ 5 phút, so `adb shell dumpsys meminfo com.arlasertag.prototype` trước và sau. Bộ nhớ đứng yên là không bị.
+4. Ghi lại máy dùng Vulkan hay OpenGL ES: `adb shell dumpsys gpu --gpustats-app`.
+
+Nếu điện thoại cũng bị, cách thử đầu tiên là đổi Application Entry Point từ `GameActivity` sang `Activity` (mục 11 của `BUILD_GUIDE.md`), rồi phải thử lại toàn bộ phần AR.
 
 ## Sinh Tồn một mình — kiểm thử trên điện thoại thật
 
