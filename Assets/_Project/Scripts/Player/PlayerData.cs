@@ -52,12 +52,19 @@ namespace ARLaserTag.Player
     {
         public float musicVolume = 0.5f;
         public float soundVolume = 0.9f;
+
+        /// <summary>Tắt mọi tiếng mà vẫn giữ hai mức âm lượng.</summary>
+        public bool muted;
+
         public bool haptics = true;
         public bool leftHanded;
         public bool diagnostics;
 
         /// <summary>Gửi điểm lên bảng xếp hạng chung. Chỉ bật sau khi người chơi đồng ý.</summary>
         public bool onlineRanking;
+
+        /// <summary>Đã hỏi có tham gia bảng xếp hạng chung không, để không tự hỏi lại.</summary>
+        public bool onlineAsked;
     }
 
     [Serializable]
@@ -84,6 +91,7 @@ namespace ARLaserTag.Player
         public int shots;
         public int hits;
         public int kills;
+        public bool bossDefeated;
         public long utcTicks;
     }
 }

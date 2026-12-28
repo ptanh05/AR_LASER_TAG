@@ -60,7 +60,7 @@ namespace ARLaserTag.Core
     /// <summary>Bảng xếp hạng chung. Mất mạng hay máy chủ lỗi không bao giờ ném lỗi ra ngoài.</summary>
     public interface ILeaderboardService
     {
-        /// <summary>Người chơi đã đồng ý dùng. Khi tắt thì không gửi gì, trừ yêu cầu xóa còn dở.</summary>
+        /// <summary>Người chơi đã đồng ý gửi điểm. Khi tắt thì vẫn xem bảng được, nhưng không gửi gì trừ yêu cầu xóa còn dở.</summary>
         bool Enabled { get; }
 
         /// <summary>Tên do máy chủ đặt; rỗng nếu chưa gửi điểm nào.</summary>
@@ -72,6 +72,7 @@ namespace ARLaserTag.Core
         /// <summary>Có điểm của chế độ này chưa gửi được.</summary>
         bool IsWaiting(string modeId);
 
+        /// <summary>Tải bảng xếp hạng. Ai cũng xem được; hạng của mình chỉ có khi đã gửi điểm.</summary>
         /// <param name="done">Nhận bảng xếp hạng, hoặc null nếu không tải được. Có thể được gọi ngay.</param>
         void LoadBoard(string modeId, Action<OnlineBoard> done);
 

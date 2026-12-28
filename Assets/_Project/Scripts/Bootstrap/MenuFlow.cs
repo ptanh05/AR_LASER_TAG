@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
 using ARLaserTag.Multiplayer;
 using ARLaserTag.Player;
@@ -30,6 +31,9 @@ namespace ARLaserTag.Bootstrap
         [SerializeField] private UiScreen _privacy;
         [SerializeField] private ConfirmDialog _dialog;
 
+        [Tooltip("Để người chơi kịp xem điểm trước khi hỏi có tham gia bảng xếp hạng chung không.")]
+        [SerializeField, Min(0.1f)] private float _askOnlineSeconds = 2.5f;
+
         // Tin báo chờ tới lúc có màn hình menu, để không che màn hình khi đang bắn.
         private readonly Queue<string> _notices = new Queue<string>();
         private readonly Dictionary<UiScreen, Action> _backActions = new Dictionary<UiScreen, Action>();
@@ -39,6 +43,8 @@ namespace ARLaserTag.Bootstrap
         // Mode hiện tại trong màn hình kết quả; dùng cho cả ván tính giờ và Sinh Tồn một mình.
         private MatchMode _resultMode;
         private bool _saveFailureReported;
+        // Thời gian còn lại ở màn hình kết quả trước khi hỏi; 0 là không hỏi.
+        private float _askOnlineIn;
 
         public event Action<MatchMode> PlayRequested;
 
@@ -108,7 +114,7 @@ namespace ARLaserTag.Bootstrap
             _settings.LicensesButton.onClick.AddListener(() => _navigator.Push(_licenses));
             _settings.PrivacyButton.onClick.AddListener(() => _navigator.Push(_privacy));
             _settings.OnlineToggled += AskOnline;
-            _leaderboard.OnlineRequested += () => AskOnline(true);
+            _leaderboard.JoinRequested += () => AskOnline(true);
             _settings.ResetButton.onClick.AddListener(() => Ask("dialog.reset", ResetData));
             _settings.ReviewTutorialButton.onClick.AddListener(() => TutorialRequested?.Invoke());
             _dialog.Answered += _navigator.Back;
@@ -191,6 +197,8 @@ namespace ARLaserTag.Bootstrap
             _resultMode = match.Mode;
             _result.SetResult(match, rank, previousBest);
             _navigator.Show(_result);
+            PlayerOptions options = _context.Player.Options;
+            _askOnlineIn = match.Score > 0 && !options.onlineRanking && !options.onlineAsked ? _askOnlineSeconds : 0f;
         }
 
         /// <summary>Mở màn hình kết quả cho ván Sinh Tồn một mình vừa kết thúc.</summary>
@@ -200,6 +208,7 @@ namespace ARLaserTag.Bootstrap
             _resultMode = run.Mode;
             _result.SetResult(run, previousBest);
             _navigator.Show(_result);
+            _askOnlineIn = 0f;
         }
 
         /// <summary>Hỏi trước khi bỏ ván đang tính điểm.</summary>
@@ -224,6 +233,11 @@ namespace ARLaserTag.Bootstrap
 
         private void Update()
         {
+            if (_askOnlineIn > 0f && Current == _result)
+            {
+                _askOnlineIn -= Time.unscaledDeltaTime;
+                if (_askOnlineIn <= 0f) AskOnline(true);
+            }
             if (_notices.Count == 0) return;
             if (Current == null || Current == _dialog || Current == _splash) return;
             _sounds.Error();
@@ -257,16 +271,47 @@ namespace ARLaserTag.Bootstrap
 
         private void AskOnline(bool on)
         {
-            if (on) Ask("dialog.online", () => SetOnline(true));
-            else Ask("dialog.online_off", () => SetOnline(false));
+            if (!on)
+            {
+                Ask("dialog.online_off", LeaveOnline);
+                return;
+            }
+            _askOnlineIn = 0f;
+            _context.Player.EditOptions(o => o.onlineAsked = true);
+            string watching = Current == _leaderboard ? _leaderboard.ModeId : _context.Player.LastMode;
+            Ask("dialog.online", () => JoinOnline(watching));
         }
 
-        private void SetOnline(bool on)
+        /// <param name="firstMode">Chế độ người chơi đang xem, được gửi trước để có hạng ngay.</param>
+        private void JoinOnline(string firstMode)
+        {
+            SaveOnlineOption(true);
+            SubmitBest(firstMode);
+            foreach (MatchMode mode in _context.Matches.Modes)
+                if (mode.IsTimed && mode.Id != firstMode) SubmitBest(mode.Id);
+        }
+
+        private void LeaveOnline()
+        {
+            SaveOnlineOption(false);
+            _context.Online.DeletePlayer();
+        }
+
+        private void SaveOnlineOption(bool on)
         {
             _context.Player.EditOptions(o => o.onlineRanking = on);
             _context.Player.Flush();
-            if (!on) _context.Online.DeletePlayer();
             if (Current == _settings) _settings.Open();
+        }
+
+        /// <summary>Gửi điểm cao nhất đang có trên máy, để người chơi không phải chơi lại mới có hạng.</summary>
+        private void SubmitBest(string modeId)
+        {
+            List<MatchRecord> records = _context.Player.Records(modeId);
+            if (records.Count == 0) return;
+            MatchRecord best = records[0];
+            _context.Online.Submit(new ScoreReport(
+                best.mode, best.score, best.shots, best.hits, best.kills, best.bossDefeated));
         }
 
         private void ResetData()

@@ -72,6 +72,20 @@ Chế độ chạy không cần marker hay Wi-Fi; kiểm thử chỉ cần một
 | ST-14 | Chơi hết một ván → màn hình kết quả hiện "+… kinh nghiệm" và thanh cấp; về trang chủ thấy thanh cấp và ba nhiệm vụ đổi theo. Bỏ ván giữa chừng → không đổi. Tắt game mở lại → còn nguyên | CHƯA THỬ |
 | ST-15 | Cài mới (hoặc xóa dữ liệu game rồi mở lại): màn hình chào hiện sau màn hình mở đầu. Chạm ô tên → ô nằm trên bàn phím, gõ được tiếng Việt có dấu; bấm Back chỉ đóng bàn phím, chữ còn nguyên và giao diện về chỗ cũ. Chọn ảnh, bấm Bắt đầu → trang chủ và Hồ sơ hiện đúng tên, ảnh. Tắt game mở lại → không hỏi nữa. Cài đè lên bản đã chơi → không hiện màn hình chào | CHƯA THỬ |
 
+## Bảng xếp hạng chung — kiểm thử trên điện thoại thật
+
+Cần mạng internet. Trước khi bấm Tham gia thì không có điểm nào được gửi.
+
+| Bước | Nội dung | Trạng thái |
+|---|---|---|
+| BX-1 | Chưa tham gia, mở Bảng xếp hạng → thẻ **Mọi người** hiện sẵn bảng và nút **Tham gia** | CHƯA THỬ |
+| BX-2 | Chơi xong một ván tính giờ có điểm → vài giây sau game hỏi có tham gia không. Bấm Hủy → không tự hỏi lại ở các ván sau | CHƯA THỬ |
+| BX-3 | Bấm Tham gia → điểm cao đã có trên máy lên bảng mà không phải chơi lại; dòng của mình được tô nổi | CHƯA THỬ |
+| BX-4 | Chơi thêm một ván tính giờ → màn hình kết quả báo "Hạng … trong tất cả người chơi" | CHƯA THỬ |
+| BX-5 | Hai điện thoại cùng tham gia → máy này thấy tên và điểm của máy kia, hạng khớp nhau | CHƯA THỬ |
+| BX-6 | Tắt mạng rồi chơi một ván → báo điểm đang chờ gửi; bật mạng lại, về trang chủ → điểm tự lên bảng | CHƯA THỬ |
+| BX-7 | Tắt Bảng xếp hạng chung trong Cài đặt → tên và điểm biến mất trên bảng của máy kia | CHƯA THỬ |
+
 ## Điều kiện để phát hành thử
 
 - Toàn bộ test EditMode và PlayMode đạt.

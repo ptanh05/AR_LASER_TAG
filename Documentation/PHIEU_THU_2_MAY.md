@@ -60,3 +60,13 @@ Nếu C1 lệch nhiều, cho cả hai máy quét lại marker A rồi đo lại 
 | D3 | Ghi pin và độ nóng của hai máy sau cả buổi | Máy không nóng đến mức khó cầm | Máy 1: ___ % · Máy 2: ___ % |
 
 Bắn đồng đội trong Đấu Theo Đội cần ít nhất ba máy, nên lần này chỉ thử ở D2.
+
+## E. Bảng xếp hạng chung
+
+Phần này cần internet. Chơi một mình ở **Luyện tập**, không cần phòng.
+
+| # | Làm gì | Đúng là | Kết quả |
+|---|---|---|---|
+| E1 | Mỗi máy chơi một ván **1 phút** | Vài giây sau khi hiện điểm, game hỏi có tham gia bảng xếp hạng không | |
+| E2 | Bấm **Tham gia** trên cả hai máy | Màn hình kết quả hiện "Hạng … trong tất cả người chơi" | Máy 1: hạng ___ · Máy 2: hạng ___ |
+| E3 | Mở **Bảng xếp hạng**, thẻ **Mọi người**, chế độ 1 phút | Mỗi máy thấy cả hai tên; điểm và hạng giống nhau trên hai máy | |

@@ -595,6 +595,7 @@ namespace ARLaserTag.Bootstrap
                 shots = match.ShotsFired,
                 hits = match.ShotsHit,
                 kills = match.Kills,
+                bossDefeated = match.BossDefeated,
                 utcTicks = DateTime.UtcNow.Ticks
             }, match.Elapsed);
             ProgressReport report = _context.Progress.Record(new MatchActivity
@@ -637,9 +638,10 @@ namespace ARLaserTag.Bootstrap
         void ApplyOptions()
         {
             PlayerOptions options = Player.Options;
-            _music.Volume = options.musicVolume;
-            _sounds.Volume = options.soundVolume;
-            _weapons.SoundVolume = options.soundVolume;
+            float soundVolume = options.muted ? 0f : options.soundVolume;
+            _music.Volume = options.muted ? 0f : options.musicVolume;
+            _sounds.Volume = soundVolume;
+            _weapons.SoundVolume = soundVolume;
             _haptics.Enabled = options.haptics;
             _online.Enabled = options.onlineRanking;
             _shootingHud.SetLeftHanded(options.leftHanded);

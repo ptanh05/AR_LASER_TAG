@@ -2,6 +2,8 @@
 
 **Trạng thái ngày 26/12/2026:** Máy chủ đang chạy công khai tại `https://br-summer-sun-br2hcay8-leaderboard.compute.c-6.ap-southeast-1.aws.neon.tech`. Game đã có thẻ **Trên mạng**; chạy trong Unity Editor, phần mạng của game đã gửi điểm, tải bảng và xóa được trên máy chủ thật. Chưa thử trên điện thoại thật.
 
+**Thay đổi ngày 28/12/2026:** thẻ này đổi tên thành **Mọi người**, là thẻ mở sẵn, và ai cũng xem được dù chưa tham gia. Game hỏi một lần sau ván tính giờ đầu tiên có điểm; đồng ý thì điểm cao đã lưu trên máy được gửi luôn. Màn hình kết quả báo hạng trong tất cả người chơi. Máy chủ không phải sửa.
+
 | Phần | Trạng thái |
 |---|---|
 | Project Neon `ar-laser-tag`, Singapore, Postgres 18 | Xong |
@@ -31,13 +33,13 @@ Gói miễn phí tra ngày 26/12/2026 ([bảng giá](https://neon.com/pricing)):
 
 ## Tài khoản
 
-Không bắt đăng ký. Khi người chơi bật bảng xếp hạng lần đầu, máy chủ tạo một mã người chơi và một khóa ngẫu nhiên 256 bit.
+Không bắt đăng ký. Khi người chơi tham gia bảng xếp hạng lần đầu, máy chủ tạo một mã người chơi và một khóa ngẫu nhiên 256 bit.
 
 - Khóa chỉ gửi về máy một lần. Database chỉ giữ bản băm SHA-256.
 - Game lưu khóa trong thư mục riêng của ứng dụng và không đưa vào bản sao lưu Android.
 - Không gửi mã thiết bị hay email.
-- Gỡ game là mất khóa, nhưng tên và điểm vẫn còn trên máy chủ; phải tắt bảng xếp hạng trước khi gỡ hoặc gửi email. Liên kết Google để giữ tài khoản thì làm sau, nếu cần.
-- Tắt công tắc **Bảng xếp hạng trên mạng** trong Cài đặt là xóa thật trên máy chủ, nên không cần nút xóa riêng. Nút **Xóa dữ liệu** cũng xóa cả phần trên mạng. Đang mất mạng thì game nhớ và xóa khi có mạng lại. Google Play còn đòi một trang web để yêu cầu xóa ([quy định](https://support.google.com/googleplay/android-developer/answer/13327111)); trang này làm cùng M14.
+- Gỡ game là mất khóa, nhưng tên và điểm vẫn còn trên máy chủ; phải rời bảng xếp hạng trước khi gỡ hoặc gửi email. Liên kết Google để giữ tài khoản thì làm sau, nếu cần.
+- Tắt công tắc **Bảng xếp hạng chung** trong Cài đặt là xóa thật trên máy chủ, nên không cần nút xóa riêng. Nút **Xóa dữ liệu** cũng xóa cả phần trên mạng. Đang mất mạng thì game nhớ và xóa khi có mạng lại. Google Play còn đòi một trang web để yêu cầu xóa ([quy định](https://support.google.com/googleplay/android-developer/answer/13327111)); trang này làm cùng M14.
 
 Tên trên bảng xếp hạng là tên game tự đặt từ danh sách có sẵn kèm số, ví dụ "Xạ Thủ 4821". Nếu cho hiện tên tự gõ thì phải có thêm phần báo cáo và duyệt tên.
 

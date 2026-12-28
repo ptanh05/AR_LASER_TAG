@@ -117,15 +117,25 @@ namespace ARLaserTag.Tests.EditMode
         {
             _client.Enabled = false;
             _client.Submit(Report(500));
-            OnlineBoard board = null;
-            bool answered = false;
-            _client.LoadBoard("timed_60", b => { board = b; answered = true; });
             _client.Tick(1000f);
-            Assert.IsTrue(answered);
-            Assert.IsNull(board);
             Assert.IsEmpty(_http.Calls);
             Assert.IsFalse(_client.IsWaiting("timed_60"));
             Assert.IsFalse(File.Exists(Path.Combine(_folder, OnlineStore.FileName)));
+        }
+
+        [Test]
+        public void WhenOff_BoardIsStillShown_WithoutSayingWhoAsks()
+        {
+            CreatePlayer();
+            _client.Enabled = false;
+            OnlineBoard board = null;
+            _client.LoadBoard("timed_60", b => board = b);
+            Assert.AreEqual("GET /leaderboard/timed_60", $"{_http.Last.Method} {_http.Last.Path}");
+            Assert.AreEqual("", _http.Last.Token);
+            _http.Reply(200, k_Board);
+            Assert.AreEqual(2, board.Top.Count);
+            _client.Tick(1000f);
+            Assert.AreEqual(1, _http.Calls.Count);
         }
 
         [Test]
@@ -340,7 +350,12 @@ namespace ARLaserTag.Tests.EditMode
             _http.Reply(200, k_Board);
             _client.Submit(Report(1000));
             _client.LoadBoard("timed_60", b => board = b);
-            Assert.AreEqual(3, _http.Calls.Count);
+            Assert.AreEqual(2, _http.Calls.Count, "[ARLT] Điểm chưa lên máy chủ thì bảng chưa đổi.");
+            _client.Tick(0f);
+            _http.Reply(200, "{}");
+            _client.LoadBoard("timed_60", b => board = b);
+            Assert.AreEqual(4, _http.Calls.Count);
+            Assert.AreEqual("GET", _http.Last.Method);
         }
 
         [Test]

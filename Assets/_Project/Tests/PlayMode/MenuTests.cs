@@ -11,6 +11,7 @@ using ARLaserTag.Core;
 using ARLaserTag.Gameplay;
 using ARLaserTag.Player;
 using ARLaserTag.UI;
+using ARLaserTag.Weapons;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -321,6 +322,41 @@ namespace ARLaserTag.Tests.PlayMode
             Assert.IsFalse(saved.haptics);
             Assert.IsTrue(saved.diagnostics);
             Assert.IsTrue(saved.leftHanded);
+        }
+
+        [UnityTest]
+        public IEnumerator Settings_MuteSilencesEverything_AndKeepsTheVolumes()
+        {
+            yield return MenuDriver.SkipSplash();
+            yield return new WaitForSecondsRealtime(1f);
+            AudioSource music = FindInScene<MusicPlayer>().GetComponentsInChildren<AudioSource>().Single(s => s.isPlaying);
+            var weapons = FindInScene<WeaponAudio>();
+            float soundVolume = FindInScene<UiSounds>().Volume;
+            Assert.Greater(soundVolume, 0f);
+            yield return MenuDriver.TapTo("SettingsButton", "Settings");
+            Slider[] sliders = MenuDriver.Menu.Current.GetComponentsInChildren<Slider>();
+            float musicVolume = sliders[0].value;
+
+            MenuDriver.Tap("MuteToggle");
+            yield return WaitUntilOrFail(() => !music.isPlaying, k_ScreenTimeout, "Tắt tiếng thì nhạc phải dừng");
+            Assert.AreEqual(0f, FindInScene<UiSounds>().Volume);
+            Assert.AreEqual(0f, weapons.MasterVolume);
+            Assert.IsTrue(sliders.All(s => !s.interactable), "[ARLT] Đang tắt tiếng mà vẫn kéo được âm lượng.");
+            Assert.AreEqual(2, ShownTexts().Count(t => t == "Tắt"));
+            var problems = new List<string>();
+            yield return CheckScreen(problems);
+            CollectionAssert.IsEmpty(problems);
+            yield return MenuDriver.TapTo("BackButton", "Home");
+            yield return new WaitForSecondsRealtime(k_FadeSeconds);
+            Assert.IsTrue(Saved().Options.muted);
+
+            yield return MenuDriver.TapTo("SettingsButton", "Settings");
+            MenuDriver.Tap("MuteToggle");
+            yield return WaitUntilOrFail(() => music.isPlaying, k_ScreenTimeout, "Bật tiếng lại thì nhạc phải chạy tiếp");
+            Assert.AreEqual(musicVolume, sliders[0].value);
+            Assert.AreEqual(soundVolume, FindInScene<UiSounds>().Volume);
+            Assert.AreEqual(soundVolume, weapons.MasterVolume);
+            Assert.IsTrue(sliders.All(s => s.interactable));
         }
 
         [UnityTest]

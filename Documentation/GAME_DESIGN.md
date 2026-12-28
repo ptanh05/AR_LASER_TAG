@@ -94,7 +94,7 @@ Chế độ này lấp chỗ trống giữa Luyện tập tính giờ (mục ti�
 | Cầu năng lượng | Trúng mất 15 máu; bắn vỡ thì hồi 10 máu. Trúng hai quả liên tiếp mà chưa bắn vỡ quả nào thì hiện một dòng nhắc, mỗi ván một lần |
 | Chỗ robot bay | Trong sân, tức là phía trước chỗ người chơi đứng lúc vào ván; đi vào giữa sân thì có thể có robot ở sau lưng |
 | Tạm dừng | Được; chơi tiếp đếm ngược 3 giây |
-| Kỷ lục | Số đợt đã vượt qua; lưu trên máy, không lên bảng xếp hạng |
+| Kỷ lục | Số đợt đã vượt qua; lưu trên máy, không lên bảng xếp hạng chung |
 
 Số trên nằm trong `Assets/_Project/ScriptableObjects/SurvivalSolo.asset`.
 

@@ -5,6 +5,34 @@ Phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ---
 
+## [Chưa phát hành] — Bảng xếp hạng cho mọi người (chờ kiểm tra trên điện thoại thật)
+
+### Thêm mới
+- Thẻ **Mọi người** là thẻ mở sẵn của Bảng xếp hạng. Ai cũng xem được 50 người đầu bảng, kể cả khi chưa tham gia; danh sách kéo được và tự cuộn tới dòng của mình.
+- Tham gia là điểm cao đã lưu trên máy ở cả ba chế độ tính giờ được gửi lên luôn, không phải chơi lại.
+- Màn hình kết quả báo hạng trong tất cả người chơi sau mỗi ván tính giờ.
+- Sau ván tính giờ đầu tiên có điểm, game hỏi một lần có tham gia không. Chưa đồng ý thì không có điểm nào được gửi.
+- Cài đặt có công tắc **Tắt tiếng**: im cả nhạc lẫn tiếng súng, giữ nguyên hai mức âm lượng để bật lại.
+
+### Thay đổi
+- Thẻ "Trên mạng" đổi tên thành "Mọi người"; công tắc trong Cài đặt đổi tên thành "Bảng xếp hạng chung".
+- Chính sách quyền riêng tư: mở bảng là tải bảng về từ máy chủ; điểm cao đã có trên máy được gửi khi tham gia.
+- `ILeaderboardService.LoadBoard` chạy được khi chưa tham gia và không gửi khóa. Máy chủ và database không đổi.
+- Test PlayMode chạy không ra tiếng trên máy tính (`SilentRun`).
+
+### Kết quả kiểm thử ngày 28/12/2026
+
+| Kiểm tra | Kết quả |
+|---|---|
+| EditMode | 1017/1017 đạt |
+| PlayMode, chạy không ra tiếng | 120/120 đạt |
+| Đóng gói Android (`ARLaserTag-may-cu.apk`) | Thành công, 0 lỗi, 80,4 MB; đạt căn chỉnh trang 16 KB |
+| Máy ảo Android: Tắt tiếng | Bật, tắt được; tắt hẳn game rồi mở lại vẫn nhớ; hai mức âm lượng còn nguyên |
+| Máy ảo Android: Bảng xếp hạng khi chưa tham gia | Tải được bảng từ máy chủ thật (đang trống); lần đầu lâu hơn 5 giây, các lần sau hiện ngay |
+| Gửi điểm và xem hạng từ điện thoại thật | CHƯA THỬ |
+
+---
+
 ## [Chưa phát hành] — Màn hình chào ở lần mở đầu tiên (chờ kiểm tra trên điện thoại thật)
 
 ### Thêm mới

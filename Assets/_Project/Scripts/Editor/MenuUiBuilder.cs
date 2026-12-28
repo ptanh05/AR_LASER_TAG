@@ -669,6 +669,10 @@ namespace ARLaserTag.Editor
         /// <summary>Một dòng tiêu đề và các dòng điểm.</summary>
         private const int k_RecordLines = Player.PlayerDataService.RecordsPerMode + 1;
 
+        /// <summary>Đủ phủ bảng trên máy tính bảng 4:3, cộng một dòng.</summary>
+        private const int k_OnlineLines = 14;
+        private const float k_OnlineRowStep = 72f;
+
         private static LeaderboardScreen BuildLeaderboard(Transform area, AvatarSet avatars, MatchSettings matches)
         {
             RectTransform root = BuildScreen("Leaderboard", area);
@@ -705,6 +709,17 @@ namespace ARLaserTag.Editor
             TextMeshProUGUI waiting = BuildLabel("leaderboard.waiting", me, 26f, AccentColor);
             PlaceMine(waiting, 290f, 100f);
 
+            RectTransform join = BuildPanel("JoinPanel", root, PanelColor).rectTransform;
+            Fill(join, me.anchorMin, me.anchorMax, me.offsetMin.x, me.offsetMin.y, -me.offsetMax.x, -me.offsetMax.y);
+            BuildOutline(join, FireColor);
+            Button joinButton = BuildMenuButton("leaderboard.join", join, null, FireColor, ButtonTextColor, "JoinButton");
+            Fill((RectTransform)joinButton.transform, Vector2.zero, new Vector2(1f, 0f), 16f, 16f, 16f, -16f - MinTouch);
+            TextMeshProUGUI joinText = BuildLabel("leaderboard.join_text", join, 32f, Color.white);
+            Inset(joinText.rectTransform, 16f, 16f + MinTouch + 12f, 16f, 16f);
+            joinText.enableAutoSizing = true;
+            joinText.fontSizeMin = 24f;
+            joinText.fontSizeMax = 32f;
+
             RectTransform table = BuildPanel("Table", root, PanelColor).rectTransform;
             Fill(table, Vector2.zero, Vector2.one, k_Margin + side + k_Gap, k_Margin, k_Margin, k_HeaderHeight);
 
@@ -725,10 +740,25 @@ namespace ARLaserTag.Editor
 
             RectTransform online = BuildTable("OnlineTable", s_OnlineColumns,
                 "leaderboard.rank", null, "leaderboard.player", "leaderboard.score");
+            RectTransform viewport = BuildRect("Viewport", online);
+            Fill(viewport, Vector2.zero, new Vector2(1f, 1f - 1f / k_RecordLines));
+            viewport.gameObject.AddComponent<RectMask2D>();
+            // Vùng trong suốt để kéo được ở cả chỗ không có dòng nào.
+            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+            RectTransform content = BuildRect("Content", viewport);
+            Fill(content, new Vector2(0f, 1f), Vector2.one);
+            content.pivot = TopCenter;
+            var scroll = online.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport   = viewport;
+            scroll.content    = content;
+            scroll.horizontal = false;
+            scroll.scrollSensitivity = 40f;
             var onlineRows = new List<Object>();
-            for (int i = 1; i < k_RecordLines; i++)
+            for (int i = 1; i <= k_OnlineLines; i++)
             {
-                RectTransform line = BuildLine(online, i);
+                RectTransform line = BuildLine(content, i);
+                Fill(line, new Vector2(0f, 1f), Vector2.one, 0f, 4f - k_OnlineRowStep);
+                line.pivot = TopCenter;
                 TextMeshProUGUI rank = BuildCellText(line, i, 0, s_OnlineColumns, bold: true, bright: false);
                 Image avatar = BuildImage("Avatar", line, avatars.Get(0), Color.white);
                 PlaceColumn(avatar.rectTransform, 1, s_OnlineColumns);
@@ -739,23 +769,26 @@ namespace ARLaserTag.Editor
                 TextMeshProUGUI score = BuildCellText(line, i, 3, s_OnlineColumns, bold: true, bright: true);
                 var row = line.gameObject.AddComponent<OnlineRow>();
                 Wire(row, ("_rankText", rank), ("_avatar", avatar), ("_nameText", player), ("_scoreText", score),
-                    ("_myMark", BuildOutline(line, AccentColor).gameObject));
+                    ("_myMark", BuildOutline(line, AccentColor).gameObject),
+                    ("_firstColor", FireColor), ("_textColor", Color.white), ("_rankColor", MutedTextColor));
                 onlineRows.Add(row);
             }
+            var onlineList = online.gameObject.AddComponent<OnlineRowList>();
+            Wire(onlineList, ("_scroll", scroll), ("_rows", onlineRows), ("_rowStep", k_OnlineRowStep), ("_avatars", avatars));
 
             TextMeshProUGUI message = BuildText("MessageText", table, 40f, MutedTextColor);
             Inset(message.rectTransform, 40f, 280f, 40f, 60f);
-            Button action = BuildMenuButton("leaderboard.retry", table, null, FireColor, ButtonTextColor, "ActionButton");
-            Place((RectTransform)action.transform, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(480f, MinTouch));
+            Button retry = BuildMenuButton("leaderboard.retry", table, null, FireColor, ButtonTextColor, "RetryButton");
+            Place((RectTransform)retry.transform, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(480f, MinTouch));
             TextMeshProUGUI note = BuildText("NoteText", table, 24f, MutedTextColor);
             Fill(note.rectTransform, Vector2.zero, new Vector2(1f, 0f), 0f, 14f, 0f, -52f);
 
             return Finish<LeaderboardScreen>(root,
                 ("_backButton", back), ("_tabs", tabs), ("_tabLabels", labels), ("_tabMarks", marks), ("_scopes", scopes),
-                ("_localTable", local.gameObject), ("_rows", rows), ("_avatars", avatars), ("_onlineTable", online.gameObject),
-                ("_onlineRows", onlineRows), ("_myPanel", me.gameObject), ("_myNameText", myName), ("_myRankText", myRank),
+                ("_localTable", local.gameObject), ("_rows", rows), ("_onlineTable", online.gameObject),
+                ("_onlineList", onlineList), ("_joinPanel", join.gameObject), ("_joinButton", joinButton), ("_myPanel", me.gameObject), ("_myNameText", myName), ("_myRankText", myRank),
                 ("_myScoreText", myScore), ("_waitingMessage", waiting.gameObject), ("_messageText", message),
-                ("_actionButton", action), ("_actionLabel", action.GetComponentInChildren<TextMeshProUGUI>()), ("_noteText", note));
+                ("_retryButton", retry), ("_noteText", note));
 
             TextMeshProUGUI MyText(string name, float size, Color color, float top, float height)
             {
@@ -816,25 +849,24 @@ namespace ARLaserTag.Editor
 
             (Slider music, TMP_Text musicText) = SliderRow("settings.music", "musicOn", 0);
             (Slider sound, TMP_Text soundText) = SliderRow("settings.sound", "audioOn", 2);
-            Toggle haptics = ToggleRow("settings.haptics", "HapticsToggle", 4);
-            Toggle leftHanded = ToggleRow("settings.left_handed", "LeftHandedToggle", 1);
-            Toggle diagnostics = ToggleRow("settings.diagnostics", "DiagnosticsToggle", 3);
-            Toggle online = ToggleRow("settings.online", "OnlineToggle", 6);
-            // Hàng cuối dùng lưới ba cột: Trực tuyến | Xem lại hướng dẫn | Đặt lại
-            PlaceInGrid((RectTransform)online.transform, 9, 3, 4, k_Gap);
+            Toggle leftHanded = ToggleRow("settings.left_handed", "LeftHandedToggle", 1, 2);
+            Toggle diagnostics = ToggleRow("settings.diagnostics", "DiagnosticsToggle", 3, 2);
+            Toggle online = ToggleRow("settings.online", "OnlineToggle", 5, 2);
+            // Hai công tắc này và hàng nút cuối dùng lưới bốn cột, mép trùng với lưới hai cột.
+            Toggle mute = ToggleRow("settings.mute", "MuteToggle", 8, 4);
+            Toggle haptics = ToggleRow("settings.haptics", "HapticsToggle", 9, 4);
             Button licenses = BuildMenuButton("settings.licenses", grid, null, CellColor, Color.white, "LicensesButton");
-            // Hai nút này chia đôi một ô: lưới bốn cột có mép trùng với lưới hai cột.
-            PlaceInGrid((RectTransform)licenses.transform, 10, 4, 4, k_Gap);
+            PlaceInGrid((RectTransform)licenses.transform, 13, 4, 4, k_Gap);
             Button privacy = BuildMenuButton("settings.privacy", grid, null, CellColor, Color.white, "PrivacyButton");
-            PlaceInGrid((RectTransform)privacy.transform, 11, 4, 4, k_Gap);
+            PlaceInGrid((RectTransform)privacy.transform, 14, 4, 4, k_Gap);
             Button reset = BuildMenuButton("settings.reset", grid, "trashcan", new Color(0.4f, 0.06f, 0.12f, 0.95f), Color.white, "ResetButton");
-            PlaceInGrid((RectTransform)reset.transform, 11, 3, 4, k_Gap);
+            PlaceInGrid((RectTransform)reset.transform, 15, 4, 4, k_Gap);
             Button reviewTutorial = BuildMenuButton("settings.review_tutorial", grid, "information", CellColor, Color.white, "ReviewTutorialButton");
-            PlaceInGrid((RectTransform)reviewTutorial.transform, 10, 3, 4, k_Gap);
+            PlaceInGrid((RectTransform)reviewTutorial.transform, 12, 4, 4, k_Gap);
 
             return Finish<SettingsScreen>(root,
                 ("_backButton", back), ("_musicSlider", music), ("_musicText", musicText), ("_soundSlider", sound),
-                ("_soundText", soundText), ("_hapticsToggle", haptics), ("_leftHandedToggle", leftHanded),
+                ("_soundText", soundText), ("_muteToggle", mute), ("_hapticsToggle", haptics), ("_leftHandedToggle", leftHanded),
                 ("_diagnosticsToggle", diagnostics), ("_onlineToggle", online), ("_licensesButton", licenses), ("_privacyButton", privacy), ("_resetButton", reset),
                 ("_reviewTutorialButton", reviewTutorial), ("_versionText", version));
 
@@ -874,11 +906,11 @@ namespace ARLaserTag.Editor
                 return (slider, value);
             }
 
-            Toggle ToggleRow(string key, string name, int cell)
+            Toggle ToggleRow(string key, string name, int cell, int columns)
             {
                 Image panel = BuildPanel(name, grid, CellColor);
                 panel.raycastTarget = true;
-                PlaceInGrid(panel.rectTransform, cell, 2, 4, k_Gap);
+                PlaceInGrid(panel.rectTransform, cell, columns, 4, k_Gap);
                 TextMeshProUGUI label = BuildLabel(key, panel.transform, 34f, Color.white);
                 label.alignment = TextAlignmentOptions.Left;
                 Inset(label.rectTransform, 36f, 0f, 140f, 0f);
@@ -1009,17 +1041,19 @@ namespace ARLaserTag.Editor
         private static ResultScreen BuildResult(Transform area)
         {
             (RectTransform root, RectTransform panel) = BuildOverlay("Result", area, new Vector2(1260f, 860f));
-            TextMeshProUGUI titleText = BuildTitle("result.title", panel, 84f, FireColor);
-            Place(titleText.rectTransform, TopCenter, new Vector2(0f, -16f), new Vector2(1100f, 92f));
+            TextMeshProUGUI titleText = BuildTitle("result.title", panel, 72f, FireColor);
+            Place(titleText.rectTransform, TopCenter, new Vector2(0f, -12f), new Vector2(1100f, 80f));
             TextMeshProUGUI mode = BuildText("ModeText", panel, 34f, MutedTextColor);
-            Place(mode.rectTransform, TopCenter, new Vector2(0f, -108f), new Vector2(1100f, 44f));
+            Place(mode.rectTransform, TopCenter, new Vector2(0f, -92f), new Vector2(1100f, 42f));
             TextMeshProUGUI scoreLabelText = BuildLabel("result.score", panel, 32f, AccentColor);
-            Place(scoreLabelText.rectTransform, TopCenter, new Vector2(0f, -160f), new Vector2(600f, 40f));
-            TextMeshProUGUI score = BuildText("ScoreText", panel, 128f, Color.white);
+            Place(scoreLabelText.rectTransform, TopCenter, new Vector2(0f, -138f), new Vector2(600f, 38f));
+            TextMeshProUGUI score = BuildText("ScoreText", panel, 112f, Color.white);
             score.font = TitleFont;
-            Place(score.rectTransform, TopCenter, new Vector2(0f, -196f), new Vector2(1100f, 140f));
-            TextMeshProUGUI rank = BuildText("RankText", panel, 36f, FireColor);
-            Place(rank.rectTransform, TopCenter, new Vector2(0f, -340f), new Vector2(1160f, 48f));
+            Place(score.rectTransform, TopCenter, new Vector2(0f, -172f), new Vector2(1100f, 122f));
+            TextMeshProUGUI rank = BuildText("RankText", panel, 34f, FireColor);
+            Place(rank.rectTransform, TopCenter, new Vector2(0f, -296f), new Vector2(1160f, 44f));
+            TextMeshProUGUI online = BuildText("OnlineText", panel, 34f, AccentColor);
+            Place(online.rectTransform, TopCenter, new Vector2(0f, -344f), new Vector2(1160f, 44f));
 
             RectTransform stats = BuildRect("Stats", panel);
             Fill(stats, new Vector2(0f, 1f), Vector2.one, 40f, -536f, 40f, 400f);
@@ -1043,7 +1077,7 @@ namespace ARLaserTag.Editor
             Button home = Cell("result.home", "home", CellColor, Color.white, "HomeButton");
             return Finish<ResultScreen>(root,
                 ("_overlay", true), ("_titleText", titleText), ("_scoreLabelText", scoreLabelText),
-                ("_modeText", mode), ("_scoreText", score), ("_rankText", rank), ("_killsText", kills),
+                ("_modeText", mode), ("_scoreText", score), ("_rankText", rank), ("_onlineText", online), ("_killsText", kills),
                 ("_accuracyText", accuracy), ("_shotsText", shots), ("_bossText", boss),
                 ("_bossLabelText", bossLabel), ("_xp", xp), ("_againButton", again),
                 ("_leaderboardButton", leaderboard), ("_homeButton", home));

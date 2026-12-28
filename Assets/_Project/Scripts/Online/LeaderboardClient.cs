@@ -93,7 +93,7 @@ namespace ARLaserTag.Online
                 kills = report.Kills,
                 bossDefeated = report.BossDefeated
             });
-            SaveAndNotify();
+            SaveAndNotify(boardChanged: false);
         }
 
         public void DeletePlayer()
@@ -107,9 +107,8 @@ namespace ARLaserTag.Online
 
         public void LoadBoard(string modeId, Action<OnlineBoard> done)
         {
-            if (!_enabled) done(null);
-            else if (_boards.TryGetValue(modeId, out (OnlineBoard board, float expires) kept) && _clock < kept.expires) done(kept.board);
-            else FetchBoard(modeId, _state.deleting ? "" : _state.token, done);
+            if (_boards.TryGetValue(modeId, out (OnlineBoard board, float expires) kept) && _clock < kept.expires) done(kept.board);
+            else FetchBoard(modeId, _enabled && !_state.deleting ? _state.token : "", done);
         }
 
         private void FetchBoard(string modeId, string token, Action<OnlineBoard> done)
@@ -148,7 +147,8 @@ namespace ARLaserTag.Online
                 if (created == null || !OnlineStore.IsToken(created.token)) return false;
                 _state.token = created.token;
                 _state.name = created.name ?? "";
-                SaveAndNotify();
+                // Người chơi mới chưa có điểm nào nên bảng đã tải vẫn đúng.
+                SaveAndNotify(boardChanged: false);
                 return true;
             });
         }
@@ -219,11 +219,15 @@ namespace ARLaserTag.Online
             SaveAndNotify();
         }
 
-        private void SaveAndNotify()
+        /// <param name="boardChanged">Bảng đã tải không còn đúng, lần xem sau phải tải lại.</param>
+        private void SaveAndNotify(bool boardChanged = true)
         {
             _store.Save(_state);
-            _boards.Clear();
-            _boardVersion++;
+            if (boardChanged)
+            {
+                _boards.Clear();
+                _boardVersion++;
+            }
             Changed?.Invoke();
         }
 

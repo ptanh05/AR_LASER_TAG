@@ -96,6 +96,7 @@ namespace ARLaserTag.Tests.PlayMode
         public void WriteSave(bool tutorialDone)
         {
             var data = new PlayerData { welcomeDone = true, tutorialDone = tutorialDone };
+            data.options.onlineAsked = true;
             Assert.IsTrue(new SaveStore(SaveFolder).Save(data), "[ARLT] Không ghi được hồ sơ mẫu.");
         }
 

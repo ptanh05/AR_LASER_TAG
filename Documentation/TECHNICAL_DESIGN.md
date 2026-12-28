@@ -50,9 +50,11 @@ Mất theo dõi quá 0,3 giây thì game dừng bắn và dừng đồng hồ. C
 
 Một file JSON trong thư mục riêng của ứng dụng. `SaveStore` (qua `SafeFile`) ghi ra file tạm rồi mới thay file cũ, nên tắt máy giữa chừng không làm mất dữ liệu. File đọc không được thì đổi tên thành `.corrupt` và game báo cho người chơi.
 
-Điểm cao chỉ lưu trên máy và người chơi sửa được. Chấp nhận được khi chơi một mình. Trận luyện tập chạy hẳn trên máy, nên bảng xếp hạng chung (M10) chỉ loại được điểm vượt giới hạn của luật chơi và không trao thưởng.
+Điểm cao lưu trên máy và người chơi sửa được. Chấp nhận được khi chơi một mình. Trận luyện tập chạy hẳn trên máy, nên bảng xếp hạng chung (M10) chỉ loại được điểm vượt giới hạn của luật chơi và không trao thưởng.
 
 Khóa bảng xếp hạng và các điểm chờ gửi nằm ở file riêng `online.json`, trong thư mục Android không sao lưu, để khóa không đi theo bản sao lưu sang máy khác. `LeaderboardClient` chỉ gửi khi đang ở menu, mỗi lúc một yêu cầu, và chờ lâu dần sau mỗi lần lỗi.
+
+Xem bảng không cần tham gia: `LoadBoard` gửi yêu cầu không kèm khóa. Chỉ sau khi người chơi đồng ý thì game mới tạo người chơi trên máy chủ và gửi điểm cao nhất đã lưu của từng chế độ tính giờ. Game tự hỏi đúng một lần, sau ván tính giờ đầu tiên có điểm (`PlayerOptions.onlineAsked`).
 
 ## Hiệu năng
 

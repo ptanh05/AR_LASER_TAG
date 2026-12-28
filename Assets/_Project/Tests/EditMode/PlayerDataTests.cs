@@ -86,6 +86,19 @@ namespace ARLaserTag.Tests.EditMode
             Assert.AreEqual(1f, Open().Options.soundVolume);
         }
 
+        [Test]
+        public void SaveWithoutMuteOption_KeepsItsSound_AndRemembersTheChoice()
+        {
+            WriteSave("{\"name\":\"Cũ\",\"options\":{\"musicVolume\":0.25,\"soundVolume\":0.5,\"haptics\":true}}");
+            PlayerDataService player = Open();
+            Assert.IsFalse(player.Options.muted);
+            Assert.AreEqual(0.25f, player.Options.musicVolume);
+            player.EditOptions(o => o.muted = true);
+            player.Flush();
+            Assert.IsTrue(Open().Options.muted);
+            Assert.AreEqual(0.25f, Open().Options.musicVolume);
+        }
+
         [TestCase("không phải json")]
         [TestCase("{\"name\":\"A\"")]
         [TestCase("")]

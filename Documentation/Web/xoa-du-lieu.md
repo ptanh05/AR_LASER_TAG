@@ -2,12 +2,12 @@
 
 Trang này dành cho người chơi AR Laser Tag, trò chơi do [TÊN NHÀ PHÁT TRIỂN] phát triển.
 
-Trò chơi không có tài khoản. Máy chủ chỉ có dữ liệu của bạn nếu bạn từng bật **bảng xếp hạng trên mạng**.
+Trò chơi không có tài khoản. Máy chủ chỉ có dữ liệu của bạn nếu bạn từng tham gia **bảng xếp hạng chung**. Chỉ mở bảng để xem thì không có dữ liệu nào của bạn được lưu.
 
 ## Còn cài trò chơi: tự xóa ngay
 
 1. Mở AR Laser Tag khi có mạng, vào **Cài đặt**.
-2. Tắt **bảng xếp hạng trên mạng** để xóa tên và mọi điểm của bạn trên máy chủ. Hoặc chọn **Xóa dữ liệu** để xóa cả dữ liệu trên máy chủ lẫn dữ liệu trên điện thoại.
+2. Tắt **Bảng xếp hạng chung** để xóa tên và mọi điểm của bạn trên máy chủ. Hoặc chọn **Xóa dữ liệu** để xóa cả dữ liệu trên máy chủ lẫn dữ liệu trên điện thoại.
 
 ## Đã gỡ trò chơi: gửi yêu cầu qua email
 
@@ -39,9 +39,9 @@ Xem thêm [Chính sách quyền riêng tư](quyen-rieng-tu.html).
 
 # Delete your AR Laser Tag data
 
-This page is for players of AR Laser Tag, a game developed by [TÊN NHÀ PHÁT TRIỂN]. The game has no accounts. The server holds data about you only if you turned on the **online leaderboard**.
+This page is for players of AR Laser Tag, a game developed by [TÊN NHÀ PHÁT TRIỂN]. The game has no accounts. The server holds data about you only if you joined the **shared leaderboard**. Viewing the board stores nothing about you.
 
-**Game still installed.** While online, open the settings (Cài đặt) and turn off the online leaderboard to erase your name and all your scores from the server, or choose "Xóa dữ liệu" (Delete data) to erase the data on both the server and the phone.
+**Game still installed.** While online, open the settings (Cài đặt) and turn off "Bảng xếp hạng chung" (Shared leaderboard) to erase your name and all your scores from the server, or choose "Xóa dữ liệu" (Delete data) to erase the data on both the server and the phone.
 
 **Game already uninstalled.** Email [EMAIL LIÊN HỆ] with the subject "Delete AR Laser Tag data". Include your name on the leaderboard, for example "Xạ Thủ 4821", the mode you played (1, 2 or 3 minutes) and your approximate best score; two players can have the same name, so this avoids deleting the wrong one. Requests are handled within 30 days and you will receive a reply by email. No identity documents are needed.
 

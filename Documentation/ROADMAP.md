@@ -224,15 +224,15 @@ Phòng chờ, Tạo phòng và Tham gia phòng chuyển sang M8, vì chưa có m
 
 ## M10 — Backend
 
-**Trạng thái:** `PLAYMODE TESTED` với máy chủ giả; từ Unity Editor đã gửi điểm, tải bảng và xóa được trên máy chủ thật đang chạy công khai. Bản Android trên máy ảo đã tải được bảng, báo đúng khi mất mạng và tắt được. Chưa thử gửi điểm từ điện thoại thật. Chi tiết ở `M10_PLAN.md`.
+**Trạng thái:** `PLAYMODE TESTED` với máy chủ giả; từ Unity Editor đã gửi điểm, tải bảng và xóa được trên máy chủ thật đang chạy công khai. Bản Android trên máy ảo đã tải được bảng, báo đúng khi mất mạng và tắt được. Từ 28/12/2026 ai cũng xem được bảng chung, kể cả khi chưa tham gia. Chưa thử gửi điểm từ điện thoại thật. Chi tiết ở `M10_PLAN.md`.
 
 **Phụ thuộc:** Tài khoản Neon. Developer chọn Neon thay cho Unity Gaming Services ngày 26/12/2026.
 
 **Mục tiêu:** Người chơi thấy điểm luyện tập của mình so với người khác; không có mạng vẫn chơi được đầy đủ.
 
 **Tiêu chí nghiệm thu:**
-- Bật bảng xếp hạng là có người chơi ẩn danh, không phải đăng ký.
-- Bảng xếp hạng chung hiển thị đúng, và có hạng của mình.
+- Ai cũng xem được bảng xếp hạng chung. Đồng ý tham gia là có người chơi ẩn danh, không phải đăng ký.
+- Bảng hiện đúng 50 người đầu và hạng của mình; màn hình kết quả báo hạng sau mỗi ván tính giờ.
 - Client bị sửa không ghi được điểm vượt giới hạn của luật chơi.
 - Xóa được dữ liệu trên mạng ngay trong game.
 - Mất mạng hoặc máy chủ lỗi không làm hỏng trận.

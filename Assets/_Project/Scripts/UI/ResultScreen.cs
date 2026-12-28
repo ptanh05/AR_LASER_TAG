@@ -13,6 +13,8 @@ namespace ARLaserTag.UI
         [SerializeField] private TMP_Text _modeText;
         [SerializeField] private TMP_Text _scoreText;
         [SerializeField] private TMP_Text _rankText;
+        [Tooltip("Hạng trên bảng xếp hạng chung; ẩn ở chế độ không xếp hạng.")]
+        [SerializeField] private TMP_Text _onlineText;
         [SerializeField] private TMP_Text _killsText;
         [SerializeField] private TMP_Text _accuracyText;
         [SerializeField] private TMP_Text _shotsText;
@@ -22,6 +24,9 @@ namespace ARLaserTag.UI
         [SerializeField] private Button _againButton;
         [SerializeField] private Button _leaderboardButton;
         [SerializeField] private Button _homeButton;
+
+        private MatchMode _ranked;
+        private int _request;
 
         public Button AgainButton => _againButton;
         public Button LeaderboardButton => _leaderboardButton;
@@ -38,6 +43,7 @@ namespace ARLaserTag.UI
             _scoreLabelText.text = Texts.Get("result.score");
             _bossLabelText.text = Texts.Get("result.boss");
             _leaderboardButton.gameObject.SetActive(true);
+            _ranked = match.Mode;
 
             _modeText.text = Context.ModeName(match.Mode);
             _scoreText.text = match.Score.ToString("N0", TextCatalog.Numbers);
@@ -80,6 +86,40 @@ namespace ARLaserTag.UI
 
             // Ẩn bảng xếp hạng; HorizontalLayoutGroup tự dàn lại hai nút còn lại.
             _leaderboardButton.gameObject.SetActive(false);
+            _ranked = null;
+        }
+
+        protected override void OnSetup() => Context.Online.Changed += OnOnlineChanged;
+
+        private void OnDestroy()
+        {
+            if (Context != null) Context.Online.Changed -= OnOnlineChanged;
+        }
+
+        private void OnOnlineChanged()
+        {
+            if (IsOpen) Refresh();
+        }
+
+        protected override void Refresh()
+        {
+            // Hạng đang tải cho ván trước không còn được dùng.
+            int request = ++_request;
+            _onlineText.gameObject.SetActive(_ranked != null);
+            if (_ranked == null) return;
+            if (!Context.Online.Enabled) _onlineText.text = Texts.Get("result.online_off");
+            else if (Context.Online.IsWaiting(_ranked.Id)) _onlineText.text = Texts.Get("result.online_waiting");
+            else
+            {
+                _onlineText.text = Texts.Get("result.online_loading");
+                Context.Online.LoadBoard(_ranked.Id, board =>
+                {
+                    if (request != _request) return;
+                    _onlineText.text = board == null ? Texts.Get("result.online_failed")
+                        : board.MyRank > 0 ? Texts.Format("result.online_rank", board.MyRank)
+                        : Texts.Get("result.online_none");
+                });
+            }
         }
     }
 }

@@ -66,6 +66,7 @@ namespace ARLaserTag.Tests.PlayMode
             int xpAfterFirst = SavedProgress().xp;
 
             yield return MenuDriver.TapTo("LeaderboardButton", "Leaderboard");
+            MenuDriver.Tap("Choice1");
             yield return new WaitForSecondsRealtime(0.3f);
             problems.AddRange(UiInspection.Problems(MenuDriver.Menu.Current));
             Assert.AreEqual(1, MenuDriver.Menu.Current.GetComponentsInChildren<RecordRow>(false).Length);
